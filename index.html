@@ -5481,6 +5481,17 @@
 
         function stopRefreshInterval() { if (refreshIntervalTimer) { clearInterval(refreshIntervalTimer); refreshIntervalTimer = null; } }
 
+        function handleSharedText() {
+            const params = new URLSearchParams(location.search);
+            if (params.get('share') !== '1') return;
+            const sharedText = (params.get('text') || '').trim().slice(0, 100);
+            if (sharedText) {
+                searchInput.value = sharedText;
+                searchInput.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+            history.replaceState(null, '', location.pathname + location.hash);
+        }
+
         async function addCity() {
             const name = searchInput.value.trim(); if (!name) return;
             if (addCity.isRunning) return;
@@ -5563,6 +5574,7 @@
             cities = loadCities();
             applySettings();
             initTabListeners();
+            handleSharedText();
             initSettingsListeners();
             setTimeout(() => updateNavPill(false), 50);
             setTimeout(() => updateNavPill(false), 400);
