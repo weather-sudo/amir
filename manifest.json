@@ -15,9 +15,30 @@
   "orientation": "any",
   "background_color": "#0f172a",
   "theme_color": "#0f172a",
+  "prefer_related_applications": false,
   "categories": [
     "weather",
     "utilities"
+  ],
+  "shortcuts": [
+    {
+      "name": "Weather",
+      "short_name": "Weather",
+      "description": "Open the weather forecast",
+      "url": "./#weather"
+    },
+    {
+      "name": "Air Quality",
+      "short_name": "Air",
+      "description": "Check air quality",
+      "url": "./#air"
+    },
+    {
+      "name": "Settings",
+      "short_name": "Settings",
+      "description": "Open app settings",
+      "url": "./#settings"
+    }
   ],
   "icons": [
     {

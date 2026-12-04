@@ -73,6 +73,9 @@ self.addEventListener('fetch', event => {
           caches.open(SHELL_CACHE).then(cache => cache.put(request, copy)).catch(() => {});
         }
         return response;
+      }).catch(error => {
+        if (cached) return cached;
+        throw error;
       });
       return cached || network;
     })());
