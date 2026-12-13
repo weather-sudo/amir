@@ -2174,14 +2174,6 @@
             background: color-mix(in srgb, var(--accent) 20%, transparent);
         }
 
-        .install-status {
-            color: #22c55e;
-            font-weight: 700;
-            font-size: 0.9rem;
-            padding: 0.4rem 0;
-            display: inline-block;
-        }
-
         .color-picker {
             display: flex;
             gap: 0.5rem;
@@ -2880,24 +2872,11 @@
             }
         }
 
-        @keyframes cityRemoveShrink {
-            0% {
-                opacity: 1;
-                transform: scale(1);
-            }
-
-            100% {
-                opacity: 0;
-                transform: scale(0);
-            }
-        }
-
         .city-add-pop {
             animation: cityAddPop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
         }
 
         .city-remove-shrink {
-            animation: cityRemoveShrink 0.45s cubic-bezier(0.4, 0, 0.2, 1) forwards;
             pointer-events: none;
         }
 
@@ -3387,22 +3366,12 @@
                         <div class="settings-section-title">ℹ️ <span data-i18n="settings_about">About</span></div>
                         <div class="setting-row">
                             <div class="setting-label">
-                                <div class="setting-label-main" data-i18n="install_app">Install App</div>
-                                <div class="setting-label-desc" data-i18n="install_app_desc">Install as a standalone app
-                                    on this device</div>
-                            </div>
-                            <button class="setting-btn" id="installAppBtn" type="button"
-                                style="background: var(--accent); color: #0f172a;" data-i18n="install_now">Install
-                                App</button>
-                        </div>
-                        <div class="setting-row">
-                            <div class="setting-label">
                                 <div class="setting-label-main" data-i18n="telegram">Contact on Telegram</div>
                             </div>
                             <div style="display: flex; gap: 0.5rem; align-items: center;">
-                                <a href="https://t.me/amirmohamad_Ahvaz" target="_blank" rel="noopener noreferrer"
+                                <a href="https://t.me/Weather1020" target="_blank" rel="noopener noreferrer"
                                     class="setting-btn" dir="ltr"
-                                    style="text-decoration: none; unicode-bidi: isolate; display: inline-block;">@amirmohamad_Ahvaz</a>
+                                    style="text-decoration: none; unicode-bidi: isolate; display: inline-block;">@Weather1020</a>
                                 <button class="setting-btn" id="copyTelegramBtn" data-i18n="copy">Copy</button>
                             </div>
                         </div>
@@ -3790,7 +3759,7 @@
                 min30: '30 min', hour1: '1 hour', hours2: '2 hours', hours6: '6 hours',
                 background_refresh: 'Background Refresh', background_refresh_desc: 'Keep refreshing when tab is hidden',
                 ambient_animation: 'Ambient Background', ambient_animation_desc: 'Floating orbs in background',
-                telegram: 'Contact on Telegram', cookie_settings: 'Cookie Settings', manage: 'Manage', created_by: 'Created by',
+                telegram: 'App Telegram Channel', cookie_settings: 'Cookie Settings', manage: 'Manage', created_by: 'Created by',
                 nav_weather: 'Weather', nav_air: 'Air Quality', nav_settings: 'Settings',
                 cookie_title: 'We use cookies', cookie_desc: 'We use cookies to remember your preferences and cache weather data.',
                 cookie_accept: 'Accept all', cookie_reject: 'Reject non-essential',
@@ -3811,7 +3780,6 @@
                 aqi_trend_setting: 'AQI Trend', aqi_trend_setting_desc: 'Show if AQI is improving or worsening',
                 trend_rising: 'Rising', trend_falling: 'Falling', trend_stable: 'Stable',
                 unhealthy_sensitive: 'Unhealthy (Sensitive)', unhealthy: 'Unhealthy', very_unhealthy: 'Very Unhealthy',
-                install_app: 'Install App', install_app_desc: 'Install as a standalone app on this device', install_now: 'Install App',
                 aqi_legend_title: 'Air Quality Index Guide',
                 legend_desc_us: 'US AQI Scale (0-500)',
                 legend_desc_eu: 'European AQI Scale (0-100+)',
@@ -3853,7 +3821,7 @@
                 min30: '۳۰ دقیقه', hour1: '۱ ساعت', hours2: '۲ ساعت', hours6: '۶ ساعت',
                 background_refresh: 'رفرش در پس‌زمینه', background_refresh_desc: 'وقتی تب مخفی‌ه هم رفرش کنه',
                 ambient_animation: 'پس‌زمینه متحرک', ambient_animation_desc: 'گوی‌های شناور در پس‌زمینه',
-                telegram: 'تماس در تلگرام', cookie_settings: 'تنظیمات کوکی', manage: 'مدیریت', created_by: 'ساخته‌شده توسط',
+                telegram: 'کانال تلگرام برنامه', cookie_settings: 'تنظیمات کوکی', manage: 'مدیریت', created_by: 'ساخته‌شده توسط',
                 nav_weather: 'آب‌وهوا', nav_air: 'کیفیت هوا', nav_settings: 'تنظیمات',
                 cookie_title: 'ما از کوکی استفاده می‌کنیم',
                 cookie_desc: 'ما از کوکی برای به‌خاطر سپردن تنظیمات و کش کردن داده استفاده می‌کنیم.',
@@ -3875,7 +3843,6 @@
                 aqi_trend_setting: 'روند AQI', aqi_trend_setting_desc: 'نمایش بهبود یا بدتر شدن کیفیت هوا',
                 trend_rising: 'صعودی', trend_falling: 'نزولی', trend_stable: 'ثابت',
                 unhealthy_sensitive: 'ناسالم (گروه‌های حساس)', unhealthy: 'ناسالم', very_unhealthy: 'خیلی ناسالم',
-                install_app: 'نصب برنامه', install_app_desc: 'نصب به‌صورت یک برنامه مستقل روی دستگاه', install_now: 'نصب برنامه',
                 aqi_legend_title: 'راهنمای شاخص کیفیت هوا',
                 legend_desc_us: 'مقیاس آمریکایی AQI (۰ تا ۵۰۰)',
                 legend_desc_eu: 'مقیاس اروپایی AQI (۰ تا ۱۰۰+)',
@@ -4154,10 +4121,10 @@
                 copyBtn.addEventListener('click', async function () {
                     try {
                         if (navigator.clipboard && window.isSecureContext) {
-                            await navigator.clipboard.writeText('@amirmohamad_Ahvaz');
+                            await navigator.clipboard.writeText('@Weather1020');
                         } else {
                             const textArea = document.createElement("textarea");
-                            textArea.value = '@amirmohamad_Ahvaz';
+                            textArea.value = '@Weather1020';
                             textArea.style.position = "absolute";
                             textArea.style.left = "-999999px";
                             document.body.prepend(textArea);
@@ -5231,7 +5198,8 @@
             card.appendChild(inner); return card;
         }
 
-        // ✅ تابع حذف شهر بهینه‌سازی شد (بدون لگ و هنگ کردن)
+        const cardPositionAnimations = new WeakMap();
+
         function removeCity(name, cardEl) {
             cities = cities.filter(c => c.name !== name);
             favorites = favorites.filter(n => n !== name);
@@ -5248,14 +5216,71 @@
                 return;
             }
 
-            cardEl.style.pointerEvents = 'none';
-            cardEl.classList.add('city-remove-shrink');
+            const siblings = [...cardsEl.querySelectorAll('.card')]
+                .filter(card => card !== cardEl && !card.classList.contains('city-remove-shrink'));
+            siblings.forEach(card => {
+                const animation = cardPositionAnimations.get(card);
+                if (animation) {
+                    animation.cancel();
+                    cardPositionAnimations.delete(card);
+                }
+            });
+            const previousPositions = new Map(siblings.map(card => [card, card.getBoundingClientRect()]));
+            const cardRect = cardEl.getBoundingClientRect();
+            const canAnimate = typeof cardEl.animate === 'function' &&
+                !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-            setTimeout(() => {
+            if (!canAnimate) {
                 cardEl.remove();
                 applyDefaultCityDropdown();
                 renderAQIList();
-            }, 450);
+                return;
+            }
+
+            Object.assign(cardEl.style, {
+                position: 'fixed',
+                top: `${cardRect.top}px`,
+                left: `${cardRect.left}px`,
+                width: `${cardRect.width}px`,
+                height: `${cardRect.height}px`,
+                margin: '0',
+                zIndex: '1000'
+            });
+            cardEl.classList.add('city-remove-shrink');
+
+            siblings.forEach(card => {
+                const previous = previousPositions.get(card);
+                const next = card.getBoundingClientRect();
+                const x = previous.left - next.left;
+                const y = previous.top - next.top;
+                if (!x && !y) return;
+
+                const animation = card.animate(
+                    [
+                        { transform: `translate(${x}px, ${y}px)` },
+                        { transform: 'translate(0, 0)' }
+                    ],
+                    { duration: 280, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' }
+                );
+                cardPositionAnimations.set(card, animation);
+                animation.onfinish = () => {
+                    if (cardPositionAnimations.get(card) === animation) {
+                        cardPositionAnimations.delete(card);
+                    }
+                };
+            });
+
+            cardEl.animate(
+                [
+                    { opacity: 1, transform: 'scale(1)' },
+                    { opacity: 0, transform: 'scale(0.98)' }
+                ],
+                { duration: 200, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' }
+            ).onfinish = () => {
+                cardEl.remove();
+            };
+            applyDefaultCityDropdown();
+            renderAQIList();
         }
 
         function renderCards(results) {
@@ -5591,86 +5616,13 @@
             startRefreshInterval();
             refreshBtn.addEventListener('click', () => updateAll(true));
 
-            (function initPWA() {
-                const installBtn = document.getElementById('installAppBtn');
-                let deferredInstallPrompt = null;
-                const isStandalone = () =>
-                    window.matchMedia('(display-mode: standalone)').matches ||
-                    window.matchMedia('(display-mode: minimal-ui)').matches ||
-                    window.navigator.standalone === true;
-
-                function updateInstallUI() {
-                    if (!installBtn) return;
-                    const installed = isStandalone();
-                    if (installed) {
-                        installBtn.textContent = currentLang === 'fa' ? 'نصب شده' : 'Installed';
-                        installBtn.disabled = true;
-                        installBtn.style.background = 'transparent';
-                        installBtn.style.color = 'var(--text-muted)';
-                        installBtn.style.border = '1px solid var(--border)';
-                        installBtn.style.cursor = 'default';
-                        installBtn.setAttribute('aria-label', installBtn.textContent);
-                    } else {
-                        installBtn.textContent = currentLang === 'fa' ? 'نصب برنامه' : 'Install App';
-                        installBtn.disabled = false;
-                        installBtn.style.background = 'var(--accent)';
-                        installBtn.style.color = '#0f172a';
-                        installBtn.style.border = 'none';
-                        installBtn.style.cursor = 'pointer';
-                        installBtn.setAttribute('aria-label', installBtn.textContent);
-                    }
-                }
-
-                updateInstallUI();
-                window.addEventListener('languagechange', updateInstallUI);
-
-                if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-                    window.addEventListener('load', () => {
-                        navigator.serviceWorker.register('./sw.js', { scope: './' })
-                            .then(reg => { reg.update().catch(() => { }); console.info('PWA SW ready:', reg.scope); })
-                            .catch(err => console.warn('PWA SW failed:', err));
-                    }, { once: true });
-                }
-
-                window.addEventListener('beforeinstallprompt', (e) => {
-                    e.preventDefault();
-                    deferredInstallPrompt = e;
-                    updateInstallUI();
-                });
-
-                window.addEventListener('appinstalled', () => {
-                    deferredInstallPrompt = null;
-                    updateInstallUI();
-                    showToast(currentLang === 'fa' ? 'برنامه با موفقیت نصب شد.' : 'App installed successfully.', 'success');
-                });
-
-                if (installBtn) {
-                    installBtn.addEventListener('click', async () => {
-                        if (isStandalone()) {
-                            showToast(currentLang === 'fa' ? 'برنامه روی دستگاه نصب شده است.' : 'This app is already installed.', 'info');
-                            return;
-                        }
-                        if (!deferredInstallPrompt) {
-                            showToast(currentLang === 'fa'
-                                ? 'برای نصب، از منوی مرورگر خود گزینه «Install app» یا «Add to Home Screen» را انتخاب کنید.'
-                                : 'To install, open your browser menu and choose “Install app” or “Add to Home Screen”.', 'info');
-                            return;
-                        }
-                        try {
-                            deferredInstallPrompt.prompt();
-                            const choice = await deferredInstallPrompt.userChoice;
-                            if (choice && choice.outcome === 'accepted') {
-                                updateInstallUI();
-                                showToast(currentLang === 'fa' ? 'درخواست نصب پذیرفته شد.' : 'Install request accepted.', 'success');
-                            }
-                        } catch (err) {
-                            console.warn('Install failed:', err);
-                        } finally {
-                            deferredInstallPrompt = null;
-                        }
-                    });
-                }
-            })();
+            if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+                window.addEventListener('load', () => {
+                    navigator.serviceWorker.register('./sw.js', { scope: './' })
+                        .then(reg => { reg.update().catch(() => { }); console.info('PWA SW ready:', reg.scope); })
+                        .catch(err => console.warn('PWA SW failed:', err));
+                }, { once: true });
+            }
 
             window.diagnose = () => {
                 _log('=== Unified Diagnostic ==='); Core.diagnose();
