@@ -189,9 +189,89 @@
         [data-glass="true"] .settings-section,
         [data-glass="true"] .header,
         [data-glass="true"] .aqi-card,
-        [data-glass="true"] .modal-content {
+        [data-glass="true"] .modal-content,
+        [data-glass="true"] .search-box,
+        [data-glass="true"] .bottom-nav,
+        [data-glass="true"] .toast,
+        [data-glass="true"] .cookie-banner {
+            background: var(--glass-bg);
+            border-color: var(--glass-border);
             backdrop-filter: blur(var(--glass-blur));
             -webkit-backdrop-filter: blur(var(--glass-blur));
+        }
+
+        [data-glass="true"] .settings-section,
+        [data-glass="true"] .header,
+        [data-glass="true"] .modal-content,
+        [data-glass="true"] .bottom-nav,
+        [data-glass="true"] .cookie-banner,
+        [data-glass="true"] .toast {
+            background: var(--glass-bg) !important;
+            border-color: var(--glass-border) !important;
+            box-shadow: 0 12px 36px rgba(0, 0, 0, 0.18);
+        }
+
+        [data-glass="true"] .setting-row,
+        [data-glass="true"] .detail-grid-item,
+        [data-glass="true"] .forecast-day {
+            background: color-mix(in srgb, var(--glass-bg) 72%, transparent);
+            border-color: var(--glass-border);
+        }
+
+        .theme-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-shrink: 0;
+        }
+
+        .theme-setting-row .setting-label {
+            flex: 1 1 220px;
+        }
+
+        .theme-controls .select {
+            width: 128px;
+            min-width: 128px;
+            max-width: 128px;
+        }
+
+        .glass-mode-button {
+            min-height: 42px;
+            min-width: 92px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: transparent;
+            color: var(--text-muted);
+            font-family: inherit;
+            font-size: 0.82rem;
+            font-weight: 800;
+            padding: 0.65rem 0.82rem;
+            cursor: pointer;
+            touch-action: manipulation;
+            transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1),
+                        background 160ms ease,
+                        color 160ms ease,
+                        border-color 160ms ease;
+        }
+
+        .glass-mode-button:hover {
+            color: var(--text);
+            border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+        }
+
+        .glass-mode-button:active {
+            transform: scale(0.97);
+        }
+
+        .glass-mode-button.active {
+            background: color-mix(in srgb, var(--accent) 18%, transparent);
+            color: var(--accent);
+            border-color: color-mix(in srgb, var(--accent) 65%, transparent);
+        }
+
+        .glass-mode-button:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 3px;
         }
 
         * {
@@ -199,6 +279,37 @@
             margin: 0;
             padding: 0;
             -webkit-tap-highlight-color: transparent;
+        }
+
+        button,
+        a.setting-btn,
+        .setting-btn,
+        .color-swatch,
+        .nav-item,
+        .cookie-btn,
+        .icon-btn,
+        .favorite-city-btn,
+        .remove-city-btn,
+        .aqi-info-btn,
+        .close-modal,
+        select,
+        input[type="range"] {
+            touch-action: manipulation;
+        }
+
+        button:active,
+        a.setting-btn:active,
+        .setting-btn:active,
+        .color-swatch:active,
+        .nav-item:active,
+        .cookie-btn:active,
+        .icon-btn:active,
+        .favorite-city-btn:active,
+        .remove-city-btn:active,
+        .aqi-info-btn:active,
+        .close-modal:active {
+            transform: scale(0.97);
+            transition-duration: 100ms;
         }
 
         html {
@@ -2744,17 +2855,26 @@
             .settings-section,
             .card,
             .aqi-card,
-            .modal-content,
-            [data-glass="true"] .card,
-            [data-glass="true"] .aqi-card,
-            [data-glass="true"] .header,
-            [data-glass="true"] .settings-section {
+            .modal-content {
                 backdrop-filter: none !important;
                 -webkit-backdrop-filter: none !important;
             }
 
             .bottom-nav {
                 background: var(--nav-bg) !important;
+            }
+
+            [data-glass="true"] .card,
+            [data-glass="true"] .aqi-card,
+            [data-glass="true"] .header,
+            [data-glass="true"] .settings-section,
+            [data-glass="true"] .search-box,
+            [data-glass="true"] .bottom-nav,
+            [data-glass="true"] .toast,
+            [data-glass="true"] .cookie-banner,
+            [data-glass="true"] .modal-content {
+                backdrop-filter: blur(var(--glass-blur)) !important;
+                -webkit-backdrop-filter: blur(var(--glass-blur)) !important;
             }
 
             .card,
@@ -2776,6 +2896,25 @@
         @media (max-width: 480px) {
             .theme-switch {
                 --toggle-size: 9px;
+            }
+
+            .theme-setting-row {
+                flex-wrap: wrap;
+            }
+
+            .theme-setting-row .setting-label {
+                flex: 1 1 100%;
+            }
+
+            .theme-controls {
+                width: 100%;
+            }
+
+            .theme-controls .select {
+                flex: 1;
+                min-width: 0;
+                width: auto;
+                max-width: none;
             }
 
             .app {
@@ -2852,6 +2991,20 @@
                 animation-duration: 0.01ms !important;
                 animation-iteration-count: 1 !important;
                 transition-duration: 0.01ms !important;
+            }
+
+            button:active,
+            a.setting-btn:active,
+            .setting-btn:active,
+            .color-swatch:active,
+            .nav-item:active,
+            .cookie-btn:active,
+            .icon-btn:active,
+            .favorite-city-btn:active,
+            .remove-city-btn:active,
+            .aqi-info-btn:active,
+            .close-modal:active {
+                transform: none;
             }
 
             .ambient-bg,
@@ -3094,16 +3247,20 @@
                     <div class="settings-section">
                         <div class="settings-section-title">🎨 <span data-i18n="settings_appearance">Appearance</span>
                         </div>
-                        <div class="setting-row">
+                        <div class="setting-row theme-setting-row">
                             <div class="setting-label">
                                 <div class="setting-label-main" data-i18n="theme">Theme</div>
                                 <div class="setting-label-desc" data-i18n="theme_desc">Choose your preferred theme</div>
                             </div>
-                            <select class="select" id="setting-theme">
-                                <option value="dark" data-i18n="theme_dark">Dark</option>
-                                <option value="light" data-i18n="theme_light">Light</option>
-                                <option value="auto" data-i18n="theme_auto">Auto</option>
-                            </select>
+                            <div class="theme-controls">
+                                <select class="select" id="setting-theme">
+                                    <option value="dark" data-i18n="theme_dark">Dark</option>
+                                    <option value="light" data-i18n="theme_light">Light</option>
+                                    <option value="auto" data-i18n="theme_auto">Auto</option>
+                                </select>
+                                <button class="glass-mode-button" id="setting-glass-toggle" type="button"
+                                    aria-pressed="false" data-i18n="glass_mode">Glass</button>
+                            </div>
                         </div>
                         <div class="setting-row" style="border-bottom: none; padding-bottom: 0;">
                             <div class="setting-label">
@@ -3161,17 +3318,6 @@
                                 <option value="large" data-i18n="font_large">Large</option>
                                 <option value="xl" data-i18n="font_xl">Extra Large</option>
                             </select>
-                        </div>
-                        <div class="setting-row">
-                            <div class="setting-label">
-                                <div class="setting-label-main" data-i18n="glass_mode">Glass Mode</div>
-                                <div class="setting-label-desc" data-i18n="glass_mode_desc">Frosted glass effect on
-                                    cards</div>
-                            </div>
-                            <label class="toggle">
-                                <input type="checkbox" id="setting-glass">
-                                <span class="toggle-slider"></span>
-                            </label>
                         </div>
                         <div class="setting-row" id="row-glass-intensity">
                             <div class="setting-label">
@@ -3484,10 +3630,6 @@
                 if (widthDiff > 180 || heightDiff > 180) { lastClear = now; try { console.clear(); } catch (e) { } }
             }, 10000);
 
-            document.addEventListener('touchstart', function (e) {
-                if (isDev()) return;
-                if (e.target && e.target.tagName === 'IMG') e.preventDefault();
-            }, { passive: false });
         })();
     </script>
 
@@ -3554,6 +3696,14 @@
                 }
             } catch (e) { }
         }
+
+        document.addEventListener('pointerdown', (e) => {
+            if (!e.isPrimary) return;
+            const control = e.target.closest(
+                'button, a.setting-btn, .setting-btn, .color-swatch, .nav-item, .cookie-btn, .icon-btn, .favorite-city-btn, .remove-city-btn, .aqi-info-btn, .close-modal'
+            );
+            if (control && !control.disabled) haptic(8);
+        }, { passive: true });
 
         const AQI_HISTORY_KEY = 'iran_weather_aqi_history';
         function loadAQIHistory() { try { const raw = storeGet(AQI_HISTORY_KEY); return raw ? JSON.parse(raw) : {}; } catch (e) { return {}; } }
@@ -3751,7 +3901,7 @@
                 settings_appearance: 'Appearance', settings_language: 'Language', settings_units: 'Units',
                 settings_refresh: 'Refresh', settings_animations: 'Animations', settings_about: 'About',
                 theme: 'Theme', theme_desc: 'Choose your preferred theme', theme_dark: 'Dark', theme_light: 'Light', theme_auto: 'Auto',
-                glass_mode: 'Glass Mode', glass_mode_desc: 'Frosted glass effect on cards',
+                glass_mode: 'Glass', glass_mode_desc: 'Apply frosted glass across the whole site',
                 glass_intensity: 'Glass Intensity', blur_intensity: 'Blur Intensity',
                 language: 'Language', language_desc: 'Site display language',
                 temp_unit: 'Temperature', wind_unit: 'Wind Speed',
@@ -3813,7 +3963,7 @@
                 settings_appearance: 'ظاهر', settings_language: 'زبان', settings_units: 'واحدها',
                 settings_refresh: 'رفرش', settings_animations: 'انیمیشن‌ها', settings_about: 'درباره',
                 theme: 'تم', theme_desc: 'تم مورد علاقه‌تان را انتخاب کنید', theme_dark: 'تاریک', theme_light: 'روشن', theme_auto: 'خودکار',
-                glass_mode: 'حالت شیشه‌ای', glass_mode_desc: 'افکت شیشه مات روی کارت‌ها',
+                glass_mode: 'شیشه‌ای', glass_mode_desc: 'افکت شیشه‌ای روی کل سایت',
                 glass_intensity: 'شدت شیشه‌ای', blur_intensity: 'شدت بلر',
                 language: 'زبان', language_desc: 'زبان نمایش سایت',
                 temp_unit: 'دما', wind_unit: 'سرعت باد',
@@ -3995,13 +4145,18 @@
 
         function applyGlass() {
             const body = document.body;
-            const glassRow = document.getElementById('row-glass-intensity');
+            const glassButton = document.getElementById('setting-glass-toggle');
             const blurRow = document.getElementById('row-blur-intensity');
+            const glassRow = document.getElementById('row-glass-intensity');
             const glassInput = document.getElementById('setting-glass-intensity');
             const blurInput = document.getElementById('setting-blur-intensity');
 
             if (settings.glass) {
                 body.setAttribute('data-glass', 'true');
+                if (glassButton) {
+                    glassButton.classList.add('active');
+                    glassButton.setAttribute('aria-pressed', 'true');
+                }
                 if (glassRow) { glassRow.style.opacity = '1'; glassRow.style.pointerEvents = 'auto'; }
                 if (blurRow) { blurRow.style.opacity = '1'; blurRow.style.pointerEvents = 'auto'; }
                 if (glassInput) glassInput.disabled = false;
@@ -4015,6 +4170,10 @@
                 document.documentElement.style.setProperty('--glass-blur', `${blurPx}px`);
             } else {
                 body.removeAttribute('data-glass');
+                if (glassButton) {
+                    glassButton.classList.remove('active');
+                    glassButton.setAttribute('aria-pressed', 'false');
+                }
                 if (glassRow) { glassRow.style.opacity = '0.5'; glassRow.style.pointerEvents = 'none'; }
                 if (blurRow) { blurRow.style.opacity = '0.5'; blurRow.style.pointerEvents = 'none'; }
                 if (glassInput) glassInput.disabled = true;
@@ -4054,7 +4213,6 @@
 
             const el = id => document.getElementById(id);
             if (el('setting-theme')) el('setting-theme').value = settings.theme;
-            if (el('setting-glass')) el('setting-glass').checked = settings.glass;
             if (el('setting-glass-intensity')) el('setting-glass-intensity').value = settings.glassIntensity;
             if (el('setting-blur-intensity')) el('setting-blur-intensity').value = settings.blurIntensity;
             if (el('setting-language')) el('setting-language').value = settings.language;
@@ -4081,7 +4239,12 @@
 
         function initSettingsListeners() {
             document.getElementById('setting-theme').addEventListener('change', (e) => { settings.theme = e.target.value; saveSettings(); applyTheme(settings.theme); });
-            document.getElementById('setting-glass').addEventListener('change', (e) => { settings.glass = e.target.checked; saveSettings(); applyGlass(); });
+            document.getElementById('setting-glass-toggle').addEventListener('click', () => {
+                settings.glass = !settings.glass;
+                saveSettings();
+                applyGlass();
+                haptic(15);
+            });
             document.getElementById('setting-glass-intensity').addEventListener('input', (e) => { settings.glassIntensity = parseInt(e.target.value); document.getElementById('glass-intensity-value').textContent = settings.glassIntensity + '%'; saveSettingsDebounced(); applyGlass(); });
             document.getElementById('setting-blur-intensity').addEventListener('input', (e) => { settings.blurIntensity = parseInt(e.target.value); document.getElementById('blur-intensity-value').textContent = settings.blurIntensity + 'px'; saveSettingsDebounced(); applyGlass(); });
             document.getElementById('setting-language').addEventListener('change', (e) => {
