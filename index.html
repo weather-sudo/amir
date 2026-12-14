@@ -609,6 +609,429 @@
             display: block;
         }
 
+        .daily-brief {
+            width: min(100%, 760px);
+            margin: 0 auto;
+            padding: 1.15rem 0 calc(1.5rem + env(safe-area-inset-bottom));
+        }
+
+        .daily-brief-topline {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin-bottom: 0.8rem;
+            color: var(--text-muted);
+            font-size: 0.78rem;
+        }
+
+        .daily-brief-place {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            min-width: 0;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .daily-brief-place span:last-child {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .daily-brief-freshness {
+            flex: 0 0 auto;
+        }
+
+        .daily-brief-refresh {
+            flex: 0 0 auto;
+            min-width: 40px;
+            min-height: 40px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: var(--card-bg);
+            color: var(--text);
+            font: inherit;
+            cursor: pointer;
+            touch-action: manipulation;
+            transition: transform 160ms ease, border-color 160ms ease;
+        }
+
+        .daily-brief-refresh:hover {
+            border-color: var(--accent);
+        }
+
+        .daily-brief-refresh:active {
+            transform: scale(0.94);
+        }
+
+        .daily-brief-refresh:focus-visible,
+        .daily-brief-settings-button:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 3px;
+        }
+
+        .daily-brief-hero {
+            position: relative;
+            isolation: isolate;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            min-height: 200px;
+            overflow: hidden;
+            padding: clamp(1.25rem, 5vw, 2rem);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 24px;
+            background: linear-gradient(125deg, #155e75 0%, #0e7490 48%, #c07852 100%);
+            color: #f8fafc;
+            box-shadow: 0 18px 42px rgba(2, 8, 23, 0.18);
+            transition: background 500ms ease;
+        }
+
+        .daily-brief-hero[data-sky="cloudy"] {
+            background: linear-gradient(125deg, #334155 0%, #52667b 55%, #8494a2 100%);
+        }
+
+        .daily-brief-hero[data-sky="rain"] {
+            background: linear-gradient(125deg, #172b46 0%, #28526b 58%, #537e8b 100%);
+        }
+
+        .daily-brief-hero[data-sky="snow"] {
+            background: linear-gradient(125deg, #385776 0%, #668ba7 58%, #a9c7d8 100%);
+        }
+
+        .daily-brief-hero[data-sky="storm"] {
+            background: linear-gradient(125deg, #171d35 0%, #37415d 58%, #625b72 100%);
+        }
+
+        .daily-brief-hero[data-sky="night"] {
+            background: linear-gradient(125deg, #111827 0%, #1e3a5f 58%, #373b68 100%);
+        }
+
+        .daily-brief-hero[data-sky="golden"] {
+            background: linear-gradient(125deg, #384f72 0%, #bd6d57 58%, #f0ad68 100%);
+        }
+
+        .daily-brief-rain {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            overflow: hidden;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 240ms ease;
+        }
+
+        .daily-brief-hero[data-sky="rain"] .daily-brief-rain,
+        .daily-brief-hero[data-sky="storm"] .daily-brief-rain {
+            opacity: 0.78;
+        }
+
+        .daily-brief-rain i {
+            position: absolute;
+            top: -100%;
+            bottom: 0;
+            width: 3px;
+            opacity: 0;
+            animation: briefRainFall 1.8s linear infinite;
+        }
+
+        .daily-brief-rain i::after {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 3px;
+            height: 11px;
+            border-radius: 75% 0 75% 75%;
+            background: rgba(226, 244, 255, 0.82);
+            box-shadow: 0 0 5px rgba(183, 226, 255, 0.36);
+            content: "";
+            transform: rotate(-35deg);
+        }
+
+        .daily-brief-rain i:nth-child(1) { left: 8%; animation-delay: -0.4s; animation-duration: 1.55s; }
+        .daily-brief-rain i:nth-child(2) { left: 18%; animation-delay: -1.1s; animation-duration: 1.9s; }
+        .daily-brief-rain i:nth-child(3) { left: 29%; animation-delay: -0.8s; animation-duration: 1.7s; }
+        .daily-brief-rain i:nth-child(4) { left: 40%; animation-delay: -1.5s; animation-duration: 2s; }
+        .daily-brief-rain i:nth-child(5) { left: 51%; animation-delay: -0.2s; animation-duration: 1.6s; }
+        .daily-brief-rain i:nth-child(6) { left: 62%; animation-delay: -1.3s; animation-duration: 1.85s; }
+        .daily-brief-rain i:nth-child(7) { left: 73%; animation-delay: -0.6s; animation-duration: 1.5s; }
+        .daily-brief-rain i:nth-child(8) { left: 84%; animation-delay: -1.7s; animation-duration: 2.1s; }
+        .daily-brief-rain i:nth-child(9) { left: 94%; animation-delay: -0.9s; animation-duration: 1.75s; }
+
+        @keyframes briefRainFall {
+            0% { transform: translateY(0); opacity: 0; }
+            12%, 82% { opacity: 0.9; }
+            100% { transform: translateY(100%); opacity: 0; }
+        }
+
+        .daily-brief-hero::before,
+        .daily-brief-hero::after {
+            position: absolute;
+            z-index: -1;
+            content: "";
+            pointer-events: none;
+        }
+
+        .daily-brief-hero::before {
+            inset: -35%;
+            background:
+                radial-gradient(ellipse at 18% 72%, rgba(80, 204, 211, 0.24), transparent 34%),
+                radial-gradient(ellipse at 82% 18%, rgba(255, 232, 183, 0.23), transparent 29%);
+            animation: briefSkyDrift 24s ease-in-out infinite alternate;
+        }
+
+        .daily-brief-hero::after {
+            top: -3.2rem;
+            inset-inline-end: 8%;
+            width: 9rem;
+            height: 9rem;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 246, 209, 0.5), rgba(255, 246, 209, 0.08) 58%, transparent 72%);
+            opacity: 0.72;
+        }
+
+        .daily-brief-hero[data-sky="night"]::after,
+        .daily-brief-hero[data-sky="storm"]::after {
+            background: radial-gradient(circle, rgba(194, 212, 255, 0.32), rgba(194, 212, 255, 0.06) 58%, transparent 72%);
+        }
+
+        @keyframes briefSkyDrift {
+            from { transform: translate3d(-1.5%, 1%, 0) scale(1); }
+            to { transform: translate3d(1.5%, -1%, 0) scale(1.06); }
+        }
+
+        .daily-brief-hero-copy {
+            position: relative;
+            z-index: 1;
+            max-width: 34rem;
+        }
+
+        .daily-brief-date {
+            margin-bottom: 0.45rem;
+            color: rgba(248, 250, 252, 0.82);
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+
+        .daily-brief-title {
+            min-height: 2.2em;
+            font-size: clamp(1.25rem, 4vw, 1.8rem);
+            line-height: 1.45;
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+            font-weight: 800;
+            text-wrap: balance;
+        }
+
+        .daily-brief-caret {
+            display: inline-block;
+            width: 2px;
+            height: 1.05em;
+            margin-inline-start: 0.2rem;
+            vertical-align: -0.12em;
+            background: currentColor;
+            animation: briefCaretBlink 900ms steps(2, start) infinite;
+        }
+
+        @keyframes briefCaretBlink {
+            to { visibility: hidden; }
+        }
+
+        .daily-brief-summary {
+            margin-top: 0.35rem;
+            color: rgba(248, 250, 252, 0.88);
+            font-size: 0.92rem;
+            line-height: 1.7;
+        }
+
+        .daily-brief-sky-icon {
+            position: relative;
+            z-index: 1;
+            flex: 0 0 auto;
+            font-size: clamp(3rem, 12vw, 5.25rem);
+            line-height: 1;
+            filter: drop-shadow(0 10px 18px rgba(2, 8, 23, 0.2));
+            animation: briefIconFloat 6s ease-in-out infinite;
+        }
+
+        @keyframes briefIconFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .daily-brief-planner {
+            margin-top: 1.55rem;
+        }
+
+        .daily-brief-planner h2 {
+            margin-bottom: 0.35rem;
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--text);
+        }
+
+        .daily-brief-planner-intro {
+            margin-bottom: 0.55rem;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+
+        .daily-brief-rows {
+            border-top: 1px solid var(--border);
+        }
+
+        .daily-brief-row {
+            display: grid;
+            grid-template-columns: 2.8rem minmax(0, 1fr);
+            align-items: start;
+            gap: 0.85rem;
+            padding: 1rem 0.15rem;
+            border-bottom: 1px solid var(--border);
+            animation: briefRowEnter 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+            animation-delay: calc(var(--brief-order, 0) * 80ms);
+        }
+
+        @keyframes briefRowEnter {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .daily-brief-row-icon {
+            display: grid;
+            width: 2.65rem;
+            height: 2.65rem;
+            place-items: center;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            background: var(--card-bg);
+            font-size: 1.35rem;
+        }
+
+        .daily-brief-row h3 {
+            margin: 0 0 0.2rem;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .daily-brief-row-main {
+            color: var(--text);
+            font-size: 0.97rem;
+            font-weight: 800;
+            line-height: 1.6;
+        }
+
+        .daily-brief-row-detail {
+            margin-top: 0.2rem;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            line-height: 1.7;
+        }
+
+        .daily-brief-photo-times {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.45rem;
+        }
+
+        .daily-brief-photo-time {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            min-height: 32px;
+            padding: 0.25rem 0.55rem;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            background: var(--card-bg);
+            color: var(--text);
+            font-size: 0.75rem;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .daily-brief-source {
+            margin-top: 0.85rem;
+            color: var(--text-muted);
+            font-size: 0.72rem;
+            line-height: 1.6;
+        }
+
+        .daily-brief-empty {
+            display: grid;
+            min-height: 310px;
+            justify-items: center;
+            align-content: center;
+            gap: 0.8rem;
+            padding: 2rem 1.25rem;
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            background: var(--card-bg);
+            text-align: center;
+        }
+
+        .daily-brief-empty-icon {
+            font-size: 2.5rem;
+        }
+
+        .daily-brief-empty h1 {
+            color: var(--text);
+            font-size: 1.25rem;
+        }
+
+        .daily-brief-empty p {
+            max-width: 32rem;
+            color: var(--text-muted);
+            font-size: 0.88rem;
+            line-height: 1.7;
+        }
+
+        .daily-brief-settings-button {
+            min-height: 44px;
+            margin-top: 0.3rem;
+            padding: 0.65rem 1rem;
+            border: 1px solid var(--accent);
+            border-radius: 12px;
+            background: color-mix(in srgb, var(--accent) 15%, var(--card-bg));
+            color: var(--text);
+            font: inherit;
+            font-size: 0.85rem;
+            font-weight: 800;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        .daily-brief-loading {
+            min-height: 180px;
+            display: grid;
+            place-items: center;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .daily-brief-hero::before,
+            .daily-brief-sky-icon,
+            .daily-brief-caret,
+            .daily-brief-row,
+            .daily-brief-rain i {
+                animation: none !important;
+            }
+        }
+
         /* ✅ اصلاح باکس جستجو برای جلوگیری از Miss Click */
         .search-wrapper {
             position: -webkit-sticky;
@@ -2426,6 +2849,7 @@
             transform: translateX(-50%) translateZ(0);
             display: flex;
             gap: 0.25rem;
+            width: min(390px, calc(100% - 1rem));
             padding: 0.4rem;
             background: var(--nav-bg);
             border: 1px solid var(--nav-border);
@@ -2461,11 +2885,13 @@
             position: relative;
             z-index: 1;
             display: flex;
+            flex: 1 1 0;
+            min-width: 0;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             gap: 0.1rem;
-            padding: 0.55rem 1.15rem;
+            padding: 0.55rem 0.25rem;
             background: none;
             border: none;
             color: var(--text-muted);
@@ -2505,10 +2931,12 @@
 
         .nav-label {
             font-size: 0.62rem;
-            white-space: nowrap;
+            white-space: normal;
+            line-height: 1.15;
             overflow: hidden;
             text-overflow: ellipsis;
             max-width: 100%;
+            text-align: center;
         }
 
         .theme-switch {
@@ -3035,8 +3463,8 @@
             }
 
             .nav-item {
-                padding: 0.5rem 0.85rem;
-                min-width: 62px;
+                padding: 0.48rem 0.15rem;
+                min-width: 0;
             }
 
             .nav-icon {
@@ -3044,7 +3472,41 @@
             }
 
             .nav-label {
-                font-size: 0.58rem;
+                font-size: 0.56rem;
+            }
+
+            .daily-brief {
+                padding-top: 0.75rem;
+            }
+
+            .daily-brief-hero {
+                min-height: 178px;
+                gap: 0.45rem;
+                padding: 1.15rem;
+                border-radius: 20px;
+            }
+
+            .daily-brief-title {
+                font-size: 1.2rem;
+            }
+
+            .daily-brief-summary {
+                font-size: 0.84rem;
+            }
+
+            .daily-brief-sky-icon {
+                font-size: 3.2rem;
+            }
+
+            .daily-brief-row {
+                grid-template-columns: 2.45rem minmax(0, 1fr);
+                gap: 0.65rem;
+            }
+
+            .daily-brief-row-icon {
+                width: 2.35rem;
+                height: 2.35rem;
+                font-size: 1.2rem;
             }
 
             .bottom-nav {
@@ -3326,6 +3788,10 @@
                     <div style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.4;">🌫️</div>
                     <div data-i18n="no_cities_aqi">Add cities to see their air quality</div>
                 </div>
+            </section>
+
+            <section id="tab-today" class="tab-panel">
+                <div class="daily-brief" id="dailyBrief"></div>
             </section>
 
             <section id="tab-settings" class="tab-panel">
@@ -3634,6 +4100,10 @@
         <button class="nav-item" data-tab="air">
             <span class="nav-icon">🌫️</span>
             <span class="nav-label" data-i18n="nav_air">Air Quality</span>
+        </button>
+        <button class="nav-item daily-brief-nav" data-tab="today">
+            <span class="nav-icon" aria-hidden="true">✨</span>
+            <span class="nav-label" data-i18n="nav_today">How’s today?</span>
         </button>
         <button class="nav-item" data-tab="settings">
             <span class="nav-icon">⚙️</span>
@@ -3996,7 +4466,54 @@
                 background_refresh: 'Background Refresh', background_refresh_desc: 'Keep refreshing when tab is hidden',
                 ambient_animation: 'Ambient Background', ambient_animation_desc: 'Floating orbs in background',
                 telegram: 'App Telegram Channel', cookie_settings: 'Cookie Settings', manage: 'Manage', created_by: 'Created by',
-                nav_weather: 'Weather', nav_air: 'Air Quality', nav_settings: 'Settings',
+                nav_weather: 'Weather', nav_air: 'Air Quality', nav_today: 'How’s today?', nav_settings: 'Settings',
+                today_empty_title: 'Make today personal',
+                today_empty_text: 'Choose a default city in Settings to get a useful plan for its weather, outdoor time, and photo light.',
+                today_choose_city: 'Set my default city',
+                today_loading: 'Getting your day ready…',
+                today_no_weather: 'Today’s outlook is not available yet.',
+                today_no_weather_detail: 'Check your connection or refresh the forecast, then try again.',
+                today_refresh: 'Refresh outlook',
+                today_plan: 'A plan for your day',
+                today_plan_intro: 'Small, useful ideas shaped by your local forecast.',
+                today_question: 'How’s the weather in {city} today?',
+                today_wear: 'What to wear',
+                today_wear_hot: 'Choose breathable, lightweight clothes.',
+                today_wear_warm: 'A light outfit should feel comfortable.',
+                today_wear_mild: 'Go with easy layers you can adjust.',
+                today_wear_cool: 'Add a warm layer before heading out.',
+                today_wear_cold: 'Bundle up with a warm coat and covered shoes.',
+                today_wear_rain: 'Rain is possible: take a compact umbrella or a water-resistant layer.',
+                today_wear_wind: 'A wind-resistant outer layer will help.',
+                today_wear_sun: 'Strong UV: add sunglasses, a hat, and sun protection.',
+                today_walk: 'A good time to step outside',
+                today_walk_best: 'A comfortable window: {start}–{end}',
+                today_walk_possible: 'Best available window: {start}–{end}',
+                today_walk_now: 'Right now looks like your best option.',
+                today_walk_no_window: 'No especially comfortable outdoor window stands out.',
+                today_walk_reason: 'Milder temperatures and a lower chance of rain make this the easiest stretch.',
+                today_walk_reason_cold: 'It may feel chilly; dress warmly and keep the first loop short.',
+                today_walk_reason_hot: 'It may feel hot; choose shade, a shorter route, and bring water.',
+                today_walk_reason_wet: 'Rain or showers are in the forecast; wait for a drier break if you can.',
+                today_walk_reason_wind: 'Breezy conditions may make an exposed route less comfortable.',
+                today_walk_reason_air: 'Air quality is less suitable for exertion; consider a shorter, lighter outing.',
+                today_photo: 'Golden-hour light',
+                today_photo_morning: 'Morning',
+                today_photo_evening: 'Evening',
+                today_photo_note: 'Solar-angle windows for this city, calculated from its coordinates and local time.',
+                today_photo_approx: 'Approximate windows based on the published sunrise and sunset times.',
+                today_photo_unavailable: 'Golden-hour times are not available for this location today.',
+                today_sky_clear: 'Clear skies make it a good day to plan a little time outdoors.',
+                today_sky_cloudy: 'Clouds soften the light; keep a flexible plan for the day.',
+                today_sky_wet: 'Keep an eye on passing showers when planning time outdoors.',
+                today_sky_snow: 'Cold-weather plans will be more comfortable with an extra warm layer.',
+                today_sky_storm: 'Take care around unsettled weather and check conditions before heading out.',
+                today_sky_night: 'The city is in its night hours; the plan below looks ahead to today.',
+                today_updated_now: 'Updated just now',
+                today_updated_minutes: 'Updated {count} min ago',
+                today_updated_hours: 'Updated {count} hr ago',
+                today_cached: 'Showing saved forecast',
+                today_source: 'Uses the app’s latest city forecast and air-quality reading. No extra service or tracking.',
                 cookie_title: 'We use cookies', cookie_desc: 'We use cookies to remember your preferences and cache weather data.',
                 cookie_accept: 'Accept all', cookie_reject: 'Reject non-essential',
                 good: 'Good', fair: 'Fair', moderate: 'Moderate', poor: 'Poor', very_poor: 'Very Poor', hazardous: 'Hazardous',
@@ -4060,7 +4577,54 @@
                 background_refresh: 'رفرش در پس‌زمینه', background_refresh_desc: 'وقتی تب مخفی‌ه هم رفرش کنه',
                 ambient_animation: 'پس‌زمینه متحرک', ambient_animation_desc: 'گوی‌های شناور در پس‌زمینه',
                 telegram: 'کانال تلگرام برنامه', cookie_settings: 'تنظیمات کوکی', manage: 'مدیریت', created_by: 'ساخته‌شده توسط',
-                nav_weather: 'آب‌وهوا', nav_air: 'کیفیت هوا', nav_settings: 'تنظیمات',
+                nav_weather: 'آب‌وهوا', nav_air: 'کیفیت هوا', nav_today: 'امروز هوا چطوره؟', nav_settings: 'تنظیمات',
+                today_empty_title: 'امروز را برای شهر خودت ببین',
+                today_empty_text: 'برای دریافت پیشنهادهای کاربردی دربارهٔ پوشش، زمان مناسب بیرون‌رفتن و نور عکاسی، شهر پیش‌فرضت را در تنظیمات انتخاب کن.',
+                today_choose_city: 'انتخاب شهر پیش‌فرض',
+                today_loading: 'داریم برنامهٔ امروز را آماده می‌کنیم…',
+                today_no_weather: 'پیش‌بینی امروز فعلاً در دسترس نیست.',
+                today_no_weather_detail: 'اتصال را بررسی کن یا پیش‌بینی را تازه‌سازی کن و دوباره تلاش کن.',
+                today_refresh: 'تازه‌سازی پیش‌بینی',
+                today_plan: 'برنامهٔ امروز',
+                today_plan_intro: 'چند پیشنهاد کاربردی بر اساس پیش‌بینی محلی شهر.',
+                today_question: 'امروز هوای {city} چطوره؟',
+                today_wear: 'چی بپوشم؟',
+                today_wear_hot: 'لباس خنک و سبک با پارچهٔ تنفس‌پذیر انتخاب کن.',
+                today_wear_warm: 'لباس سبک برای این هوا مناسب است.',
+                today_wear_mild: 'لباس لایه‌ای بپوش تا با تغییر هوا راحت تنظیمش کنی.',
+                today_wear_cool: 'برای بیرون رفتن یک لایهٔ گرم اضافه کن.',
+                today_wear_cold: 'پالتوی گرم و کفش پوشیده انتخاب بهتری است.',
+                today_wear_rain: 'بارش محتمل است؛ چتر کوچک یا لباس ضدآب همراه داشته باش.',
+                today_wear_wind: 'یک لایهٔ بادگیر راحتی بیشتری می‌دهد.',
+                today_wear_sun: 'شاخص UV بالاست؛ عینک، کلاه و ضدآفتاب را فراموش نکن.',
+                today_walk: 'چه زمانی برای پیاده‌روی بهتر است؟',
+                today_walk_best: 'بازهٔ مناسب‌تر: {start} تا {end}',
+                today_walk_possible: 'بهترین بازهٔ موجود: {start} تا {end}',
+                today_walk_now: 'همین حالا شرایط از بقیهٔ ساعت‌ها مناسب‌تر است.',
+                today_walk_no_window: 'در پیش‌بینی، بازهٔ خیلی راحتی برای بیرون‌رفتن دیده نمی‌شود.',
+                today_walk_reason: 'دمای ملایم‌تر و احتمال کمتر بارش، این بازه را راحت‌تر می‌کند.',
+                today_walk_reason_cold: 'هوا خنک است؛ گرم بپوش و مسیر کوتاه‌تری انتخاب کن.',
+                today_walk_reason_hot: 'هوا گرم است؛ مسیر سایه‌دار و کوتاه انتخاب کن و آب همراه داشته باش.',
+                today_walk_reason_wet: 'باران یا رگبار پیش‌بینی شده؛ اگر می‌توانی منتظر وقفهٔ خشک‌تر بمان.',
+                today_walk_reason_wind: 'باد ممکن است مسیرهای بی‌پناه را ناراحت‌کننده کند.',
+                today_walk_reason_air: 'کیفیت هوا برای فعالیت سنگین مناسب نیست؛ پیاده‌روی سبک‌تر یا کوتاه‌تر را در نظر بگیر.',
+                today_photo: 'نور طلایی عکاسی',
+                today_photo_morning: 'صبح',
+                today_photo_evening: 'عصر',
+                today_photo_note: 'بازه‌های زاویهٔ مناسب خورشید برای این شهر، از مختصات و زمان محلی محاسبه شده‌اند.',
+                today_photo_approx: 'زمان‌ها تقریبی‌اند و از طلوع و غروب اعلام‌شده محاسبه شده‌اند.',
+                today_photo_unavailable: 'زمان نور طلایی امروز برای این موقعیت در دسترس نیست.',
+                today_sky_clear: 'آسمان صاف است؛ امروز برای کمی وقت‌گذراندن در فضای باز برنامه‌ریزی کن.',
+                today_sky_cloudy: 'ابرها نور را نرم‌تر می‌کنند؛ برنامهٔ امروز را منعطف نگه دار.',
+                today_sky_wet: 'برای برنامهٔ بیرون، احتمال رگبارهای گذرا را در نظر بگیر.',
+                today_sky_snow: 'با یک لایهٔ گرم اضافه، برنامهٔ بیرون‌رفتن راحت‌تر می‌شود.',
+                today_sky_storm: 'هوا ناپایدار است؛ پیش از بیرون‌رفتن شرایط را دوباره بررسی کن.',
+                today_sky_night: 'الان شب است؛ پیشنهادهای زیر برای ادامهٔ روز آماده شده‌اند.',
+                today_updated_now: 'همین الان به‌روز شد',
+                today_updated_minutes: '{count} دقیقه پیش به‌روز شد',
+                today_updated_hours: '{count} ساعت پیش به‌روز شد',
+                today_cached: 'نمایش پیش‌بینی ذخیره‌شده',
+                today_source: 'از آخرین پیش‌بینی و دادهٔ کیفیت هوای شهر در برنامه استفاده می‌کند؛ بدون سرویس یا ردیابی اضافه.',
                 cookie_title: 'ما از کوکی استفاده می‌کنیم',
                 cookie_desc: 'ما از کوکی برای به‌خاطر سپردن تنظیمات و کش کردن داده استفاده می‌کنیم.',
                 cookie_accept: 'پذیرش همه', cookie_reject: 'رد غیرضروری',
@@ -4174,6 +4738,7 @@
                 const st = statusTextEl?.dataset.statusKey; if (st) statusTextEl.textContent = t(st);
                 updateNavPill(false);
                 renderAqiLegend();
+                if (currentTab === 'today') renderTodayBrief(false);
                 safeTwemoji(document.body);
             });
         }
@@ -4425,7 +4990,14 @@
         }
 
         function switchTab(tabName) {
-            if (tabName === currentTab) return;
+            if (tabName === currentTab) {
+                if (tabName === 'today') renderTodayBrief(true);
+                return;
+            }
+            if (dailyBriefClockTimer) {
+                clearInterval(dailyBriefClockTimer);
+                dailyBriefClockTimer = null;
+            }
             currentTab = tabName;
             document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
             const target = document.getElementById('tab-' + tabName); if (target) target.classList.add('active');
@@ -4433,6 +5005,10 @@
             updateNavPill(true);
             try { history.replaceState(null, '', '#' + tabName); } catch (e) { }
             if (tabName === 'air') renderAQIList();
+            if (tabName === 'today') {
+                renderTodayBrief(true);
+                dailyBriefClockTimer = setInterval(() => renderTodayBrief(false), 5 * 60 * 1000);
+            }
             haptic(8);
         }
 
@@ -4444,9 +5020,26 @@
                     switchTab(btn.dataset.tab);
                 });
             });
+            document.addEventListener('click', event => {
+                const refreshButton = event.target.closest('#dailyBriefRefresh');
+                if (refreshButton) {
+                    updateAll(true);
+                    return;
+                }
+                if (event.target.closest('#dailyBriefChooseCity')) {
+                    switchTab('settings');
+                    setTimeout(() => {
+                        const citySetting = document.getElementById('setting-default-city');
+                        if (citySetting) {
+                            citySetting.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                            citySetting.focus({ preventScroll: true });
+                        }
+                    }, 120);
+                }
+            });
             const hash = location.hash.replace('#', '');
-            if (['weather', 'air', 'settings'].includes(hash)) switchTab(hash);
-            window.addEventListener('hashchange', () => { const h = location.hash.replace('#', ''); if (['weather', 'air', 'settings'].includes(h)) switchTab(h); });
+            if (['weather', 'air', 'today', 'settings'].includes(hash)) switchTab(hash);
+            window.addEventListener('hashchange', () => { const h = location.hash.replace('#', ''); if (['weather', 'air', 'today', 'settings'].includes(h)) switchTab(h); });
             window.addEventListener('resize', () => {
                 if (navResizeRaf) return;
                 navResizeRaf = requestAnimationFrame(() => { navResizeRaf = 0; updateNavPill(false); });
@@ -4621,7 +5214,12 @@
                 try {
                     const compact = results.map(r => ({
                         city: r.city, aqi: normalizeAqiData(r.aqi),
-                        weather: r.weather ? { current: r.weather.current || null, daily: r.weather.daily || null, utc_offset_seconds: r.weather.utc_offset_seconds || 0 } : null
+                        weather: r.weather ? {
+                            current: r.weather.current || null,
+                            hourly: r.weather.hourly || null,
+                            daily: r.weather.daily || null,
+                            utc_offset_seconds: Number.isFinite(r.weather.utc_offset_seconds) ? r.weather.utc_offset_seconds : null
+                        } : null
                     }));
                     storeSet(COOKIE_CACHE_KEY, JSON.stringify({ timestamp: Date.now(), data: compact }), 7);
                 } catch (e) { }
@@ -5064,7 +5662,7 @@
 
         async function fetchBatch(citiesList) {
             const latParam = citiesList.map(c => c.lat).join(','); const lonParam = citiesList.map(c => c.lon).join(',');
-            const weatherParams = ['current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m,visibility,uv_index,dew_point_2m', 'hourly=temperature_2m,precipitation_probability,weather_code', 'daily=weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_max,apparent_temperature_min,sunrise,sunset,daylight_duration,sunshine_duration,uv_index_max,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant', 'timezone=auto', 'forecast_days=7'].join('&');
+            const weatherParams = ['current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m,visibility,uv_index,dew_point_2m', 'hourly=temperature_2m,precipitation_probability,weather_code,wind_speed_10m', 'daily=weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_max,apparent_temperature_min,sunrise,sunset,daylight_duration,sunshine_duration,uv_index_max,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant', 'timezone=auto', 'forecast_days=7'].join('&');
             const weatherUrl = `${WEATHER_API}?latitude=${latParam}&longitude=${lonParam}&${weatherParams}`;
             const res = await fetchWithTimeout(weatherUrl);
             if (res.status === 429) throw new Error('Rate limit'); if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -5115,9 +5713,25 @@
             return `${match[1]}T${String(hours).padStart(2, '0')}:${match[3]}`;
         }
 
+        function parseWttrOffsetSeconds(timeZone, current) {
+            const rawOffset = timeZone?.[0]?.utcOffset;
+            const offsetMatch = String(rawOffset || '').match(/^([+-])(\d{1,2}):?(\d{2})$/);
+            if (offsetMatch) {
+                const sign = offsetMatch[1] === '-' ? -1 : 1;
+                return sign * (Number(offsetMatch[2]) * 60 + Number(offsetMatch[3])) * 60;
+            }
+            const localTime = parseWttrLocalTime(current?.localObsDateTime);
+            if (!localTime) return null;
+            const localAsUtc = Date.parse(`${localTime}:00Z`);
+            if (!Number.isFinite(localAsUtc)) return null;
+            const offset = Math.round((localAsUtc - Date.now()) / 60000) * 60;
+            return Math.abs(offset) <= 14 * 3600 ? offset : null;
+        }
+
         function parseWttrInResponse(city, data) {
             const current = data.current_condition?.[0]; const days = data.weather || [];
             if (!current) return { city, weather: null };
+            const utcOffsetSeconds = parseWttrOffsetSeconds(data.time_zone, current);
             const hourly = days.flatMap(day => (day.hourly || []).map(entry => {
                 const parsedTime = parseInt(entry.time, 10);
                 if (!Number.isFinite(parsedTime) || parsedTime < 0 || !day.date) return null;
@@ -5147,6 +5761,7 @@
                     dew_point_2m: parseFloat(current.DewPointC) || 0,
                     uv_index: parseFloat(current.uvIndex) || 0
                 },
+                utc_offset_seconds: utcOffsetSeconds,
                 hourly: hourly.reduce((result, entry) => {
                     for (const key of Object.keys(entry)) (result[key] ||= []).push(entry[key]);
                     return result;
@@ -5320,6 +5935,465 @@
             }
 
             return `<section class="hourly-forecast" aria-label="${t('hourly_forecast')}">${makeHeader(intervalLabel)}<div class="hourly-forecast-list" role="list" aria-label="${t('next_24_hours')}">${itemsHTML}</div></section>`;
+        }
+
+        let dailyBriefTypingTimer = null;
+        let dailyBriefClockTimer = null;
+
+        function escapeBriefHTML(value) {
+            return String(value ?? '').replace(/[&<>"']/g, char => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[char]);
+        }
+
+        function formatBriefText(key, values = {}) {
+            let text = t(key);
+            for (const [name, value] of Object.entries(values)) {
+                text = text.split(`{${name}}`).join(String(value));
+            }
+            return text;
+        }
+
+        function getBriefTime(weather) {
+            const offset = weather.utc_offset_seconds;
+            if (offset != null && Number.isFinite(Number(offset))) {
+                const cityNow = new Date(Date.now() + Number(offset) * 1000);
+                const year = cityNow.getUTCFullYear();
+                const month = String(cityNow.getUTCMonth() + 1).padStart(2, '0');
+                const day = String(cityNow.getUTCDate()).padStart(2, '0');
+                const hour = String(cityNow.getUTCHours()).padStart(2, '0');
+                const minute = String(cityNow.getUTCMinutes()).padStart(2, '0');
+                return {
+                    date: `${year}-${month}-${day}`,
+                    minuteOfDay: cityNow.getUTCHours() * 60 + cityNow.getUTCMinutes(),
+                    time: `${year}-${month}-${day}T${hour}:${minute}`,
+                    offsetSeconds: Number(offset)
+                };
+            }
+            const localTime = String(weather.current?.time || '');
+            const match = localTime.match(/^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})/);
+            if (match) {
+                return {
+                    date: match[1],
+                    minuteOfDay: Number(match[2]) * 60 + Number(match[3]),
+                    time: `${match[1]}T${match[2]}:${match[3]}`,
+                    offsetSeconds: null
+                };
+            }
+            const fallback = new Date();
+            return {
+                date: `${fallback.getFullYear()}-${String(fallback.getMonth() + 1).padStart(2, '0')}-${String(fallback.getDate()).padStart(2, '0')}`,
+                minuteOfDay: fallback.getHours() * 60 + fallback.getMinutes(),
+                time: '',
+                offsetSeconds: null
+            };
+        }
+
+        function formatBriefClock(minuteOfDay) {
+            const minute = ((Math.round(minuteOfDay) % 1440) + 1440) % 1440;
+            const clock = `${String(Math.floor(minute / 60)).padStart(2, '0')}:${String(minute % 60).padStart(2, '0')}`;
+            return currentLang === 'fa' ? clock.replace(/\d/g, digit => '۰۱۲۳۴۵۶۷۸۹'[digit]) : clock;
+        }
+
+        function formatBriefCityClock(timestamp, offsetSeconds) {
+            const cityTime = new Date(timestamp + offsetSeconds * 1000);
+            return formatBriefClock(cityTime.getUTCHours() * 60 + cityTime.getUTCMinutes());
+        }
+
+        function parseBriefClock(value) {
+            const match = String(value || '').match(/(?:T|\s)(\d{1,2}):(\d{2})(?::\d{2})?(?:\s*(AM|PM))?/i);
+            if (!match) return null;
+            let hour = Number(match[1]);
+            const minute = Number(match[2]);
+            if (match[3]) {
+                const period = match[3].toUpperCase();
+                if (period === 'PM' && hour !== 12) hour += 12;
+                if (period === 'AM' && hour === 12) hour = 0;
+            }
+            if (hour > 23 || minute > 59) return null;
+            return hour * 60 + minute;
+        }
+
+        function getBriefLocalDate(weather, now) {
+            return now.date || weather.daily?.time?.[0] || '';
+        }
+
+        function getBriefSolarAltitude(timestamp, latitude, longitude) {
+            const date = new Date(timestamp);
+            const year = date.getUTCFullYear();
+            const yearStart = Date.UTC(year, 0, 1);
+            const dayOfYear = Math.floor((Date.UTC(year, date.getUTCMonth(), date.getUTCDate()) - yearStart) / 86400000) + 1;
+            const utcHour = date.getUTCHours() + date.getUTCMinutes() / 60 + date.getUTCSeconds() / 3600;
+            const gamma = 2 * Math.PI / 365 * (dayOfYear - 1 + (utcHour - 12) / 24);
+            const equationOfTime = 229.18 * (
+                0.000075 + 0.001868 * Math.cos(gamma) - 0.032077 * Math.sin(gamma)
+                - 0.014615 * Math.cos(2 * gamma) - 0.040849 * Math.sin(2 * gamma)
+            );
+            const declination = 0.006918 - 0.399912 * Math.cos(gamma) + 0.070257 * Math.sin(gamma)
+                - 0.006758 * Math.cos(2 * gamma) + 0.000907 * Math.sin(2 * gamma)
+                - 0.002697 * Math.cos(3 * gamma) + 0.00148 * Math.sin(3 * gamma);
+            const utcMinutes = date.getUTCHours() * 60 + date.getUTCMinutes() + date.getUTCSeconds() / 60;
+            const solarMinutes = ((utcMinutes + equationOfTime + 4 * longitude) % 1440 + 1440) % 1440;
+            const hourAngle = (solarMinutes / 4 - 180) * Math.PI / 180;
+            const latitudeRadians = latitude * Math.PI / 180;
+            const cosineZenith = Math.sin(latitudeRadians) * Math.sin(declination)
+                + Math.cos(latitudeRadians) * Math.cos(declination) * Math.cos(hourAngle);
+            return 90 - Math.acos(Math.max(-1, Math.min(1, cosineZenith))) * 180 / Math.PI;
+        }
+
+        function findBriefGoldenWindows(city, weather, localDate, offsetSeconds) {
+            const daily = weather.daily;
+            const dayIndex = Math.max(0, daily?.time?.indexOf(localDate) ?? 0);
+            const latitude = Number(city.lat);
+            const longitude = Number(city.lon);
+            if (offsetSeconds != null && Number.isFinite(latitude) && Number.isFinite(longitude)) {
+                const [year, month, day] = localDate.split('-').map(Number);
+                const dayStart = Date.UTC(year, month - 1, day) - offsetSeconds * 1000;
+                const dayEnd = dayStart + 86400000;
+                const step = 4 * 60 * 1000;
+                const isGolden = timestamp => {
+                    const elevation = getBriefSolarAltitude(timestamp, latitude, longitude);
+                    return elevation >= -4 && elevation <= 6;
+                };
+                const windows = [];
+                let previousTime = dayStart;
+                let previousState = isGolden(previousTime);
+                let windowStart = previousState ? dayStart : null;
+                for (let timestamp = dayStart + step; timestamp <= dayEnd; timestamp += step) {
+                    const currentTime = Math.min(timestamp, dayEnd);
+                    const currentState = isGolden(currentTime);
+                    if (currentState !== previousState) {
+                        let low = previousTime;
+                        let high = currentTime;
+                        for (let iteration = 0; iteration < 22; iteration++) {
+                            const middle = (low + high) / 2;
+                            if (isGolden(middle) === previousState) low = middle;
+                            else high = middle;
+                        }
+                        const crossing = (low + high) / 2;
+                        if (currentState) windowStart = crossing;
+                        else if (windowStart != null) {
+                            windows.push({ start: windowStart, end: crossing, approximate: false });
+                            windowStart = null;
+                        }
+                    }
+                    previousTime = currentTime;
+                    previousState = currentState;
+                    if (currentTime === dayEnd) break;
+                }
+                if (windowStart != null) windows.push({ start: windowStart, end: dayEnd, approximate: false });
+                if (windows.length) {
+                    return windows.map(window => {
+                        const midpointCityTime = new Date((window.start + window.end) / 2 + offsetSeconds * 1000);
+                        return {
+                            ...window,
+                            startLabel: formatBriefCityClock(window.start, offsetSeconds),
+                            endLabel: formatBriefCityClock(window.end, offsetSeconds),
+                            morning: midpointCityTime.getUTCHours() < 12
+                        };
+                    });
+                }
+            }
+
+            const sunrise = parseBriefClock(daily?.sunrise?.[dayIndex]);
+            const sunset = parseBriefClock(daily?.sunset?.[dayIndex]);
+            if (sunrise == null || sunset == null) return [];
+            return [
+                { startLabel: formatBriefClock(sunrise), endLabel: formatBriefClock(sunrise + 45), morning: true, approximate: true },
+                { startLabel: formatBriefClock(sunset - 45), endLabel: formatBriefClock(sunset), morning: false, approximate: true }
+            ];
+        }
+
+        function getBriefSky(weather, now) {
+            const current = weather.current || {};
+            const code = Number(current.weather_code);
+            if (code >= 95) return 'storm';
+            if ((code >= 71 && code <= 77) || (code >= 85 && code <= 86)) return 'snow';
+            if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82) || Number(current.precipitation) >= 0.2) return 'rain';
+            const isDay = current.is_day != null && Number.isFinite(Number(current.is_day))
+                ? Number(current.is_day) === 1
+                : now.minuteOfDay >= 360 && now.minuteOfDay < 1080;
+            if (!isDay) return 'night';
+            const dayIndex = Math.max(0, weather.daily?.time?.indexOf(now.date) ?? 0);
+            const sunrise = parseBriefClock(weather.daily?.sunrise?.[dayIndex]);
+            const sunset = parseBriefClock(weather.daily?.sunset?.[dayIndex]);
+            const nearSun = minute => {
+                if (minute == null) return false;
+                const difference = Math.abs(now.minuteOfDay - minute);
+                return Math.min(difference, 1440 - difference) <= 55;
+            };
+            if (nearSun(sunrise) || nearSun(sunset)) return 'golden';
+            if (code >= 2) return 'cloudy';
+            return 'clear';
+        }
+
+        function getBriefFreshness() {
+            if (isCachedData) return t('today_cached');
+            if (!lastFetchTimestamp) return t('today_updated_now');
+            const minutes = Math.max(0, Math.floor((Date.now() - lastFetchTimestamp) / 60000));
+            if (minutes < 1) return t('today_updated_now');
+            if (minutes < 60) return formatBriefText('today_updated_minutes', {
+                count: currentLang === 'fa' ? toFaNum(minutes) : minutes
+            });
+            const hours = Math.floor(minutes / 60);
+            return formatBriefText('today_updated_hours', {
+                count: currentLang === 'fa' ? toFaNum(hours) : hours
+            });
+        }
+
+        function getBriefNextRainChance(weather, now) {
+            const hourly = weather.hourly;
+            const times = Array.isArray(hourly?.time) ? hourly.time : [];
+            const currentTime = now.time;
+            if (times.length && Array.isArray(hourly.precipitation_probability)) {
+                const nextIndices = times.map((time, index) => ({ time: String(time), index }))
+                    .filter(entry => entry.time >= currentTime && entry.time.slice(0, 10) === now.date)
+                    .slice(0, 4)
+                    .map(entry => hourly.precipitation_probability[entry.index])
+                    .filter(value => Number.isFinite(Number(value)));
+                if (nextIndices.length) return Math.max(...nextIndices.map(Number));
+            }
+            return Number(weather.daily?.precipitation_probability_max?.[0] ?? 0);
+        }
+
+        function getBriefWearAdvice(weather, now) {
+            const current = weather.current || {};
+            const temperature = Number(current.apparent_temperature ?? current.temperature_2m);
+            if (!Number.isFinite(temperature)) return null;
+            const key = temperature >= 30 ? 'today_wear_hot'
+                : temperature >= 23 ? 'today_wear_warm'
+                    : temperature >= 15 ? 'today_wear_mild'
+                        : temperature >= 7 ? 'today_wear_cool' : 'today_wear_cold';
+            const nextRain = getBriefNextRainChance(weather, now);
+            const code = Number(current.weather_code);
+            const advice = [t(key)];
+            if (nextRain >= 45 || (code >= 51 && code <= 67) || (code >= 80 && code <= 82)) advice.push(t('today_wear_rain'));
+            if (Number(current.wind_speed_10m) >= 32) advice.push(t('today_wear_wind'));
+            if (Number(current.uv_index) >= 6) advice.push(t('today_wear_sun'));
+            return advice.join(currentLang === 'fa' ? ' ' : ' ');
+        }
+
+        function getBriefAqi(item) {
+            const aqi = normalizeAqiData(item.aqi);
+            const value = settings.aqiScale === 'us'
+                ? (aqi?.usAqi ?? aqi?.aqi)
+                : (aqi?.euAqi ?? aqi?.aqi);
+            return value == null || !Number.isFinite(Number(value)) ? null : Number(value);
+        }
+
+        function getBriefWalkPlan(item, weather, now) {
+            const hourly = weather.hourly || {};
+            const times = Array.isArray(hourly.time) ? hourly.time : [];
+            const temperatureValues = Array.isArray(hourly.temperature_2m) ? hourly.temperature_2m : [];
+            const rainValues = Array.isArray(hourly.precipitation_probability) ? hourly.precipitation_probability : [];
+            const codes = Array.isArray(hourly.weather_code) ? hourly.weather_code : [];
+            const winds = Array.isArray(hourly.wind_speed_10m) ? hourly.wind_speed_10m : [];
+            const aqi = getBriefAqi(item);
+            const isUsScale = settings.aqiScale === 'us';
+            const aqiLimit = isUsScale ? 100 : 60;
+            const currentTime = now.time;
+            const candidates = [];
+
+            for (let index = 0; index < times.length; index++) {
+                const time = String(times[index]);
+                const temperature = Number(temperatureValues[index]);
+                if (time < currentTime || time.slice(0, 10) !== now.date || !Number.isFinite(temperature)) continue;
+                const rain = Number.isFinite(Number(rainValues[index])) ? Number(rainValues[index]) : 0;
+                const wind = Number.isFinite(Number(winds[index])) ? Number(winds[index]) : Number(weather.current?.wind_speed_10m || 0);
+                const code = Number(codes[index] ?? weather.current?.weather_code);
+                let score = temperature >= 10 && temperature <= 27 ? 3 : temperature >= 5 && temperature <= 31 ? 1 : -2;
+                score += rain <= 15 ? 3 : rain <= 35 ? 1 : -4;
+                score += wind <= 25 ? 1 : wind >= 36 ? -2 : 0;
+                if (code >= 95 || (code >= 71 && code <= 77) || (code >= 80 && code <= 82)) score -= 3;
+                if (aqi != null && aqi >= aqiLimit) score -= 2;
+                const nextTime = times[index + 1] ? String(times[index + 1]) : '';
+                const interval = nextTime && nextTime.slice(0, 10) === now.date
+                    ? parseBriefClock(nextTime) - parseBriefClock(time)
+                    : 60;
+                candidates.push({
+                    time, temperature, rain, wind, code, score,
+                    duration: Number.isFinite(interval) && interval > 0 && interval <= 180 ? interval : 60
+                });
+            }
+
+            let best = candidates.sort((a, b) => b.score - a.score)[0];
+            if (!best) {
+                const current = weather.current || {};
+                const temperature = Number(current.apparent_temperature ?? current.temperature_2m);
+                if (!Number.isFinite(temperature)) return null;
+                const rain = getBriefNextRainChance(weather, now);
+                const wind = Number(current.wind_speed_10m || 0);
+                const code = Number(current.weather_code);
+                let score = temperature >= 10 && temperature <= 27 ? 3 : temperature >= 5 && temperature <= 31 ? 1 : -2;
+                score += rain <= 15 ? 3 : rain <= 35 ? 1 : -4;
+                score += wind <= 25 ? 1 : wind >= 36 ? -2 : 0;
+                if (code >= 95 || (code >= 71 && code <= 77) || (code >= 80 && code <= 82)) score -= 3;
+                if (aqi != null && aqi >= aqiLimit) score -= 2;
+                best = { time: now.time, temperature, rain, wind, code, score, duration: 60, isNow: true };
+            }
+
+            if (best.score < 0) {
+                return { title: t('today_walk_no_window'), detail: getBriefWalkReason(best, aqi, aqiLimit) };
+            }
+            const startMinute = parseBriefClock(best.time);
+            const endMinute = startMinute == null ? null : startMinute + best.duration;
+            const label = best.isNow
+                ? t('today_walk_now')
+                : formatBriefText(best.score >= 5 ? 'today_walk_best' : 'today_walk_possible', {
+                    start: formatBriefClock(startMinute),
+                    end: formatBriefClock(endMinute)
+                });
+            return { title: label, detail: getBriefWalkReason(best, aqi, aqiLimit) };
+        }
+
+        function getBriefWalkReason(window, aqi, aqiLimit) {
+            if (aqi != null && aqi >= aqiLimit) return t('today_walk_reason_air');
+            if (window.rain >= 40 || (window.code >= 51 && window.code <= 67) || (window.code >= 80 && window.code <= 82)) return t('today_walk_reason_wet');
+            if (window.temperature >= 29) return t('today_walk_reason_hot');
+            if (window.temperature < 9) return t('today_walk_reason_cold');
+            if (window.wind >= 32) return t('today_walk_reason_wind');
+            return t('today_walk_reason');
+        }
+
+        function buildBriefRows(item, weather, now) {
+            const wearAdvice = getBriefWearAdvice(weather, now);
+            const walkPlan = getBriefWalkPlan(item, weather, now);
+            const goldenWindows = findBriefGoldenWindows(item.city, weather, getBriefLocalDate(weather, now), now.offsetSeconds);
+            const photoWindows = goldenWindows.map(window => ({
+                label: window.morning ? t('today_photo_morning') : t('today_photo_evening'),
+                time: `${window.startLabel}–${window.endLabel}`
+            }));
+            const photoNote = goldenWindows.some(window => window.approximate) ? t('today_photo_approx') : t('today_photo_note');
+
+            return `
+                <article class="daily-brief-row" style="--brief-order:0">
+                    <span class="daily-brief-row-icon" aria-hidden="true">🧥</span>
+                    <div>
+                        <h3>${t('today_wear')}</h3>
+                        <p class="daily-brief-row-main">${escapeBriefHTML(wearAdvice || t('today_no_weather'))}</p>
+                    </div>
+                </article>
+                <article class="daily-brief-row" style="--brief-order:1">
+                    <span class="daily-brief-row-icon" aria-hidden="true">🚶</span>
+                    <div>
+                        <h3>${t('today_walk')}</h3>
+                        <p class="daily-brief-row-main">${escapeBriefHTML(walkPlan?.title || t('today_walk_no_window'))}</p>
+                        <p class="daily-brief-row-detail">${escapeBriefHTML(walkPlan?.detail || t('today_walk_reason'))}</p>
+                    </div>
+                </article>
+                <article class="daily-brief-row" style="--brief-order:2">
+                    <span class="daily-brief-row-icon" aria-hidden="true">📷</span>
+                    <div>
+                        <h3>${t('today_photo')}</h3>
+                        ${photoWindows.length
+                            ? `<div class="daily-brief-photo-times">${photoWindows.map(window => `<span class="daily-brief-photo-time"><span aria-hidden="true">✨</span>${window.label} <b dir="ltr">${escapeBriefHTML(window.time)}</b></span>`).join('')}</div>
+                               <p class="daily-brief-row-detail">${escapeBriefHTML(photoNote)}</p>`
+                            : `<p class="daily-brief-row-main">${t('today_photo_unavailable')}</p>`}
+                    </div>
+                </article>
+            `;
+        }
+
+        function animateDailyBriefTitle(text, animate = true) {
+            const visual = document.getElementById('dailyBriefTypedTitle');
+            const accessible = document.getElementById('dailyBriefAccessibleTitle');
+            if (!visual || !accessible) return;
+            if (dailyBriefTypingTimer) clearInterval(dailyBriefTypingTimer);
+            accessible.textContent = text;
+            visual.textContent = '';
+            if (!animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                visual.textContent = text;
+                return;
+            }
+            const characters = Array.from(text);
+            let index = 0;
+            dailyBriefTypingTimer = setInterval(() => {
+                index++;
+                visual.textContent = characters.slice(0, index).join('');
+                if (index >= characters.length) {
+                    clearInterval(dailyBriefTypingTimer);
+                    dailyBriefTypingTimer = null;
+                }
+            }, 22);
+        }
+
+        function renderTodayBrief(animate = true) {
+            const root = document.getElementById('dailyBrief');
+            if (!root) return;
+            if (dailyBriefTypingTimer) {
+                clearInterval(dailyBriefTypingTimer);
+                dailyBriefTypingTimer = null;
+            }
+            if (!settings.defaultCity) {
+                root.innerHTML = `
+                    <div class="daily-brief-empty">
+                        <span class="daily-brief-empty-icon" aria-hidden="true">🧭</span>
+                        <h1>${t('today_empty_title')}</h1>
+                        <p>${t('today_empty_text')}</p>
+                        <button class="daily-brief-settings-button" id="dailyBriefChooseCity" type="button">${t('today_choose_city')}</button>
+                    </div>
+                `;
+                return;
+            }
+
+            const saved = weatherCache || loadWeatherCacheFromStorage()?.data || [];
+            const item = saved.find(entry => entry.city?.name === settings.defaultCity);
+            if (!item?.weather?.current) {
+                root.innerHTML = `
+                    <div class="daily-brief-empty">
+                        <span class="daily-brief-empty-icon" aria-hidden="true">🌦️</span>
+                        <h1>${t('today_no_weather')}</h1>
+                        <p>${t('today_no_weather_detail')}</p>
+                        <button class="daily-brief-settings-button" id="dailyBriefRefresh" type="button" aria-label="${escapeBriefHTML(t('today_refresh'))}">↻ ${t('today_refresh')}</button>
+                    </div>
+                `;
+                return;
+            }
+
+            const weather = item.weather;
+            const now = getBriefTime(weather);
+            const cityName = getCityDisplayName(item.city);
+            const question = formatBriefText('today_question', { city: cityName });
+            const sky = getBriefSky(weather, now);
+            const conditionCode = Number(weather.current.weather_code);
+            const summaryKey = sky === 'night' ? 'today_sky_night'
+                : sky === 'storm' ? 'today_sky_storm'
+                    : sky === 'snow' ? 'today_sky_snow'
+                        : sky === 'rain' ? 'today_sky_wet'
+                            : sky === 'cloudy' ? 'today_sky_cloudy' : 'today_sky_clear';
+            const date = now.date
+                ? new Date(`${now.date}T12:00:00Z`).toLocaleDateString(currentLang === 'fa' ? 'fa-IR' : 'en-US', {
+                    weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC'
+                })
+                : '';
+            const icon = WMO_ICONS[conditionCode] || '🌤️';
+            root.innerHTML = `
+                <div class="daily-brief-topline">
+                    <div class="daily-brief-place"><span aria-hidden="true">📍</span><span>${escapeBriefHTML(cityName)}</span></div>
+                    <span class="daily-brief-freshness">${escapeBriefHTML(getBriefFreshness())}</span>
+                    <button class="daily-brief-refresh" id="dailyBriefRefresh" type="button" aria-label="${escapeBriefHTML(t('today_refresh'))}" title="${escapeBriefHTML(t('today_refresh'))}">↻</button>
+                </div>
+                <article class="daily-brief-hero" data-sky="${sky}">
+                    <span class="daily-brief-rain" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+                    <div class="daily-brief-hero-copy">
+                        <p class="daily-brief-date">${escapeBriefHTML(date)}</p>
+                        <h1 class="daily-brief-title">
+                            <span class="sr-only" id="dailyBriefAccessibleTitle"></span>
+                            <span id="dailyBriefTypedTitle" aria-hidden="true"></span><span class="daily-brief-caret" aria-hidden="true"></span>
+                        </h1>
+                        <p class="daily-brief-summary">${t(summaryKey)}</p>
+                    </div>
+                    <span class="daily-brief-sky-icon" aria-hidden="true">${icon}</span>
+                </article>
+                <section class="daily-brief-planner" aria-labelledby="dailyBriefPlannerTitle">
+                    <h2 id="dailyBriefPlannerTitle">${t('today_plan')}</h2>
+                    <p class="daily-brief-planner-intro">${t('today_plan_intro')}</p>
+                    <div class="daily-brief-rows">${buildBriefRows(item, weather, now)}</div>
+                    <p class="daily-brief-source">${t('today_source')}</p>
+                </section>
+            `;
+            animateDailyBriefTitle(question, animate);
+            safeTwemoji(root);
         }
 
         function openCityModal(item) {
@@ -5766,6 +6840,7 @@
                         errorBanner.classList.remove('visible');
                         weatherCache = validResults; lastFetchTimestamp = Date.now(); Core.state.lastFetch = lastFetchTimestamp; Core.state.fetchCount++;
                         saveWeatherCacheToStorage(validResults); renderCards(validResults); isCachedData = false;
+                        if (currentTab === 'today') renderTodayBrief(false);
                         lastUpdateTime = new Date().toLocaleTimeString(currentLang === 'fa' ? 'fa-IR' : 'en-US', { hour: '2-digit', minute: '2-digit' }); updateLastUpdateLabel();
                         setStatus(successCount === totalCount ? 'updated' : 'partial');
 
@@ -5791,7 +6866,11 @@
                 } catch (err) {
                     Core.recordError({ type: 'fetch', message: err.message, time: Date.now() });
                     if (!document.hidden) { errorBanner.classList.add('visible'); setStatus('failed'); }
-                } finally { isFetching = false; refreshBtn.classList.remove('spinning'); }
+                } finally {
+                    isFetching = false;
+                    refreshBtn.classList.remove('spinning');
+                    if (currentTab === 'today') renderTodayBrief(false);
+                }
             })();
             try { await lastFetchPromise; } finally { lastFetchPromise = null; }
         }
@@ -5967,7 +7046,7 @@
 
         init();
         /* ============================================================
-           Swipe navigation between tabs (weather / air / settings)
+           Swipe navigation between tabs (weather / air / today / settings)
            - Left swipe (LTR) → next tab  |  Right swipe → previous
            - RTL friendly (direction auto-detected)
            - Ignores vertical scroll, inputs, modals, sliders, nav bar
@@ -5975,7 +7054,7 @@
         (function () {
             'use strict';
 
-            const TAB_ORDER = ['weather', 'air', 'settings'];
+            const TAB_ORDER = ['weather', 'air', 'today', 'settings'];
             const MIN_DISTANCE = 60;   // px — حداقل جابجایی افقی برای ثبت swipe
             const MAX_TIME = 700;  // ms — حداکثر مدت زمان مجاز برای swipe
             const EDGE_GUARD = 20;   // px — نادیده گرفتن لمس نزدیک لبه صفحه
