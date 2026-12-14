@@ -213,7 +213,8 @@
 
         [data-glass="true"] .setting-row,
         [data-glass="true"] .detail-grid-item,
-        [data-glass="true"] .forecast-day {
+        [data-glass="true"] .forecast-day,
+        [data-glass="true"] .hourly-forecast-item {
             background: color-mix(in srgb, var(--glass-bg) 72%, transparent);
             border-color: var(--glass-border);
         }
@@ -1899,6 +1900,91 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
+        }
+
+        .hourly-forecast {
+            min-width: 0;
+        }
+
+        .hourly-forecast-header {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin-bottom: 0.55rem;
+        }
+
+        .hourly-forecast-header h4 {
+            margin: 0;
+            font-size: 0.9rem;
+            color: var(--text);
+        }
+
+        .hourly-forecast-header span {
+            color: var(--text-muted);
+            font-size: 0.72rem;
+            white-space: nowrap;
+        }
+
+        .hourly-forecast-list {
+            display: flex;
+            gap: 0.5rem;
+            overflow-x: auto;
+            overscroll-behavior-x: contain;
+            -webkit-overflow-scrolling: touch;
+            scroll-snap-type: x proximity;
+            padding: 0.1rem 0.1rem 0.6rem;
+        }
+
+        .hourly-forecast-item {
+            display: flex;
+            flex: 0 0 68px;
+            min-height: 116px;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.35rem;
+            padding: 0.6rem 0.4rem;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: color-mix(in srgb, var(--card-bg) 82%, transparent);
+            scroll-snap-align: start;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .hourly-forecast-item.is-current {
+            border-color: color-mix(in srgb, var(--accent) 65%, var(--border));
+            background: color-mix(in srgb, var(--accent) 12%, var(--card-bg));
+        }
+
+        .hourly-forecast-time {
+            color: var(--text-muted);
+            font-size: 0.7rem;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .hourly-forecast-icon {
+            font-size: 1.35rem;
+            line-height: 1;
+        }
+
+        .hourly-forecast-temp {
+            color: var(--text);
+            font-size: 0.9rem;
+            font-weight: 800;
+        }
+
+        .hourly-forecast-rain {
+            color: #38bdf8;
+            font-size: 0.68rem;
+            line-height: 1.2;
+            white-space: nowrap;
+        }
+
+        .hourly-forecast-empty {
+            color: var(--text-muted);
+            font-size: 0.82rem;
         }
 
         .wind-arrow {
@@ -3943,6 +4029,8 @@
                 uv_index: 'UV Index', precip_prob: 'Precip.', sunrise: 'Sunrise', sunset: 'Sunset',
                 copy: 'Copy', copied: 'Copied!',
                 detailed_weather: 'Detailed Weather',
+                hourly_forecast: 'Hourly Forecast', next_24_hours: 'Next 24 hours', every_three_hours: 'Every 3 hours', now: 'Now', rain_chance: 'Rain chance',
+                hourly_unavailable: 'Hourly forecast is not available for this city yet.',
                 daily_forecast: 'Daily Forecast',
                 cloud_cover: 'Cloud Cover',
                 wind_gust: 'Wind Gust',
@@ -4006,6 +4094,8 @@
                 uv_index: 'شاخص UV', precip_prob: 'بارش', sunrise: 'طلوع', sunset: 'غروب',
                 copy: 'کپی', copied: 'کپی شد',
                 detailed_weather: 'جزئیات هواشناسی',
+                hourly_forecast: 'پیش‌بینی ساعتی', next_24_hours: '۲۴ ساعت آینده', every_three_hours: 'هر ۳ ساعت', now: 'اکنون', rain_chance: 'احتمال بارش',
+                hourly_unavailable: 'پیش‌بینی ساعتی برای این شهر در دسترس نیست.',
                 daily_forecast: 'پیش‌بینی روزانه',
                 cloud_cover: 'پوشش ابر',
                 wind_gust: 'تندباد',
@@ -4974,7 +5064,7 @@
 
         async function fetchBatch(citiesList) {
             const latParam = citiesList.map(c => c.lat).join(','); const lonParam = citiesList.map(c => c.lon).join(',');
-            const weatherParams = ['current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m,visibility,uv_index,dew_point_2m', 'daily=weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_max,apparent_temperature_min,sunrise,sunset,daylight_duration,sunshine_duration,uv_index_max,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant', 'timezone=auto', 'forecast_days=7'].join('&');
+            const weatherParams = ['current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m,visibility,uv_index,dew_point_2m', 'hourly=temperature_2m,precipitation_probability,weather_code', 'daily=weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_max,apparent_temperature_min,sunrise,sunset,daylight_duration,sunshine_duration,uv_index_max,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant', 'timezone=auto', 'forecast_days=7'].join('&');
             const weatherUrl = `${WEATHER_API}?latitude=${latParam}&longitude=${lonParam}&${weatherParams}`;
             const res = await fetchWithTimeout(weatherUrl);
             if (res.status === 429) throw new Error('Rate limit'); if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -5015,11 +5105,37 @@
             return `${dateStr}T${String(hours).padStart(2, '0')}:${minutes}:00`;
         }
 
+        function parseWttrLocalTime(dateTimeStr) {
+            const match = String(dateTimeStr || '').match(/^(\d{4}-\d{2}-\d{2})\s+(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+            if (!match) return null;
+            let hours = parseInt(match[2], 10);
+            const period = match[4].toUpperCase();
+            if (period === 'PM' && hours !== 12) hours += 12;
+            if (period === 'AM' && hours === 12) hours = 0;
+            return `${match[1]}T${String(hours).padStart(2, '0')}:${match[3]}`;
+        }
+
         function parseWttrInResponse(city, data) {
             const current = data.current_condition?.[0]; const days = data.weather || [];
             if (!current) return { city, weather: null };
+            const hourly = days.flatMap(day => (day.hourly || []).map(entry => {
+                const parsedTime = parseInt(entry.time, 10);
+                if (!Number.isFinite(parsedTime) || parsedTime < 0 || !day.date) return null;
+                const rawTime = String(parsedTime).padStart(4, '0');
+                const hour = Number(rawTime.slice(0, 2));
+                const minute = Number(rawTime.slice(2, 4));
+                if (!Number.isFinite(minute) || hour > 23 || minute > 59) return null;
+                return {
+                    time: `${day.date}T${rawTime.slice(0, 2)}:${rawTime.slice(2, 4)}`,
+                    temperature_2m: parseFloat(entry.tempC) || 0,
+                    precipitation_probability: parseInt(entry.chanceofrain, 10) || 0,
+                    weather_code: convertWwwToWmo(entry.weatherCode),
+                    wind_speed_10m: parseFloat(entry.windspeedKmph) || 0
+                };
+            })).filter(Boolean);
             const weather = {
                 current: {
+                    time: parseWttrLocalTime(current.localObsDateTime),
                     temperature_2m: parseFloat(current.temp_C) || 0,
                     apparent_temperature: parseFloat(current.FeelsLikeC || current.temp_C) || 0,
                     relative_humidity_2m: parseInt(current.humidity) || 0,
@@ -5031,6 +5147,10 @@
                     dew_point_2m: parseFloat(current.DewPointC) || 0,
                     uv_index: parseFloat(current.uvIndex) || 0
                 },
+                hourly: hourly.reduce((result, entry) => {
+                    for (const key of Object.keys(entry)) (result[key] ||= []).push(entry[key]);
+                    return result;
+                }, {}),
                 daily: {
                     time: days.map(d => d.date),
                     weather_code: days.map(d => convertWwwToWmo(d.hourly?.[4]?.weatherCode || 113)),
@@ -5154,6 +5274,54 @@
             return { text: t('uv_ext'), color: '#8b5cf6' };
         }
 
+        function buildHourlyForecastHTML(weather) {
+            const hourly = weather.hourly;
+            const times = Array.isArray(hourly?.time) ? hourly.time : [];
+            const makeHeader = (intervalLabel = '') => `<div class="hourly-forecast-header"><h4>${t('hourly_forecast')}</h4><span>${t('next_24_hours')}${intervalLabel ? ` · ${intervalLabel}` : ''}</span></div>`;
+            if (!times.length) {
+                return `<section class="hourly-forecast" aria-label="${t('hourly_forecast')}">${makeHeader()}<p class="hourly-forecast-empty">${t('hourly_unavailable')}</p></section>`;
+            }
+
+            const currentTime = weather.current?.time ? String(weather.current.time).slice(0, 13) : null;
+            const firstIndex = currentTime ? times.findIndex(time => String(time) >= currentTime) : 0;
+            if (firstIndex < 0) {
+                return `<section class="hourly-forecast" aria-label="${t('hourly_forecast')}">${makeHeader()}<p class="hourly-forecast-empty">${t('hourly_unavailable')}</p></section>`;
+            }
+
+            const interval = firstIndex + 1 < times.length
+                ? Date.parse(times[firstIndex + 1]) - Date.parse(times[firstIndex])
+                : 0;
+            const intervalLabel = Math.round(interval / (60 * 60 * 1000)) === 3 ? t('every_three_hours') : '';
+            const itemCount = interval > 0 ? Math.min(24, Math.ceil(24 * 60 * 60 * 1000 / interval)) : 24;
+            const endIndex = Math.min(times.length, firstIndex + itemCount);
+            let itemsHTML = '';
+            for (let i = firstIndex; i < endIndex; i++) {
+                const time = String(times[i]);
+                const match = time.match(/T(\d{2}):(\d{2})/);
+                if (!match) continue;
+                let timeLabel = `${match[1]}:${match[2]}`;
+                if (currentLang === 'fa') timeLabel = timeLabel.replace(/\d/g, digit => '۰۱۲۳۴۵۶۷۸۹'[digit]);
+                const isCurrent = currentTime && time.slice(0, 13) === currentTime;
+                const temperature = convertTemp(hourly.temperature_2m?.[i]);
+                const rainValue = hourly.precipitation_probability?.[i];
+                const rain = rainValue != null && Number.isFinite(Number(rainValue)) ? Math.round(Number(rainValue)) : null;
+                const icon = WMO_ICONS[hourly.weather_code?.[i]] || '❓';
+                const label = isCurrent ? t('now') : timeLabel;
+                const rainLabel = rain == null ? '—' : `💧 ${rain}%`;
+                const rainDescription = rain == null ? '' : ` title="${rain}% ${t('rain_chance')}" aria-label="${rain}% ${t('rain_chance')}"`;
+                itemsHTML += `
+                    <div class="hourly-forecast-item${isCurrent ? ' is-current' : ''}" role="listitem"${isCurrent ? ' aria-current="time"' : ''}>
+                        <time class="hourly-forecast-time" datetime="${time}">${label}</time>
+                        <span class="hourly-forecast-icon" aria-hidden="true">${icon}</span>
+                        <span class="hourly-forecast-temp">${temperature == null ? '—' : `${temperature}${tempSymbol()}`}</span>
+                        <span class="hourly-forecast-rain"${rainDescription}>${rainLabel}</span>
+                    </div>
+                `;
+            }
+
+            return `<section class="hourly-forecast" aria-label="${t('hourly_forecast')}">${makeHeader(intervalLabel)}<div class="hourly-forecast-list" role="list" aria-label="${t('next_24_hours')}">${itemsHTML}</div></section>`;
+        }
+
         function openCityModal(item) {
             try {
                 const { city, weather, aqi } = item;
@@ -5177,6 +5345,7 @@
                 const uvBadge = getUVBadge(uvVal);
                 const cloud = c.cloud_cover ?? '—';
                 const windDir = c.wind_direction_10m ?? 0;
+                const hourlyForecastHTML = buildHourlyForecastHTML(weather);
 
                 const detailsHTML = `
                     <h4 style="margin-top:0.5rem; font-size:0.9rem; color:var(--text);">${t('detailed_weather')}</h4>
@@ -5260,6 +5429,7 @@
                         </div>
                         <div class="city-modal-icon ${animClass}">${icon}</div>
                     </div>
+                    ${hourlyForecastHTML}
                     ${detailsHTML}
                     ${dailyHTML}
                     ${aqiHTML}
