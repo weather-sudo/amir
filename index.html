@@ -4477,11 +4477,23 @@
                 today_photo_approx: 'Approximate windows based on the published sunrise and sunset times.',
                 today_photo_unavailable: 'Golden-hour times are not available for this location today.',
                 today_sky_clear: 'Clear skies make it a good day to plan a little time outdoors.',
+                today_sky_clear_2: 'A clear spell is a nice chance to get outside; aim for cooler hours if the sun feels strong.',
+                today_sky_clear_3: 'Good visibility and little cloud cover make outdoor plans easier today.',
                 today_sky_cloudy: 'Clouds soften the light; keep a flexible plan for the day.',
+                today_sky_cloudy_2: 'Cloud cover may keep the light softer; a flexible outdoor plan should work well.',
+                today_sky_cloudy_3: 'A cloudy stretch can feel cooler than expected, so keep a light layer close.',
                 today_sky_wet: 'Keep an eye on passing showers when planning time outdoors.',
+                today_sky_wet_2: 'Showers may interrupt outdoor plans; leave room to shift your timing.',
+                today_sky_wet_3: 'Bring a compact umbrella or a water-resistant layer if you will be out.',
                 today_sky_snow: 'Cold-weather plans will be more comfortable with an extra warm layer.',
+                today_sky_snow_2: 'Dress warmly and allow extra time if roads or paths are slippery.',
+                today_sky_snow_3: 'Snowy weather can make travel slower; warm layers and grippy shoes help.',
                 today_sky_storm: 'Take care around unsettled weather and check conditions before heading out.',
+                today_sky_storm_2: 'Thunderstorms are possible; postpone exposed outdoor activities and follow local alerts.',
+                today_sky_storm_3: 'Keep outdoor plans flexible and check local conditions before heading out.',
                 today_sky_night: 'The city is in its night hours; the plan below looks ahead to today.',
+                today_sky_night_2: 'It is nighttime there; use the forecast below to plan the next part of your day.',
+                today_sky_night_3: 'The city is in its night hours—check the latest forecast before setting tomorrow’s plans.',
                 today_updated_now: 'Updated just now',
                 today_updated_minutes: 'Updated {count} min ago',
                 today_updated_hours: 'Updated {count} hr ago',
@@ -4588,11 +4600,23 @@
                 today_photo_approx: 'زمان‌ها تقریبی‌اند و از طلوع و غروب اعلام‌شده محاسبه شده‌اند.',
                 today_photo_unavailable: 'زمان نور طلایی امروز برای این موقعیت در دسترس نیست.',
                 today_sky_clear: 'آسمان صاف است؛ امروز برای کمی وقت‌گذراندن در فضای باز برنامه‌ریزی کن.',
+                today_sky_clear_2: 'آسمان صاف فرصت خوبی برای بیرون‌رفتن است؛ اگر آفتاب تند است، ساعت خنک‌تر را انتخاب کن.',
+                today_sky_clear_3: 'آسمان کم‌ابر است؛ برای برنامهٔ بیرون، شدت آفتاب و گرما را هم در نظر بگیر.',
                 today_sky_cloudy: 'ابرها نور را نرم‌تر می‌کنند؛ برنامهٔ امروز را منعطف نگه دار.',
+                today_sky_cloudy_2: 'ابرها نور را ملایم کرده‌اند؛ برنامهٔ بیرون را با کمی انعطاف پیش ببر.',
+                today_sky_cloudy_3: 'هوای ابری ممکن است خنک‌تر حس شود؛ یک لایهٔ سبک همراه داشته باش.',
                 today_sky_wet: 'برای برنامهٔ بیرون، احتمال رگبارهای گذرا را در نظر بگیر.',
+                today_sky_wet_2: 'احتمال بارش می‌تواند برنامهٔ بیرون را جابه‌جا کند؛ زمان‌بندی را منعطف نگه دار.',
+                today_sky_wet_3: 'اگر بیرون می‌روی، چتر کوچک یا پوشش ضدآب همراه داشته باش.',
                 today_sky_snow: 'با یک لایهٔ گرم اضافه، برنامهٔ بیرون‌رفتن راحت‌تر می‌شود.',
+                today_sky_snow_2: 'اگر مسیرها لغزنده‌اند، با کفش مناسب و زمان بیشتر رفت‌وآمد کن.',
+                today_sky_snow_3: 'هوای برفی می‌تواند رفت‌وآمد را کند کند؛ لباس گرم و کفش مناسب کمک می‌کند.',
                 today_sky_storm: 'هوا ناپایدار است؛ پیش از بیرون‌رفتن شرایط را دوباره بررسی کن.',
+                today_sky_storm_2: 'احتمال رعدوبرق هست؛ از فعالیت در فضای باز و نقاط بی‌پناه خودداری کن.',
+                today_sky_storm_3: 'برنامهٔ بیرون را عقب بینداز و پیش از حرکت، هشدارهای محلی را بررسی کن.',
                 today_sky_night: 'الان شب است؛ پیشنهادهای زیر برای ادامهٔ روز آماده شده‌اند.',
+                today_sky_night_2: 'الان در شهر شب است؛ از پیش‌بینی پایین برای برنامه‌ریزی ساعت‌های پیش‌رو کمک بگیر.',
+                today_sky_night_3: 'شب‌هنگام است؛ برای برنامهٔ فردا، پیش‌بینی را نزدیک زمان حرکت دوباره بررسی کن.',
                 today_updated_now: 'همین الان به‌روز شد',
                 today_updated_minutes: '{count} دقیقه پیش به‌روز شد',
                 today_updated_hours: '{count} ساعت پیش به‌روز شد',
@@ -6100,6 +6124,35 @@
             return 'clear';
         }
 
+        function getBriefSummaryKey(sky, item, weather, now) {
+            const baseKey = {
+                clear: 'today_sky_clear',
+                cloudy: 'today_sky_cloudy',
+                rain: 'today_sky_wet',
+                snow: 'today_sky_snow',
+                storm: 'today_sky_storm',
+                night: 'today_sky_night'
+            }[sky] || 'today_sky_clear';
+            const city = item.city || {};
+            const daily = weather.daily || {};
+            const seed = [
+                city.lat ?? '',
+                city.lon ?? '',
+                now.date || '',
+                sky,
+                daily.weather_code?.[0] ?? '',
+                daily.temperature_2m_max?.[0] ?? '',
+                daily.precipitation_sum?.[0] ?? '',
+                daily.precipitation_probability_max?.[0] ?? ''
+            ].join('|');
+            let hash = 0;
+            for (let index = 0; index < seed.length; index++) {
+                hash = (hash * 31 + seed.charCodeAt(index)) | 0;
+            }
+            const variant = (hash >>> 0) % 3 + 1;
+            return variant === 1 ? baseKey : `${baseKey}_${variant}`;
+        }
+
         function getBriefFreshness() {
             if (isCachedData) return t('today_cached');
             if (!lastFetchTimestamp) return t('today_updated_now');
@@ -6329,11 +6382,7 @@
             const question = formatBriefText('today_question', { city: cityName });
             const sky = getBriefSky(weather, now);
             const conditionCode = Number(weather.current.weather_code);
-            const summaryKey = sky === 'night' ? 'today_sky_night'
-                : sky === 'storm' ? 'today_sky_storm'
-                    : sky === 'snow' ? 'today_sky_snow'
-                        : sky === 'rain' ? 'today_sky_wet'
-                            : sky === 'cloudy' ? 'today_sky_cloudy' : 'today_sky_clear';
+            const summaryKey = getBriefSummaryKey(sky, item, weather, now);
             const date = now.date
                 ? new Date(`${now.date}T12:00:00Z`).toLocaleDateString(currentLang === 'fa' ? 'fa-IR' : 'en-US', {
                     weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC'
