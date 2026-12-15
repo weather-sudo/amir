@@ -1,7 +1,7 @@
 'use strict';
 
 const CACHE_PREFIX = 'weather-pwa-';
-const CACHE_VERSION = 'v1.0.4';
+const CACHE_VERSION = 'v1.0.5';
 const SHELL_CACHE = CACHE_PREFIX + CACHE_VERSION;
 const APP_SHELL = [
   './',
