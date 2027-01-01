@@ -319,6 +319,7 @@
         }
 
         body {
+            --accent-ink: var(--accent);
             font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif;
             background: var(--bg);
             color: var(--text);
@@ -332,6 +333,10 @@
             flex-direction: column;
             align-items: center;
             width: 100%;
+        }
+
+        [data-theme="light"] body {
+            --accent-ink: color-mix(in srgb, var(--accent) 58%, #0b1220);
         }
 
         .ambient-bg {
@@ -1609,20 +1614,6 @@
             width: 1.25rem;
         }
 
-        .city-modal-icon {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 80px;
-            height: 80px;
-            filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.2));
-        }
-
-        .city-modal-icon img.emoji {
-            height: 5rem;
-            width: 5rem;
-        }
-
         .daily-icon {
             display: flex;
             align-items: center;
@@ -1922,6 +1913,116 @@
             color: var(--text-muted);
             font-weight: 500;
             font-size: 0.9em;
+        }
+
+        .card-more-btn {
+            position: relative;
+            align-self: center;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.3rem;
+            max-width: 100%;
+            min-height: 36px;
+            padding: 0.4rem 0.85rem;
+            overflow: hidden;
+            border: 1px solid color-mix(in srgb, var(--accent-ink) 26%, transparent);
+            border-radius: 999px;
+            background: color-mix(in srgb, var(--accent-ink) 10%, transparent);
+            color: color-mix(in srgb, var(--accent-ink) 88%, var(--text));
+            font-family: inherit;
+            font-size: 0.74rem;
+            font-weight: 600;
+            line-height: 1.45;
+            text-align: center;
+            cursor: pointer;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+            transition: background 180ms ease, border-color 180ms ease, color 180ms ease, transform 150ms ease;
+        }
+
+        .details + .card-more-btn {
+            margin-top: auto;
+        }
+
+        .card-more-btn::after {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(105deg, transparent 34%, color-mix(in srgb, #fff 24%, transparent) 50%, transparent 66%);
+            content: "";
+            pointer-events: none;
+            transform: translateX(-120%);
+            animation: cardMoreSheen 5.4s ease-in-out infinite;
+            animation-play-state: var(--anim-state, running);
+        }
+
+        @keyframes cardMoreSheen {
+            0%, 64% {
+                transform: translateX(-120%);
+            }
+
+            88%, 100% {
+                transform: translateX(120%);
+            }
+        }
+
+        .card-more-btn > span,
+        .card-more-btn > svg {
+            position: relative;
+            z-index: 1;
+        }
+
+        .card-more-btn > span {
+            min-width: 0;
+        }
+
+        .card-more-btn > svg {
+            flex-shrink: 0;
+            width: 14px;
+            height: 14px;
+            transition: translate 180ms ease;
+        }
+
+        [dir="rtl"] .card-more-btn > svg {
+            transform: scaleX(-1);
+        }
+
+        .card-more-btn:hover {
+            background: color-mix(in srgb, var(--accent-ink) 16%, transparent);
+            border-color: color-mix(in srgb, var(--accent-ink) 42%, transparent);
+        }
+
+        .card-more-btn:hover > svg,
+        .card-more-btn:focus-visible > svg {
+            translate: 2px 0;
+        }
+
+        [dir="rtl"] .card-more-btn:hover > svg,
+        [dir="rtl"] .card-more-btn:focus-visible > svg {
+            translate: -2px 0;
+        }
+
+        .card-more-btn:focus-visible {
+            outline: 2px solid var(--accent-ink);
+            outline-offset: 2px;
+        }
+
+        .card-more-btn:active {
+            transform: scale(0.97);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .card-more-btn::after {
+                animation: none;
+                opacity: 0;
+            }
+
+            .card-more-btn:hover > svg,
+            .card-more-btn:focus-visible > svg,
+            [dir="rtl"] .card-more-btn:hover > svg,
+            [dir="rtl"] .card-more-btn:focus-visible > svg {
+                translate: 0 0;
+            }
         }
 
         .error-card {
@@ -2637,8 +2738,42 @@
         }
 
         .city-modal-content {
-            max-width: 600px;
+            width: min(94%, 620px);
+            max-width: 620px;
             max-height: 90vh;
+            max-height: 90dvh;
+            overflow: hidden;
+            border-radius: 22px;
+        }
+
+        .city-modal-content .modal-header {
+            padding: 0.95rem 1.15rem 0.6rem;
+            border-bottom: none;
+        }
+
+        .city-modal-content .modal-header h3 {
+            color: var(--text);
+            font-size: 1.08rem;
+            letter-spacing: -0.01em;
+        }
+
+        .city-modal-content .modal-close {
+            display: grid;
+            place-items: center;
+            width: 40px;
+            height: 40px;
+            margin: -8px;
+            border-radius: 50%;
+            transition: background 180ms ease, color 180ms ease;
+        }
+
+        .city-modal-content .modal-close:hover {
+            background: color-mix(in srgb, var(--text) 8%, transparent);
+        }
+
+        .city-modal-content .modal-close:focus-visible {
+            outline: 2px solid var(--accent-ink);
+            outline-offset: 2px;
         }
 
         .modal-overlay.visible .modal-content {
@@ -2932,124 +3067,912 @@
             }
         }
 
+        .city-modal-body {
+            gap: 0;
+            padding: 0 0 1.35rem;
+            overflow-x: hidden;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            scrollbar-width: thin;
+            scrollbar-color: color-mix(in srgb, var(--accent-ink) 36%, transparent) transparent;
+        }
+
+        .city-modal-body > * {
+            flex-shrink: 0;
+        }
+
+        .city-modal-body::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .city-modal-body::-webkit-scrollbar-thumb {
+            border: 2px solid transparent;
+            border-radius: 999px;
+            background: color-mix(in srgb, var(--accent-ink) 36%, transparent);
+            background-clip: padding-box;
+        }
+
         .city-modal-hero {
+            --hero-glow: rgba(255, 224, 138, 0.46);
+            --hero-glow-2: rgba(56, 189, 248, 0.24);
+            --hero-orb: rgba(255, 236, 179, 0.42);
+            position: relative;
+            isolation: isolate;
+            margin: 0.35rem 1.05rem 0;
+            padding: 1.05rem 1.1rem 1.1rem;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 20px;
+            background: linear-gradient(135deg, #0c4a63 0%, #0e6780 50%, #9d5a3a 100%);
+            box-shadow: 0 16px 32px -14px rgba(2, 8, 23, 0.55);
+            color: #f8fafc;
+            animation: citySectionIn 340ms ease both;
+        }
+
+        .city-modal-hero[data-sky="partly"] {
+            --hero-orb: rgba(255, 236, 179, 0.32);
+            background: linear-gradient(135deg, #1c4560 0%, #35657c 52%, #955e3c 100%);
+        }
+
+        .city-modal-hero[data-sky="cloudy"] {
+            --hero-glow: rgba(226, 232, 240, 0.26);
+            --hero-glow-2: rgba(148, 163, 184, 0.22);
+            --hero-orb: rgba(226, 232, 240, 0.2);
+            background: linear-gradient(135deg, #243446 0%, #3c4e62 55%, #596c7f 100%);
+        }
+
+        .city-modal-hero[data-sky="fog"] {
+            --hero-glow: rgba(241, 245, 249, 0.24);
+            --hero-glow-2: rgba(203, 213, 225, 0.2);
+            --hero-orb: rgba(241, 245, 249, 0.22);
+            background: linear-gradient(135deg, #33424d 0%, #4d5d67 55%, #64747b 100%);
+        }
+
+        .city-modal-hero[data-sky="rain"] {
+            --hero-glow: rgba(125, 211, 252, 0.26);
+            --hero-glow-2: rgba(56, 189, 248, 0.22);
+            --hero-orb: rgba(148, 197, 255, 0.18);
+            background: linear-gradient(135deg, #0f1f37 0%, #1a3b54 55%, #2c576d 100%);
+        }
+
+        .city-modal-hero[data-sky="snow"] {
+            --hero-glow: rgba(224, 242, 254, 0.28);
+            --hero-glow-2: rgba(147, 197, 253, 0.2);
+            --hero-orb: rgba(224, 242, 254, 0.26);
+            background: linear-gradient(135deg, #223b57 0%, #3a6181 55%, #557b99 100%);
+        }
+
+        .city-modal-hero[data-sky="storm"] {
+            --hero-glow: rgba(196, 181, 253, 0.3);
+            --hero-glow-2: rgba(129, 140, 248, 0.22);
+            --hero-orb: rgba(196, 181, 253, 0.24);
+            background: linear-gradient(135deg, #0e112b 0%, #26245a 55%, #433b74 100%);
+        }
+
+        .city-modal-hero[data-night="true"] {
+            --hero-glow: rgba(129, 140, 248, 0.26);
+            --hero-glow-2: rgba(56, 189, 248, 0.16);
+            --hero-orb: rgba(191, 219, 254, 0.34);
+            background: linear-gradient(135deg, #070b1a 0%, #0f1c3a 55%, #1d305c 100%);
+        }
+
+        .city-modal-hero::before,
+        .city-modal-hero::after {
+            position: absolute;
+            z-index: 0;
+            content: "";
+            pointer-events: none;
+        }
+
+        .city-modal-hero::before {
+            inset: -35%;
+            background:
+                radial-gradient(ellipse 40% 42% at 78% 30%, var(--hero-glow), transparent 70%),
+                radial-gradient(ellipse 46% 44% at 12% 88%, var(--hero-glow-2), transparent 72%);
+            animation: cityHeroSky 22s ease-in-out infinite alternate;
+            animation-play-state: var(--anim-state, running);
+        }
+
+        .city-modal-hero::after {
+            top: -2.6rem;
+            inset-inline-end: -2rem;
+            width: 9rem;
+            height: 9rem;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--hero-orb), transparent 68%);
+            opacity: 0.82;
+            animation: cityHeroOrb 9s ease-in-out infinite;
+            animation-play-state: var(--anim-state, running);
+        }
+
+        @keyframes cityHeroSky {
+            from {
+                transform: translate3d(-1.5%, 1%, 0) scale(1);
+            }
+
+            to {
+                transform: translate3d(1.5%, -1%, 0) scale(1.05);
+            }
+        }
+
+        @keyframes cityHeroOrb {
+            0%,
+            100% {
+                transform: scale(0.94);
+                opacity: 0.66;
+            }
+
+            50% {
+                transform: scale(1.06);
+                opacity: 0.92;
+            }
+        }
+
+        .city-hero-stars {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            opacity: 0;
+            pointer-events: none;
+            background:
+                radial-gradient(circle at 12% 22%, rgba(255, 255, 255, 0.85) 0 1px, transparent 1.8px),
+                radial-gradient(circle at 34% 58%, rgba(255, 255, 255, 0.55) 0 1px, transparent 1.8px),
+                radial-gradient(circle at 58% 18%, rgba(255, 255, 255, 0.75) 0 1.2px, transparent 2px),
+                radial-gradient(circle at 72% 62%, rgba(255, 255, 255, 0.5) 0 1px, transparent 1.8px),
+                radial-gradient(circle at 88% 34%, rgba(255, 255, 255, 0.7) 0 1px, transparent 1.8px),
+                radial-gradient(circle at 46% 80%, rgba(255, 255, 255, 0.45) 0 1px, transparent 1.8px);
+            transition: opacity 400ms ease;
+        }
+
+        .city-modal-hero[data-night="true"] .city-hero-stars {
+            opacity: 0.9;
+            animation: cityStarsTwinkle 7s ease-in-out infinite alternate;
+            animation-play-state: var(--anim-state, running);
+        }
+
+        @keyframes cityStarsTwinkle {
+            from {
+                opacity: 0.6;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .city-hero-particles {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            overflow: hidden;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 240ms ease;
+        }
+
+        .city-modal-hero[data-sky="rain"] .city-hero-particles,
+        .city-modal-hero[data-sky="storm"] .city-hero-particles {
+            opacity: 0.72;
+        }
+
+        .city-modal-hero[data-sky="storm"] .city-hero-particles {
+            opacity: 0.88;
+        }
+
+        .city-modal-hero[data-sky="snow"] .city-hero-particles {
+            opacity: 0.85;
+        }
+
+        .city-hero-particles i {
+            position: absolute;
+            top: -100%;
+            bottom: 0;
+            width: 2px;
+            opacity: 0;
+            animation: cityRainFall 1.8s linear infinite;
+            animation-play-state: var(--anim-state, running);
+        }
+
+        .city-hero-particles i::after {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 2px;
+            height: 10px;
+            border-radius: 75% 0 75% 75%;
+            background: rgba(226, 244, 255, 0.8);
+            box-shadow: 0 0 5px rgba(183, 226, 255, 0.32);
+            content: "";
+            transform: rotate(12deg);
+        }
+
+        .city-hero-particles i:nth-child(1) { left: 7%; animation-delay: -0.4s; animation-duration: 1.5s; }
+        .city-hero-particles i:nth-child(2) { left: 17%; animation-delay: -1.1s; animation-duration: 1.9s; }
+        .city-hero-particles i:nth-child(3) { left: 28%; animation-delay: -0.8s; animation-duration: 1.65s; }
+        .city-hero-particles i:nth-child(4) { left: 39%; animation-delay: -1.5s; animation-duration: 2s; }
+        .city-hero-particles i:nth-child(5) { left: 50%; animation-delay: -0.2s; animation-duration: 1.55s; }
+        .city-hero-particles i:nth-child(6) { left: 61%; animation-delay: -1.3s; animation-duration: 1.85s; }
+        .city-hero-particles i:nth-child(7) { left: 72%; animation-delay: -0.6s; animation-duration: 1.5s; }
+        .city-hero-particles i:nth-child(8) { left: 83%; animation-delay: -1.7s; animation-duration: 2.05s; }
+        .city-hero-particles i:nth-child(9) { left: 93%; animation-delay: -0.9s; animation-duration: 1.75s; }
+
+        @keyframes cityRainFall {
+            0% {
+                transform: translate3d(0, 0, 0);
+                opacity: 0;
+            }
+
+            12%,
+            82% {
+                opacity: 0.85;
+            }
+
+            100% {
+                transform: translate3d(-1.1rem, 100%, 0);
+                opacity: 0;
+            }
+        }
+
+        .city-modal-hero[data-sky="snow"] .city-hero-particles i {
+            animation-name: citySnowFall;
+            animation-duration: 5.2s;
+        }
+
+        .city-modal-hero[data-sky="snow"] .city-hero-particles i::after {
+            left: -2px;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: rgba(248, 252, 255, 0.92);
+            box-shadow: 0 0 7px rgba(226, 242, 255, 0.7);
+            transform: none;
+        }
+
+        .city-modal-hero[data-sky="snow"] .city-hero-particles i:nth-child(2n) {
+            animation-duration: 6.8s;
+        }
+
+        @keyframes citySnowFall {
+            0% {
+                transform: translate3d(0, 0, 0);
+                opacity: 0;
+            }
+
+            12%,
+            82% {
+                opacity: 0.9;
+            }
+
+            100% {
+                transform: translate3d(1.4rem, 100%, 0);
+                opacity: 0;
+            }
+        }
+
+        .city-hero-scrim {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            background: linear-gradient(180deg, rgba(3, 10, 24, 0.32) 0%, rgba(3, 10, 24, 0.12) 46%, rgba(3, 10, 24, 0.34) 100%);
+            pointer-events: none;
+        }
+
+        .city-hero-content {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.42rem;
+            min-width: 0;
+        }
+
+        .city-hero-top {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            background: color-mix(in srgb, var(--accent) 8%, transparent);
-            padding: 1.25rem;
-            border-radius: 12px;
-            border: 1px solid color-mix(in srgb, var(--accent) 15%, transparent);
+            flex-wrap: wrap;
+            gap: 0.3rem 0.65rem;
+            min-width: 0;
         }
 
-        .city-modal-hero-left {
+        .city-hero-condition {
+            margin: 0;
+            color: #fff;
+            font-size: 0.98rem;
+            font-weight: 700;
+            line-height: 1.4;
+            text-shadow: 0 1px 10px rgba(2, 6, 23, 0.35);
+        }
+
+        .city-hero-time {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 0.2rem 0.55rem;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 999px;
+            background: rgba(2, 6, 23, 0.26);
+            color: rgba(248, 250, 252, 0.92);
+            font-size: 0.72rem;
+            font-weight: 600;
+            line-height: 1.4;
+            white-space: nowrap;
+        }
+
+        .city-hero-time svg {
+            flex-shrink: 0;
+            width: 13px;
+            height: 13px;
+            opacity: 0.85;
+        }
+
+        .city-hero-main {
             display: flex;
-            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.65rem;
+            min-width: 0;
         }
 
-        .city-modal-temp {
-            font-size: 3rem;
+        .city-hero-temp {
+            color: #fff;
+            font-size: clamp(2.7rem, 11vw, 3.35rem);
             font-weight: 800;
-            color: var(--accent);
+            letter-spacing: -0.03em;
             line-height: 1;
+            text-shadow: 0 4px 18px rgba(2, 6, 23, 0.32);
         }
 
-        .city-modal-desc {
-            font-size: 1rem;
-            color: var(--text-muted);
-            margin-top: 0.5rem;
+        .city-hero-icon {
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+            width: 4.9rem;
+            height: 4.9rem;
+            font-size: 4rem;
+            line-height: 1;
+            filter: drop-shadow(0 10px 16px rgba(2, 6, 23, 0.35));
+        }
+
+        .city-hero-icon img.emoji {
+            width: 4.6rem;
+            height: 4.6rem;
+            margin: 0;
+            vertical-align: middle;
+        }
+
+        .city-hero-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.35rem;
+            margin-top: 0.1rem;
+        }
+
+        .city-hero-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.28rem;
+            min-height: 28px;
+            padding: 0.22rem 0.55rem;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 999px;
+            background: rgba(2, 6, 23, 0.3);
+            color: rgba(248, 250, 252, 0.86);
+            font-size: 0.72rem;
             font-weight: 500;
+            line-height: 1.4;
+            white-space: nowrap;
+        }
+
+        .city-hero-chip svg {
+            flex-shrink: 0;
+            width: 12px;
+            height: 12px;
+        }
+
+        .city-hero-chip[data-chip="high"] svg {
+            color: #fca5a5;
+        }
+
+        .city-hero-chip[data-chip="low"] svg {
+            color: #7dd3fc;
+        }
+
+        .city-hero-chip[data-chip="feels"] svg {
+            color: #fde68a;
+        }
+
+        .city-hero-chip b {
+            color: #fff;
+            font-weight: 700;
+        }
+
+        .city-section {
+            position: relative;
+            margin-top: 1.05rem;
+            padding-inline: 1.1rem;
+            min-width: 0;
+            animation: citySectionIn 360ms ease both;
+        }
+
+        .city-section + .city-section {
+            margin-top: 0.95rem;
+            padding-top: 1.05rem;
+        }
+
+        .city-section + .city-section::before {
+            position: absolute;
+            top: 0;
+            inset-inline: 1.1rem;
+            border-top: 1px dashed color-mix(in srgb, var(--text) 10%, transparent);
+            content: "";
+            pointer-events: none;
+        }
+
+        .city-section:nth-child(2) {
+            animation-delay: 30ms;
+        }
+
+        .city-section:nth-child(3) {
+            animation-delay: 60ms;
+        }
+
+        .city-section:nth-child(4) {
+            animation-delay: 90ms;
+        }
+
+        .city-section:nth-child(5) {
+            animation-delay: 120ms;
+        }
+
+        .city-section:nth-child(6) {
+            animation-delay: 150ms;
+        }
+
+        @keyframes citySectionIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .city-section-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.3rem 0.6rem;
+            margin-bottom: 0.62rem;
+            min-width: 0;
+        }
+
+        .city-section-title {
+            display: inline-flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.38rem;
+            margin: 0;
+            color: var(--text);
+            font-size: 0.95rem;
+            font-weight: 700;
+            line-height: 1.4;
+            min-width: 0;
+        }
+
+        .city-section-title > svg {
+            flex-shrink: 0;
+            width: 16px;
+            height: 16px;
+            color: var(--accent-ink);
+        }
+
+        .city-section-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.1rem 0.46rem;
+            border: 1px solid color-mix(in srgb, var(--text) 10%, transparent);
+            border-radius: 999px;
+            background: color-mix(in srgb, var(--text) 5%, transparent);
+            color: var(--text-muted);
+            font-size: 0.64rem;
+            font-weight: 600;
+            line-height: 1.5;
+            white-space: nowrap;
+        }
+
+        .city-section-empty {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.45rem;
+            margin: 0;
+            padding: 0.7rem 0.8rem;
+            border: 1px dashed color-mix(in srgb, var(--text) 14%, transparent);
+            border-radius: 13px;
+            color: var(--text-muted);
+            font-size: 0.78rem;
+            line-height: 1.6;
+        }
+
+        .city-section-empty svg {
+            flex-shrink: 0;
+            width: 16px;
+            height: 16px;
+            margin-top: 0.14rem;
+            opacity: 0.8;
+        }
+
+        .temp-chart {
+            margin: 1.05rem 0 0;
+            padding-inline: 1.1rem;
+        }
+
+        .temp-chart-meta {
+            color: var(--text-muted);
+            font-size: 0.7rem;
+            font-weight: 600;
+            line-height: 1.5;
+            white-space: nowrap;
+        }
+
+        .temp-chart-meta .numeric-ltr {
+            color: var(--text);
+            font-weight: 700;
+        }
+
+        .temp-chart-plot {
+            position: relative;
+            min-width: 0;
+        }
+
+        .temp-chart-svg {
+            display: block;
+            width: 100%;
+            height: auto;
+            border-radius: 14px;
+            cursor: crosshair;
+            outline: none;
+            touch-action: pan-y;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .temp-chart-svg:focus-visible {
+            outline: 2px solid var(--accent-ink);
+            outline-offset: 3px;
+        }
+
+        .temp-chart-hit {
+            fill: transparent;
+        }
+
+        .temp-chart-grid {
+            stroke: var(--border);
+            stroke-width: 1;
+            stroke-dasharray: 2 4;
+        }
+
+        .temp-chart-axis {
+            fill: var(--text-muted);
+            font-size: 10px;
+            font-weight: 500;
+        }
+
+        .temp-chart-line {
+            fill: none;
+            stroke: var(--accent-ink);
+            stroke-width: 2.6;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .temp-chart-stop-top {
+            stop-color: var(--accent-ink);
+            stop-opacity: 0.34;
+        }
+
+        .temp-chart-stop-bottom {
+            stop-color: var(--accent-ink);
+            stop-opacity: 0;
+        }
+
+        .temp-chart-peak-label {
+            fill: var(--text);
+            font-size: 10.5px;
+            font-weight: 800;
+        }
+
+        .temp-chart-low-label {
+            fill: var(--text-muted);
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .temp-chart-dot {
+            fill: var(--accent-ink);
+            stroke: var(--card-bg);
+            stroke-width: 1.6;
+        }
+
+        .temp-chart-now-halo {
+            fill: none;
+            stroke: var(--accent-ink);
+            stroke-width: 1.4;
+            opacity: 0;
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: tempChartPulse 2.6s ease-out infinite;
+            animation-play-state: var(--anim-state, running);
+            pointer-events: none;
+        }
+
+        @keyframes tempChartPulse {
+            0% {
+                transform: scale(0.55);
+                opacity: 0.75;
+            }
+
+            70%,
+            100% {
+                transform: scale(1.65);
+                opacity: 0;
+            }
+        }
+
+        .temp-chart-now-dot {
+            fill: var(--accent-ink);
+            stroke: var(--card-bg);
+            stroke-width: 2;
+        }
+
+        .temp-chart-focus {
+            opacity: 0;
+            transition: opacity 120ms ease;
+            pointer-events: none;
+        }
+
+        .temp-chart.is-interacting .temp-chart-focus {
+            opacity: 1;
+        }
+
+        .temp-chart-focus-line {
+            stroke: color-mix(in srgb, var(--accent-ink) 58%, transparent);
+            stroke-width: 1.2;
+            stroke-dasharray: 3 3;
+        }
+
+        .temp-chart-focus-dot {
+            fill: var(--accent-ink);
+            stroke: var(--card-bg);
+            stroke-width: 2.2;
+        }
+
+        .temp-chart-tooltip {
+            position: absolute;
+            top: var(--tip-y, 0);
+            left: var(--tip-x, 50%);
+            z-index: 2;
+            min-width: 78px;
+            padding: 0.38rem 0.6rem 0.42rem;
+            border: 1px solid color-mix(in srgb, var(--accent-ink) 38%, var(--border));
+            border-radius: 12px;
+            background: var(--card-bg);
+            box-shadow: 0 10px 24px rgba(2, 6, 23, 0.28);
+            color: var(--text);
+            text-align: center;
+            pointer-events: none;
+            opacity: 0;
+            visibility: hidden;
+            transform: translate(-50%, calc(-100% - 11px));
+            transition: opacity 120ms ease, visibility 120ms ease;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        .temp-chart-tooltip.is-visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .temp-chart-tooltip.is-below {
+            transform: translate(-50%, 12px);
+        }
+
+        .temp-chart-tip-time {
+            display: flex;
+            align-items: baseline;
+            justify-content: center;
+            gap: 0.3rem;
+            color: var(--text-muted);
+            font-size: 0.66rem;
+            font-weight: 600;
+            line-height: 1.4;
+            white-space: nowrap;
+        }
+
+        .temp-chart-tip-temp {
+            display: block;
+            margin-top: 0.06rem;
+            color: var(--accent-ink);
+            font-size: 1rem;
+            font-weight: 800;
+            line-height: 1.3;
+            letter-spacing: -0.01em;
+        }
+
+        .temp-chart-hint {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.35rem;
+            margin: 0.45rem 0 0;
+            color: var(--text-muted);
+            font-size: 0.72rem;
+            line-height: 1.55;
+        }
+
+        .temp-chart-hint svg {
+            flex-shrink: 0;
+            width: 13px;
+            height: 13px;
+            margin-top: 0.16rem;
+            opacity: 0.8;
         }
 
         .detail-grid {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 0.5rem;
         }
 
         .detail-grid-item {
-            background: rgba(148, 163, 184, 0.05);
-            border: 1px solid rgba(148, 163, 184, 0.1);
-            border-radius: 8px;
-            padding: 0.6rem;
             display: flex;
             flex-direction: column;
-            gap: 0.2rem;
-            position: relative;
+            gap: 0.24rem;
+            min-width: 0;
+            padding: 0.62rem 0.68rem;
+            border: 1px solid color-mix(in srgb, var(--text) 8%, transparent);
+            border-radius: 13px;
+            background: color-mix(in srgb, var(--text) 4%, transparent);
+            transition: border-color 180ms ease, background 180ms ease;
+        }
+
+        .detail-grid-item:hover {
+            border-color: color-mix(in srgb, var(--accent-ink) 26%, transparent);
+            background: color-mix(in srgb, var(--accent-ink) 6%, transparent);
         }
 
         .detail-grid-label {
-            font-size: 0.65rem;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 0.03em;
             display: flex;
             align-items: center;
             gap: 0.3rem;
+            min-width: 0;
+            color: var(--text-muted);
+            font-size: 0.67rem;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            line-height: 1.4;
+            text-transform: uppercase;
+        }
+
+        [dir="rtl"] .detail-grid-label {
+            letter-spacing: 0;
+        }
+
+        .detail-grid-label svg {
+            flex-shrink: 0;
+            width: 13px;
+            height: 13px;
+            color: var(--accent-ink);
+            opacity: 0.9;
+        }
+
+        .detail-grid-label span {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
 
         .detail-grid-value {
-            font-size: 0.95rem;
-            font-weight: 700;
-            color: var(--text);
             display: flex;
             align-items: center;
             justify-content: space-between;
+            gap: 0.35rem;
+            min-width: 0;
+            color: var(--text);
+            font-size: 0.95rem;
+            font-weight: 700;
+            line-height: 1.35;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .uv-badge {
+            flex-shrink: 0;
+            padding: 0.1rem 0.34rem;
+            border-radius: 6px;
+            color: #0f172a;
+            font-size: 0.6rem;
+            font-weight: 700;
+            line-height: 1.5;
+        }
+
+        .uv-badge[data-level="none"] {
+            background: color-mix(in srgb, var(--text) 18%, transparent);
+            color: var(--text-muted);
+        }
+
+        .uv-badge[data-level="low"] {
+            background: #22c55e;
+        }
+
+        .uv-badge[data-level="mod"] {
+            background: #eab308;
+        }
+
+        .uv-badge[data-level="high"] {
+            background: #f97316;
+        }
+
+        .uv-badge[data-level="vhigh"] {
+            background: #ef4444;
+        }
+
+        .uv-badge[data-level="ext"] {
+            background: #8b5cf6;
+        }
+
+        .wind-dir-icon {
+            flex-shrink: 0;
+            width: 17px;
+            height: 17px;
+            color: var(--accent-ink);
+            opacity: 0.9;
         }
 
         .hourly-forecast {
             min-width: 0;
         }
 
-        .hourly-forecast-header {
-            display: flex;
-            align-items: baseline;
-            justify-content: space-between;
-            gap: 0.75rem;
-            margin-bottom: 0.55rem;
-        }
-
-        .hourly-forecast-header h4 {
-            margin: 0;
-            font-size: 0.9rem;
-            color: var(--text);
-        }
-
-        .hourly-forecast-header span {
-            color: var(--text-muted);
-            font-size: 0.72rem;
-            white-space: nowrap;
-        }
-
         .hourly-forecast-list {
             display: flex;
             gap: 0.5rem;
+            padding: 0.15rem 0.1rem 0.55rem;
             overflow-x: auto;
             overscroll-behavior-x: contain;
-            -webkit-overflow-scrolling: touch;
+            scrollbar-width: thin;
+            scrollbar-color: color-mix(in srgb, var(--accent-ink) 35%, transparent) transparent;
             scroll-snap-type: x proximity;
-            padding: 0.1rem 0.1rem 0.6rem;
+            -webkit-overflow-scrolling: touch;
         }
 
         .hourly-forecast-item {
             display: flex;
             flex: 0 0 68px;
-            min-height: 116px;
             flex-direction: column;
             align-items: center;
             justify-content: space-between;
             gap: 0.35rem;
-            padding: 0.6rem 0.4rem;
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            background: color-mix(in srgb, var(--card-bg) 82%, transparent);
-            scroll-snap-align: start;
+            min-height: 118px;
+            padding: 0.62rem 0.4rem;
+            border: 1px solid color-mix(in srgb, var(--text) 8%, transparent);
+            border-radius: 14px;
+            background: color-mix(in srgb, var(--text) 4%, transparent);
             font-variant-numeric: tabular-nums;
+            scroll-snap-align: start;
+            transition: border-color 180ms ease, background 180ms ease;
+        }
+
+        .hourly-forecast-item:hover {
+            border-color: color-mix(in srgb, var(--accent-ink) 26%, transparent);
         }
 
         .hourly-forecast-item.is-current {
-            border-color: color-mix(in srgb, var(--accent) 65%, var(--border));
-            background: color-mix(in srgb, var(--accent) 12%, var(--card-bg));
+            border-color: color-mix(in srgb, var(--accent-ink) 55%, transparent);
+            background: color-mix(in srgb, var(--accent-ink) 13%, transparent);
+            box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-ink) 18%, transparent);
         }
 
         .hourly-forecast-time {
@@ -3059,95 +3982,300 @@
             line-height: 1.2;
         }
 
+        .hourly-forecast-item.is-current .hourly-forecast-time {
+            color: var(--accent-ink);
+        }
+
         .hourly-forecast-icon {
-            font-size: 1.35rem;
+            display: grid;
+            place-items: center;
+            width: 28px;
+            height: 28px;
+            font-size: 1.4rem;
             line-height: 1;
+        }
+
+        .hourly-forecast-icon img.emoji {
+            width: 1.45rem;
+            height: 1.45rem;
+            margin: 0;
+            vertical-align: middle;
         }
 
         .hourly-forecast-temp {
             color: var(--text);
             font-size: 0.9rem;
             font-weight: 800;
+            line-height: 1.2;
         }
 
         .hourly-forecast-rain {
-            color: #38bdf8;
+            color: color-mix(in srgb, #0ea5e9 80%, var(--text));
             font-size: 0.68rem;
+            font-weight: 600;
             line-height: 1.2;
             white-space: nowrap;
-        }
-
-        .hourly-forecast-empty {
-            color: var(--text-muted);
-            font-size: 0.82rem;
-        }
-
-        .wind-arrow {
-            display: inline-block;
-            transition: transform 0.3s;
-            font-size: 1.1rem;
-            color: var(--accent);
-        }
-
-        .uv-badge {
-            font-size: 0.6rem;
-            padding: 0.1rem 0.3rem;
-            border-radius: 4px;
-            font-weight: 700;
-            color: #0f172a;
         }
 
         .daily-list {
             display: flex;
             flex-direction: column;
-            gap: 0.4rem;
+            gap: 0.42rem;
         }
 
         .daily-item {
-            display: flex;
+            display: grid;
+            grid-template-columns: 2.5rem 1.9rem minmax(0, 1fr) auto;
             align-items: center;
-            justify-content: space-between;
-            padding: 0.6rem 0.75rem;
-            background: rgba(148, 163, 184, 0.05);
-            border-radius: 8px;
-            border: 1px solid rgba(148, 163, 184, 0.1);
+            gap: 0.55rem;
+            padding: 0.6rem 0.7rem;
+            border: 1px solid color-mix(in srgb, var(--text) 8%, transparent);
+            border-radius: 14px;
+            background: color-mix(in srgb, var(--text) 4%, transparent);
+            transition: border-color 180ms ease, background 180ms ease;
+        }
+
+        .daily-item:hover {
+            border-color: color-mix(in srgb, var(--accent-ink) 24%, transparent);
         }
 
         .daily-day {
-            font-size: 0.85rem;
-            font-weight: 600;
-            width: 45px;
+            color: var(--text);
+            font-size: 0.82rem;
+            font-weight: 700;
+            line-height: 1.3;
         }
 
-        .daily-precip {
-            font-size: 0.75rem;
-            color: #38bdf8;
-            width: 50px;
-            text-align: center;
+        .daily-body {
+            display: flex;
+            flex-direction: column;
+            gap: 0.34rem;
+            min-width: 0;
         }
 
-        .daily-wind {
-            font-size: 0.75rem;
+        .daily-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.12rem 0.55rem;
             color: var(--text-muted);
-            width: 65px;
-            text-align: center;
+            font-size: 0.66rem;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+
+        .daily-meta > span {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.22rem;
+            white-space: nowrap;
+        }
+
+        .daily-meta svg {
+            flex-shrink: 0;
+            width: 11px;
+            height: 11px;
+        }
+
+        .daily-meta .daily-precip {
+            color: color-mix(in srgb, #0ea5e9 80%, var(--text));
+        }
+
+        .daily-range {
+            display: block;
+            width: 100%;
+            min-width: 48px;
+        }
+
+        .daily-range-svg {
+            display: block;
+            width: 100%;
+            height: 8px;
+        }
+
+        .daily-range-track {
+            fill: color-mix(in srgb, var(--text) 12%, transparent);
+        }
+
+        .daily-range-stop-start {
+            stop-color: #38bdf8;
+        }
+
+        .daily-range-stop-end {
+            stop-color: #fb923c;
         }
 
         .daily-temps {
-            font-size: 0.85rem;
-            font-weight: 700;
             display: flex;
-            gap: 0.5rem;
-            width: 80px;
-            justify-content: flex-end;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 0.06rem;
+            min-width: 2.35rem;
+            font-weight: 700;
+            line-height: 1.25;
         }
 
-        .daily-temps .max {
-            color: var(--accent);
+        .daily-temp-max {
+            color: var(--text);
+            font-size: 0.86rem;
         }
 
-        .daily-temps .min {
+        .daily-temp-min {
             color: var(--text-muted);
+            font-size: 0.76rem;
+            font-weight: 600;
+        }
+
+        .city-aqi-card {
+            --aqi-level: var(--accent-ink);
+            display: flex;
+            align-items: center;
+            gap: 0.72rem;
+            padding: 0.7rem 0.78rem;
+            border: 1px solid color-mix(in srgb, var(--aqi-level) 30%, transparent);
+            border-radius: 15px;
+            background: color-mix(in srgb, var(--aqi-level) 9%, transparent);
+        }
+
+        .city-aqi-card[data-level="good"] {
+            --aqi-level: var(--aqi-good);
+        }
+
+        .city-aqi-card[data-level="fair"] {
+            --aqi-level: var(--aqi-fair);
+        }
+
+        .city-aqi-card[data-level="moderate"] {
+            --aqi-level: var(--aqi-moderate);
+        }
+
+        .city-aqi-card[data-level="poor"] {
+            --aqi-level: var(--aqi-poor);
+        }
+
+        .city-aqi-card[data-level="very-poor"] {
+            --aqi-level: var(--aqi-very-poor);
+        }
+
+        .city-aqi-card[data-level="hazardous"] {
+            --aqi-level: var(--aqi-hazardous);
+        }
+
+        .city-aqi-icon {
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+            width: 44px;
+            height: 44px;
+            border: 1px solid color-mix(in srgb, var(--aqi-level) 36%, transparent);
+            border-radius: 50%;
+            background: color-mix(in srgb, var(--aqi-level) 18%, transparent);
+            font-size: 1.25rem;
+            line-height: 1;
+        }
+
+        .city-aqi-icon img.emoji {
+            width: 1.4rem;
+            height: 1.4rem;
+            margin: 0;
+            vertical-align: middle;
+        }
+
+        .city-aqi-info {
+            display: flex;
+            flex: 1;
+            flex-direction: column;
+            gap: 0.22rem;
+            min-width: 0;
+        }
+
+        .city-aqi-top {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.15rem 0.5rem;
+            min-width: 0;
+        }
+
+        .city-aqi-dot {
+            flex-shrink: 0;
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--aqi-level);
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--aqi-level) 22%, transparent);
+        }
+
+        .city-aqi-level {
+            color: var(--text);
+            font-size: 0.9rem;
+            font-weight: 700;
+            line-height: 1.4;
+        }
+
+        .city-aqi-value {
+            color: var(--text-muted);
+            font-size: 0.72rem;
+            font-weight: 600;
+            line-height: 1.4;
+            white-space: nowrap;
+        }
+
+        .city-aqi-card .aqi-pollutants {
+            margin-top: 0;
+        }
+
+        .city-aqi-card .aqi-pollutant-chip {
+            border-color: color-mix(in srgb, var(--text) 12%, transparent);
+            background: color-mix(in srgb, var(--text) 7%, transparent);
+            color: var(--text-muted);
+        }
+
+        @media (min-width: 560px) {
+            .detail-grid {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 380px) {
+            .city-modal-hero {
+                margin-inline: 0.8rem;
+                padding: 0.95rem 0.95rem 1rem;
+            }
+
+            .city-section,
+            .temp-chart {
+                padding-inline: 0.85rem;
+            }
+
+            .city-section + .city-section::before {
+                inset-inline: 0.85rem;
+            }
+
+            .city-hero-chip {
+                padding: 0.2rem 0.48rem;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .city-modal-hero,
+            .city-section {
+                animation: none;
+            }
+
+            .city-modal-hero::before,
+            .city-modal-hero::after,
+            .city-hero-stars,
+            .city-modal-hero[data-night="true"] .city-hero-stars,
+            .city-hero-particles i,
+            .city-modal-hero[data-sky="snow"] .city-hero-particles i,
+            .temp-chart-now-halo {
+                animation: none;
+            }
+
+            .city-hero-particles i {
+                opacity: 0;
+            }
         }
 
         .legend-item {
@@ -3953,10 +5081,6 @@
                 -webkit-backdrop-filter: none;
                 background: rgba(0, 0, 0, 0.8);
             }
-
-            .detail-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
         }
 
         @media (max-width: 480px) {
@@ -4231,12 +5355,12 @@
     </div>
 
     <div id="cityModal" class="modal-overlay">
-        <div class="modal-content city-modal-content">
+        <div class="modal-content city-modal-content" role="dialog" aria-modal="true" aria-labelledby="cityModalTitle">
             <div class="modal-header">
                 <h3 id="cityModalTitle">City Details</h3>
-                <button id="closeCityModal" class="modal-close" aria-label="Close">×</button>
+                <button id="closeCityModal" class="modal-close" type="button" aria-label="Close">×</button>
             </div>
-            <div class="modal-body" id="cityModalBody"></div>
+            <div class="modal-body city-modal-body" id="cityModalBody"></div>
         </div>
     </div>
 
@@ -5256,6 +6380,11 @@
                 daily_forecast: 'Daily Forecast',
                 cloud_cover: 'Cloud Cover',
                 wind_gust: 'Wind Gust',
+                card_more_hint: 'Click for more details',
+                temp_trend_title: 'Temperature Trend',
+                temp_trend_empty: 'Hourly data is not available yet to draw the temperature trend for this city.',
+                temp_trend_hint: 'Hover or tap the chart to read each hour, or focus it and use the arrow keys.',
+                temp_trend_aria: 'Temperature trend for {city} over the next {hours} hours. Minimum {min}, maximum {max}.',
                 close: 'Close',
                 uv_low: 'Low', uv_mod: 'Moderate', uv_high: 'High', uv_vhigh: 'Very High', uv_ext: 'Extreme'
             },
@@ -5457,6 +6586,11 @@
                 daily_forecast: 'پیش‌بینی روزانه',
                 cloud_cover: 'پوشش ابر',
                 wind_gust: 'تندباد',
+                card_more_hint: 'برای دیدن اطلاعات بیشتر کلیک کنید',
+                temp_trend_title: 'روند دما',
+                temp_trend_empty: 'برای رسم روند دما، هنوز دادهٔ ساعتی کافی برای این شهر در دسترس نیست.',
+                temp_trend_hint: 'نشانگر را روی نمودار بکشید یا ضربه بزنید، یا روی نمودار تمرکز کنید و با کلیدهای جهت‌دار حرکت کنید.',
+                temp_trend_aria: 'نمودار روند دمای {city} برای {hours} ساعت آینده. کمینه {min} و بیشترین {max}.',
                 close: 'بستن',
                 uv_low: 'کم', uv_mod: 'متوسط', uv_high: 'زیاد', uv_vhigh: 'خیلی زیاد', uv_ext: 'بحرانی'
             }
@@ -7139,40 +8273,99 @@
         const closeCityModal = document.getElementById('closeCityModal');
         const cityModalTitle = document.getElementById('cityModalTitle');
         const cityModalBody = document.getElementById('cityModalBody');
+        let cityModalOpener = null;
+        let cityModalChartCleanup = null;
+
+        const CITY_ICONS = {
+            clock: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
+            trend: '<path d="M4 17l5-5 4 3 7-8"/><path d="M15 7h5v5"/>',
+            details: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
+            calendar: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/>',
+            air: '<path d="M3 8h10a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h8a2.5 2.5 0 1 1-2.5 2.5"/>',
+            info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+            feels: '<path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0Z"/><path d="M12 9v7"/>',
+            humidity: '<path d="M12 3.5c3 3.6 5.5 6.4 5.5 9.5a5.5 5.5 0 0 1-11 0c0-3.1 2.5-5.9 5.5-9.5Z"/>',
+            wind: '<path d="M3 8h10a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7a2.5 2.5 0 1 1-2.5 2.5"/>',
+            gust: '<path d="M3 7h9a2.5 2.5 0 1 0-2.5-2.5M3 12h14a2.5 2.5 0 1 1-2.5 2.5M3 17h8a2 2 0 1 1-2 2"/>',
+            pressure: '<path d="M5 18a8.5 8.5 0 1 1 14 0"/><path d="M12 14l4-4"/><circle cx="12" cy="14" r="1.2"/>',
+            visibility: '<path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/>',
+            cloud: '<path d="M7 18a4.5 4.5 0 0 1-.4-9 6 6 0 0 1 11.5 1.7A3.7 3.7 0 0 1 17.5 18H7Z"/>',
+            uv: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/>',
+            drop: '<path d="M12 3.5c3 3.6 5.5 6.4 5.5 9.5a5.5 5.5 0 0 1-11 0c0-3.1 2.5-5.9 5.5-9.5Z"/>',
+            arrowUp: '<path d="M12 19V6M6 12l6-6 6 6"/>',
+            arrowDown: '<path d="M12 5v13M6 12l6 6 6-6"/>'
+        };
+
+        function cityIcon(name) {
+            const body = CITY_ICONS[name];
+            if (!body) return '';
+            return `<svg class="city-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${body}</svg>`;
+        }
+
+        function hideCityModal() {
+            if (!cityModal || !cityModal.classList.contains('visible')) return;
+            if (cityModalChartCleanup) {
+                cityModalChartCleanup();
+                cityModalChartCleanup = null;
+            }
+            cityModal.classList.remove('visible');
+            const opener = cityModalOpener;
+            cityModalOpener = null;
+            if (opener && typeof opener.focus === 'function' && document.contains(opener)) {
+                try { opener.focus({ preventScroll: true }); } catch (e) { }
+            }
+        }
 
         if (closeCityModal && cityModal) {
-            closeCityModal.addEventListener('click', () => {
-                cityModal.classList.remove('visible');
-            });
+            closeCityModal.addEventListener('click', hideCityModal);
             cityModal.addEventListener('click', (e) => {
-                if (e.target === cityModal) {
-                    cityModal.classList.remove('visible');
+                if (e.target === cityModal) hideCityModal();
+            });
+            document.addEventListener('keydown', (e) => {
+                if (!cityModal.classList.contains('visible')) return;
+                if (e.key === 'Escape') {
+                    e.preventDefault();
+                    hideCityModal();
+                    return;
+                }
+                if (e.key === 'Tab') {
+                    const focusables = Array.from(cityModal.querySelectorAll('button, [href], [tabindex="0"], select, textarea, input'))
+                        .filter(el => !el.disabled && el.getAttribute('aria-hidden') !== 'true' && el.offsetParent !== null);
+                    if (!focusables.length) return;
+                    const first = focusables[0];
+                    const last = focusables[focusables.length - 1];
+                    const active = document.activeElement;
+                    if (e.shiftKey && (active === first || !cityModal.contains(active))) {
+                        e.preventDefault();
+                        last.focus();
+                    } else if (!e.shiftKey && (active === last || !cityModal.contains(active))) {
+                        e.preventDefault();
+                        first.focus();
+                    }
                 }
             });
         }
 
         function getUVBadge(uv) {
-            if (uv == null || isNaN(uv)) return { text: '—', color: 'var(--text-muted)' };
-            if (uv <= 2) return { text: t('uv_low'), color: '#22c55e' };
-            if (uv <= 5) return { text: t('uv_mod'), color: '#eab308' };
-            if (uv <= 7) return { text: t('uv_high'), color: '#f97316' };
-            if (uv <= 10) return { text: t('uv_vhigh'), color: '#ef4444' };
-            return { text: t('uv_ext'), color: '#8b5cf6' };
+            if (uv == null || isNaN(uv)) return { text: '—', color: 'var(--text-muted)', key: 'none' };
+            if (uv <= 2) return { text: t('uv_low'), color: '#22c55e', key: 'low' };
+            if (uv <= 5) return { text: t('uv_mod'), color: '#eab308', key: 'mod' };
+            if (uv <= 7) return { text: t('uv_high'), color: '#f97316', key: 'high' };
+            if (uv <= 10) return { text: t('uv_vhigh'), color: '#ef4444', key: 'vhigh' };
+            return { text: t('uv_ext'), color: '#8b5cf6', key: 'ext' };
         }
 
         function buildHourlyForecastHTML(weather) {
             const hourly = weather.hourly;
             const times = Array.isArray(hourly?.time) ? hourly.time : [];
-            const makeHeader = (intervalLabel = '') => `<div class="hourly-forecast-header"><h4>${t('hourly_forecast')}</h4><span>${textWithNumericMarkup(t('next_24_hours'))}${intervalLabel ? ` · ${textWithNumericMarkup(intervalLabel)}` : ''}</span></div>`;
-            if (!times.length) {
-                return `<section class="hourly-forecast" aria-label="${t('hourly_forecast')}">${makeHeader()}<p class="hourly-forecast-empty">${t('hourly_unavailable')}</p></section>`;
-            }
+            const sectionLabel = escapeHtml(t('hourly_forecast'));
+            const header = (intervalLabel = '') => `<div class="city-section-head"><h4 class="city-section-title">${cityIcon('clock')}<span>${escapeHtml(t('hourly_forecast'))}</span><span class="city-section-badge">${escapeHtml(t('next_24_hours'))}${intervalLabel ? ` · ${escapeHtml(intervalLabel)}` : ''}</span></h4></div>`;
+            const empty = `<section class="city-section hourly-forecast" aria-label="${sectionLabel}">${header()}<p class="city-section-empty">${cityIcon('info')}<span>${escapeHtml(t('hourly_unavailable'))}</span></p></section>`;
+            if (!times.length) return empty;
 
             const currentTime = weather.current?.time ? String(weather.current.time).slice(0, 13) : null;
             const firstIndex = currentTime ? times.findIndex(time => String(time) >= currentTime) : 0;
-            if (firstIndex < 0) {
-                return `<section class="hourly-forecast" aria-label="${t('hourly_forecast')}">${makeHeader()}<p class="hourly-forecast-empty">${t('hourly_unavailable')}</p></section>`;
-            }
+            if (firstIndex < 0) return empty;
 
             const interval = firstIndex + 1 < times.length
                 ? Date.parse(times[firstIndex + 1]) - Date.parse(times[firstIndex])
@@ -7192,11 +8385,11 @@
                 const rain = rainValue != null && Number.isFinite(Number(rainValue)) ? Math.round(Number(rainValue)) : null;
                 const icon = WMO_ICONS[hourly.weather_code?.[i]] || '❓';
                 const label = isCurrent ? t('now') : timeLabel;
-                const rainLabel = rain == null ? '—' : `💧 ${rain}%`;
-                const rainDescription = rain == null ? '' : ` title="${rain}% ${t('rain_chance')}" aria-label="${rain}% ${t('rain_chance')}"`;
+                const rainTitle = rain == null ? '' : `${rain}% ${t('rain_chance')}`;
+                const rainDescription = rainTitle ? ` title="${escapeHtml(rainTitle)}" aria-label="${escapeHtml(rainTitle)}"` : '';
                 itemsHTML += `
                     <div class="hourly-forecast-item${isCurrent ? ' is-current' : ''}" role="listitem"${isCurrent ? ' aria-current="time"' : ''}>
-                        <time class="hourly-forecast-time" datetime="${time}">${isCurrent ? label : numericMarkup(timeLabel)}</time>
+                        <time class="hourly-forecast-time" datetime="${escapeHtml(time)}">${isCurrent ? escapeHtml(label) : numericMarkup(timeLabel)}</time>
                         <span class="hourly-forecast-icon" aria-hidden="true">${icon}</span>
                         <span class="hourly-forecast-temp numeric-ltr" dir="ltr">${temperature == null ? '—' : numericMarkup(`${temperature}${tempSymbol()}`)}</span>
                         <span class="hourly-forecast-rain numeric-ltr" dir="ltr"${rainDescription}>${rain == null ? '—' : `💧 ${numericMarkup(`${rain}%`)}`}</span>
@@ -7204,7 +8397,433 @@
                 `;
             }
 
-            return `<section class="hourly-forecast" aria-label="${t('hourly_forecast')}">${makeHeader(intervalLabel)}<div class="hourly-forecast-list" role="list" aria-label="${t('next_24_hours')}">${itemsHTML}</div></section>`;
+            return `<section class="city-section hourly-forecast" aria-label="${sectionLabel}">${header(intervalLabel)}<div class="hourly-forecast-list" role="list" aria-label="${escapeHtml(t('next_24_hours'))}">${itemsHTML}</div></section>`;
+        }
+
+        function getCitySkyKind(code) {
+            const c = Number(code);
+            if (c === 0 || c === 1) return 'clear';
+            if (c === 2) return 'partly';
+            if (c === 3) return 'cloudy';
+            if (c === 45 || c === 48) return 'fog';
+            if ([51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82].includes(c)) return 'rain';
+            if ([71, 73, 75, 77, 85, 86].includes(c)) return 'snow';
+            if ([95, 96, 99].includes(c)) return 'storm';
+            return 'partly';
+        }
+
+        function getCityLocalTime(timeValue) {
+            const raw = String(timeValue || '');
+            const match = raw.match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/);
+            if (!match) return null;
+            const clock = `${match[4]}:${match[5]}`;
+            let dayLabel = '';
+            try {
+                const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+                if (!Number.isNaN(date.getTime())) {
+                    dayLabel = toLatinDigits(date.toLocaleDateString(currentLang === 'fa' ? 'fa-IR' : 'en-US', { weekday: 'long', numberingSystem: 'latn' }));
+                }
+            } catch (e) { dayLabel = ''; }
+            return { iso: raw.slice(0, 16), clock, dayLabel };
+        }
+
+        function getAqiLevelKey(color) {
+            switch (color) {
+                case 'var(--aqi-good)': return 'good';
+                case 'var(--aqi-fair)': return 'fair';
+                case 'var(--aqi-moderate)': return 'moderate';
+                case 'var(--aqi-poor)': return 'poor';
+                case 'var(--aqi-very-poor)': return 'very-poor';
+                case 'var(--aqi-hazardous)': return 'hazardous';
+                case '#7f1d1d': return 'hazardous';
+                default: return 'good';
+            }
+        }
+
+        function parseCityClock(time) {
+            const match = String(time || '').match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/);
+            if (!match) return NaN;
+            return Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]), Number(match[4]), Number(match[5]));
+        }
+
+        let tempTrendChartUid = 0;
+
+        function collectTempTrendData(weather) {
+            const hourly = weather?.hourly;
+            const times = Array.isArray(hourly?.time) ? hourly.time : [];
+            const temps = Array.isArray(hourly?.temperature_2m) ? hourly.temperature_2m : [];
+            if (times.length < 2) return null;
+            const rawPoints = [];
+            for (let i = 0; i < times.length; i++) {
+                const time = String(times[i]);
+                const ts = parseCityClock(time);
+                if (!Number.isFinite(ts)) continue;
+                rawPoints.push({ time, ts, tempC: temps[i] });
+            }
+            if (rawPoints.length < 2) return null;
+            const currentRaw = weather?.current?.time ? String(weather.current.time) : '';
+            const currentKey = currentRaw.slice(0, 13);
+            let firstIndex = currentKey ? rawPoints.findIndex(point => point.time.slice(0, 13) >= currentKey) : 0;
+            if (firstIndex < 0) firstIndex = 0;
+            const startPoint = rawPoints[firstIndex];
+            const windowEnd = startPoint.ts + 24 * 60 * 60 * 1000 + 60000;
+            const windowRaw = rawPoints.slice(firstIndex).filter(point => point.ts <= windowEnd);
+            if (windowRaw.length < 2) return null;
+
+            const intervals = [];
+            for (let i = 1; i < windowRaw.length; i++) {
+                const delta = windowRaw[i].ts - windowRaw[i - 1].ts;
+                if (delta > 0) intervals.push(delta);
+            }
+            intervals.sort((a, b) => a - b);
+            const typicalInterval = intervals.length ? intervals[Math.floor(intervals.length / 2)] : 60 * 60 * 1000;
+
+            const points = [];
+            windowRaw.forEach(entry => {
+                const raw = entry.tempC;
+                if (raw == null || raw === '' || !Number.isFinite(Number(raw))) return;
+                const temp = convertTemp(Number(raw));
+                if (temp == null || !Number.isFinite(temp)) return;
+                points.push({ time: entry.time, ts: entry.ts, temp });
+            });
+            if (points.length < 2) return null;
+
+            const segments = [];
+            let currentSegment = [];
+            points.forEach((point, index) => {
+                if (index > 0 && point.ts - points[index - 1].ts > typicalInterval * 1.6) {
+                    if (currentSegment.length) segments.push(currentSegment);
+                    currentSegment = [];
+                }
+                currentSegment.push(index);
+            });
+            if (currentSegment.length) segments.push(currentSegment);
+            return { points, segments, intervalMs: typicalInterval };
+        }
+
+        function buildTempTrendSection(weather, cityName) {
+            const title = t('temp_trend_title');
+            const emptyMarkup = `<section class="city-section temp-chart-section" aria-label="${escapeHtml(title)}">
+                <div class="city-section-head"><h4 class="city-section-title">${cityIcon('trend')}<span>${escapeHtml(title)}</span></h4></div>
+                <p class="city-section-empty">${cityIcon('info')}<span>${escapeHtml(t('temp_trend_empty'))}</span></p>
+            </section>`;
+            const data = collectTempTrendData(weather);
+            if (!data) return { html: emptyMarkup, chart: null };
+
+            const W = 300; const H = 166;
+            const PL = 30; const PR = 290; const PT = 18; const PB = 132;
+            const firstTs = data.points[0].ts;
+            const lastTs = data.points[data.points.length - 1].ts;
+            const spanMs = Math.max(1, lastTs - firstTs);
+            const spanHours = Math.max(1, Math.round(spanMs / (60 * 60 * 1000)));
+            const temps = data.points.map(point => point.temp);
+            const dataMin = Math.min(...temps);
+            const dataMax = Math.max(...temps);
+            const spread = dataMax - dataMin;
+            const pad = Math.max(1, spread * 0.2);
+            let lo = Math.floor(dataMin - pad);
+            let hi = Math.ceil(dataMax + pad);
+            if (hi - lo < 4) {
+                const mid = (hi + lo) / 2;
+                lo = Math.floor(mid - 2);
+                hi = lo + 4;
+            }
+            const midTick = Math.round((lo + hi) / 2);
+            const xAt = ts => PL + ((ts - firstTs) / spanMs) * (PR - PL);
+            const yAt = temp => PB - ((temp - lo) / (hi - lo)) * (PB - PT);
+            const fmt = value => String(Math.round(value * 10) / 10);
+            const plotPoints = data.points.map(point => ({ ...point, x: xAt(point.ts), y: yAt(point.temp) }));
+
+            const clampY = y => Math.min(PB + 2, Math.max(PT - 2, y));
+            const linePath = points => {
+                if (!points.length) return '';
+                let d = `M${fmt(points[0].x)} ${fmt(points[0].y)}`;
+                if (points.length === 2) return `${d}L${fmt(points[1].x)} ${fmt(points[1].y)}`;
+                for (let index = 0; index < points.length - 1; index++) {
+                    const p0 = points[index - 1] || points[index];
+                    const p1 = points[index];
+                    const p2 = points[index + 1];
+                    const p3 = points[index + 2] || p2;
+                    const tension = 0.16;
+                    const cp1x = p1.x + (p2.x - p0.x) * tension;
+                    const cp1y = clampY(p1.y + (p2.y - p0.y) * tension);
+                    const cp2x = p2.x - (p3.x - p1.x) * tension;
+                    const cp2y = clampY(p2.y - (p3.y - p1.y) * tension);
+                    d += `C${fmt(cp1x)} ${fmt(cp1y)} ${fmt(cp2x)} ${fmt(cp2y)} ${fmt(p2.x)} ${fmt(p2.y)}`;
+                }
+                return d;
+            };
+
+            const uid = `tempTrendGrad${++tempTrendChartUid}`;
+            let areaPaths = '';
+            let linePaths = '';
+            let extraDots = '';
+            data.segments.forEach(segment => {
+                const points = segment.map(index => plotPoints[index]);
+                if (points.length === 1) {
+                    extraDots += `<circle class="temp-chart-dot" cx="${fmt(points[0].x)}" cy="${fmt(points[0].y)}" r="3"/>`;
+                    return;
+                }
+                const d = linePath(points);
+                areaPaths += `<path class="temp-chart-area" d="${d}L${fmt(points[points.length - 1].x)} ${fmt(PB)}L${fmt(points[0].x)} ${fmt(PB)}Z" fill="url(#${uid})"/>`;
+                linePaths += `<path class="temp-chart-line" d="${d}"/>`;
+            });
+
+            let maxIndex = 0;
+            let minIndex = 0;
+            plotPoints.forEach((point, index) => {
+                if (point.temp > plotPoints[maxIndex].temp) maxIndex = index;
+                if (point.temp < plotPoints[minIndex].temp) minIndex = index;
+            });
+            const maxPoint = plotPoints[maxIndex];
+            const minPoint = plotPoints[minIndex];
+            let markers = extraDots;
+            let labels = '';
+            if (spread > 0) {
+                markers += `<circle class="temp-chart-dot" cx="${fmt(maxPoint.x)}" cy="${fmt(maxPoint.y)}" r="3"/>`;
+                markers += `<circle class="temp-chart-dot" cx="${fmt(minPoint.x)}" cy="${fmt(minPoint.y)}" r="3"/>`;
+                const maxLabelX = Math.min(PR - 13, Math.max(PL + 13, maxPoint.x));
+                const maxLabelY = Math.max(PT - 2, maxPoint.y - 8);
+                labels += `<text class="temp-chart-peak-label" x="${fmt(maxLabelX)}" y="${fmt(maxLabelY)}" text-anchor="middle" direction="ltr" paint-order="stroke" stroke="var(--card-bg)" stroke-width="3" stroke-linejoin="round">${escapeHtml(`${maxPoint.temp}°`)}</text>`;
+                const minLabelX = Math.min(PR - 13, Math.max(PL + 13, minPoint.x));
+                const minLabelY = Math.min(PB - 2, minPoint.y + 14);
+                labels += `<text class="temp-chart-low-label" x="${fmt(minLabelX)}" y="${fmt(minLabelY)}" text-anchor="middle" direction="ltr" paint-order="stroke" stroke="var(--card-bg)" stroke-width="3" stroke-linejoin="round">${escapeHtml(`${minPoint.temp}°`)}</text>`;
+            }
+
+            let gridMarkup = '';
+            [hi, midTick, lo].forEach(tick => {
+                const y = yAt(tick);
+                gridMarkup += `<line class="temp-chart-grid" x1="${PL}" y1="${fmt(y)}" x2="${PR}" y2="${fmt(y)}"/>`;
+                gridMarkup += `<text class="temp-chart-axis" x="${PL - 6}" y="${fmt(y + 3.2)}" text-anchor="end" direction="ltr">${escapeHtml(`${tick}°`)}</text>`;
+            });
+
+            const tickIndices = [];
+            [0, 1 / 3, 2 / 3, 1].forEach((fraction, position) => {
+                let index;
+                if (position === 0) index = 0;
+                else if (position === 3) index = plotPoints.length - 1;
+                else {
+                    const targetTs = firstTs + spanMs * fraction;
+                    index = 0;
+                    let best = Infinity;
+                    plotPoints.forEach((point, i) => {
+                        const distance = Math.abs(point.ts - targetTs);
+                        if (distance < best) { best = distance; index = i; }
+                    });
+                }
+                if (!tickIndices.includes(index)) tickIndices.push(index);
+            });
+
+            let xLabelMarkup = '';
+            const lastPointIndex = plotPoints.length - 1;
+            tickIndices.forEach(index => {
+                const point = plotPoints[index];
+                const isFirst = index === 0;
+                const isLast = index === lastPointIndex;
+                if (!isFirst && !isLast && (point.ts - firstTs < spanMs * 0.12 || lastTs - point.ts < spanMs * 0.12)) return;
+                const label = isFirst ? t('now') : point.time.slice(11, 16);
+                const x = isFirst ? PL : isLast ? PR : point.x;
+                const anchor = isFirst ? 'start' : isLast ? 'end' : 'middle';
+                xLabelMarkup += `<text class="temp-chart-axis" x="${fmt(x)}" y="${fmt(PB + 20)}" text-anchor="${anchor}" direction="ltr">${escapeHtml(toLatinDigits(label))}</text>`;
+            });
+
+            const nowPoint = plotPoints[0];
+            const nowMarkup = `<circle class="temp-chart-now-halo" cx="${fmt(nowPoint.x)}" cy="${fmt(nowPoint.y)}" r="6"/><circle class="temp-chart-now-dot" cx="${fmt(nowPoint.x)}" cy="${fmt(nowPoint.y)}" r="4"/>`;
+
+            const unit = tempSymbol();
+            const ariaLabel = t('temp_trend_aria')
+                .replace('{city}', cityName)
+                .replace('{hours}', String(spanHours))
+                .replace('{min}', `${dataMin}${unit}`)
+                .replace('{max}', `${dataMax}${unit}`);
+            const rangeBadge = t('aqi_forecast_range').replace('{hours}', String(spanHours));
+
+            const html = `<figure class="city-section temp-chart" data-temp-chart>
+                <figcaption class="city-section-head">
+                    <h4 class="city-section-title">${cityIcon('trend')}<span>${escapeHtml(title)}</span><span class="city-section-badge">${escapeHtml(rangeBadge)}</span></h4>
+                    <span class="temp-chart-meta">${escapeHtml(t('aqi_forecast_min'))} ${numericMarkup(`${dataMin}°`)} · ${escapeHtml(t('aqi_forecast_max'))} ${numericMarkup(`${dataMax}°`)}</span>
+                </figcaption>
+                <div class="temp-chart-plot" data-chart-plot>
+                    <svg class="temp-chart-svg" viewBox="0 0 ${W} ${H}" role="img" tabindex="0" aria-label="${escapeHtml(ariaLabel)}" aria-describedby="tempChartHint">
+                        <defs>
+                            <linearGradient id="${uid}" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" class="temp-chart-stop-top"/>
+                                <stop offset="100%" class="temp-chart-stop-bottom"/>
+                            </linearGradient>
+                        </defs>
+                        <g aria-hidden="true">
+                            ${gridMarkup}
+                            ${areaPaths}
+                            ${linePaths}
+                            ${markers}
+                            ${labels}
+                            ${nowMarkup}
+                            ${xLabelMarkup}
+                        </g>
+                        <g class="temp-chart-focus" aria-hidden="true">
+                            <line class="temp-chart-focus-line" x1="${fmt(nowPoint.x)}" y1="${PT}" x2="${fmt(nowPoint.x)}" y2="${PB}"/>
+                            <circle class="temp-chart-focus-dot" cx="${fmt(nowPoint.x)}" cy="${fmt(nowPoint.y)}" r="4.8"/>
+                        </g>
+                        <rect class="temp-chart-hit" x="0" y="0" width="${W}" height="${H}" aria-hidden="true"/>
+                    </svg>
+                    <div class="temp-chart-tooltip" aria-hidden="true">
+                        <span class="temp-chart-tip-time"><span class="temp-chart-tip-day"></span><bdi class="temp-chart-tip-clock numeric-ltr" dir="ltr"></bdi></span>
+                        <strong class="temp-chart-tip-temp numeric-ltr" dir="ltr"></strong>
+                    </div>
+                </div>
+                <p class="temp-chart-hint" id="tempChartHint">${cityIcon('info')}<span>${escapeHtml(t('temp_trend_hint'))}</span></p>
+                <span class="sr-only" aria-live="polite" data-temp-chart-live></span>
+            </figure>`;
+
+            return {
+                html,
+                chart: {
+                    W, H, PL, PR, PT, PB, spanMs, firstTs, lastTs, unit,
+                    points: plotPoints.map(point => ({ time: point.time, ts: point.ts, temp: point.temp, x: point.x, y: point.y }))
+                }
+            };
+        }
+
+        function formatTrendPointDay(point, index) {
+            if (index === 0) return t('now');
+            const match = String(point.time || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+            if (!match) return '';
+            try {
+                const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+                if (Number.isNaN(date.getTime())) return '';
+                return toLatinDigits(date.toLocaleDateString(currentLang === 'fa' ? 'fa-IR' : 'en-US', { weekday: 'short', numberingSystem: 'latn' }));
+            } catch (e) { return ''; }
+        }
+
+        function initTempTrendChart(chart) {
+            if (!chart || !cityModalBody) return;
+            const figure = cityModalBody.querySelector('[data-temp-chart]');
+            if (!figure) return;
+            const plot = figure.querySelector('[data-chart-plot]');
+            const svg = figure.querySelector('.temp-chart-svg');
+            const tooltip = figure.querySelector('.temp-chart-tooltip');
+            const tipDay = figure.querySelector('.temp-chart-tip-day');
+            const tipClock = figure.querySelector('.temp-chart-tip-clock');
+            const tipTemp = figure.querySelector('.temp-chart-tip-temp');
+            const live = figure.querySelector('[data-temp-chart-live]');
+            const focusLine = figure.querySelector('.temp-chart-focus-line');
+            const focusDot = figure.querySelector('.temp-chart-focus-dot');
+            if (!plot || !svg || !tooltip || !tipDay || !tipClock || !tipTemp || !focusLine || !focusDot) return;
+
+            const points = chart.points;
+            const { W, H, PL, PR, PT, PB, spanMs, firstTs, unit } = chart;
+            let activeIndex = 0;
+            let keyboardMode = false;
+            let pointerFocus = false;
+
+            const indexFromClientX = (clientX) => {
+                const rect = svg.getBoundingClientRect();
+                if (!rect.width) return activeIndex;
+                const localX = ((clientX - rect.left) / rect.width) * W;
+                const ratio = Math.min(1, Math.max(0, (localX - PL) / (PR - PL)));
+                const targetTs = firstTs + ratio * spanMs;
+                let bestIndex = 0;
+                let bestDistance = Infinity;
+                points.forEach((point, index) => {
+                    const distance = Math.abs(point.ts - targetTs);
+                    if (distance < bestDistance) { bestDistance = distance; bestIndex = index; }
+                });
+                return bestIndex;
+            };
+
+            const positionTooltip = (point) => {
+                const svgRect = svg.getBoundingClientRect();
+                const plotRect = plot.getBoundingClientRect();
+                if (!svgRect.width || !svgRect.height) return;
+                const px = (svgRect.left - plotRect.left) + (point.x / W) * svgRect.width;
+                const py = (svgRect.top - plotRect.top) + (point.y / H) * svgRect.height;
+                const half = tooltip.offsetWidth / 2;
+                const clampedX = Math.min(plotRect.width - half - 2, Math.max(half + 2, px));
+                const below = py - tooltip.offsetHeight - 14 < 0;
+                plot.style.setProperty('--tip-x', `${Math.round(clampedX)}px`);
+                plot.style.setProperty('--tip-y', `${Math.round(py)}px`);
+                tooltip.classList.toggle('is-below', below);
+            };
+
+            const showPoint = (index, announce = false) => {
+                const nextIndex = Math.max(0, Math.min(points.length - 1, index));
+                const point = points[nextIndex];
+                activeIndex = nextIndex;
+                const x = Math.round(point.x * 10) / 10;
+                const y = Math.round(point.y * 10) / 10;
+                focusLine.setAttribute('x1', x);
+                focusLine.setAttribute('x2', x);
+                focusDot.setAttribute('cx', x);
+                focusDot.setAttribute('cy', y);
+                const dayLabel = formatTrendPointDay(point, activeIndex);
+                const clockLabel = point.time.slice(11, 16);
+                tipDay.textContent = dayLabel;
+                tipClock.textContent = clockLabel;
+                tipTemp.textContent = `${point.temp}${unit}`;
+                figure.classList.add('is-interacting');
+                tooltip.classList.add('is-visible');
+                positionTooltip(point);
+                if (announce && live) {
+                    const spokenTime = dayLabel ? `${dayLabel} ${clockLabel}` : clockLabel;
+                    live.textContent = `${spokenTime}: ${point.temp}${unit}`;
+                }
+            };
+
+            const hidePoint = () => {
+                figure.classList.remove('is-interacting');
+                tooltip.classList.remove('is-visible');
+            };
+
+            svg.addEventListener('pointermove', (e) => {
+                keyboardMode = false;
+                showPoint(indexFromClientX(e.clientX));
+            });
+            svg.addEventListener('pointerdown', (e) => {
+                pointerFocus = true;
+                keyboardMode = false;
+                showPoint(indexFromClientX(e.clientX));
+            });
+            svg.addEventListener('pointerleave', (e) => {
+                if (e.pointerType === 'mouse' && !keyboardMode) hidePoint();
+            });
+            svg.addEventListener('pointercancel', () => {
+                pointerFocus = false;
+                if (!keyboardMode) hidePoint();
+            });
+            svg.addEventListener('focus', () => {
+                if (pointerFocus) {
+                    pointerFocus = false;
+                } else {
+                    activeIndex = 0;
+                }
+                keyboardMode = true;
+                showPoint(activeIndex, true);
+            });
+            svg.addEventListener('blur', () => {
+                pointerFocus = false;
+                keyboardMode = false;
+                hidePoint();
+            });
+            svg.addEventListener('keydown', (e) => {
+                let nextIndex = activeIndex;
+                if (e.key === 'ArrowLeft') nextIndex = activeIndex - 1;
+                else if (e.key === 'ArrowRight') nextIndex = activeIndex + 1;
+                else if (e.key === 'Home') nextIndex = 0;
+                else if (e.key === 'End') nextIndex = points.length - 1;
+                else return;
+                e.preventDefault();
+                e.stopPropagation();
+                keyboardMode = true;
+                showPoint(nextIndex, true);
+            });
+
+            const onResize = () => {
+                if (tooltip.classList.contains('is-visible')) positionTooltip(points[activeIndex]);
+            };
+            window.addEventListener('resize', onResize);
+            cityModalChartCleanup = () => {
+                window.removeEventListener('resize', onResize);
+            };
         }
 
         let dailyBriefTypingTimer = null;
@@ -7967,120 +9586,186 @@
         function openCityModal(item) {
             try {
                 const { city, weather, aqi } = item;
-                if (!weather || !weather.current) return;
+                if (!weather || !weather.current || !cityModal || !cityModalBody) return;
 
-                cityModalTitle.textContent = getCityDisplayName(city);
+                if (cityModalChartCleanup) {
+                    cityModalChartCleanup();
+                    cityModalChartCleanup = null;
+                }
+                const activeEl = document.activeElement;
+                cityModalOpener = activeEl && activeEl !== document.body ? activeEl : null;
 
                 const c = weather.current;
                 const d = weather.daily;
+                const cityName = getCityDisplayName(city);
+                cityModalTitle.textContent = cityName;
+                if (closeCityModal) closeCityModal.setAttribute('aria-label', t('close'));
+
+                const sky = getCitySkyKind(c.weather_code);
+                const night = !isShareDaytime(weather);
                 const icon = WMO_ICONS[c.weather_code] || '❓';
                 const animClass = getIconAnimClass(c.weather_code);
                 const desc = getWmoDesc(c.weather_code);
                 const temp = convertTemp(c.temperature_2m);
                 const feels = convertTemp(c.apparent_temperature);
-                const humidity = c.relative_humidity_2m ?? '—';
-                const wind = convertWind(c.wind_speed_10m);
-                const gust = c.wind_gusts_10m ? convertWind(c.wind_gusts_10m) : '—';
-                const pressure = c.pressure_msl ? Math.round(c.pressure_msl) : '—';
-                const visibility = c.visibility ? (c.visibility / 1000).toFixed(1) : '—';
-                const uvVal = c.uv_index != null ? Number(c.uv_index) : null;
+                const high = d?.temperature_2m_max?.[0] != null ? convertTemp(d.temperature_2m_max[0]) : null;
+                const low = d?.temperature_2m_min?.[0] != null ? convertTemp(d.temperature_2m_min[0]) : null;
+                const localTime = getCityLocalTime(c.time);
+                const tempText = temp != null ? `${temp}${tempSymbol()}` : '—';
+
+                const heroChips = [];
+                if (high != null) heroChips.push(`<span class="city-hero-chip" data-chip="high">${cityIcon('arrowUp')}<span>${escapeHtml(t('share_high'))}</span><b>${numericMarkup(`${high}°`)}</b></span>`);
+                if (low != null) heroChips.push(`<span class="city-hero-chip" data-chip="low">${cityIcon('arrowDown')}<span>${escapeHtml(t('share_low'))}</span><b>${numericMarkup(`${low}°`)}</b></span>`);
+                if (feels != null) heroChips.push(`<span class="city-hero-chip" data-chip="feels">${cityIcon('feels')}<span>${escapeHtml(t('feels_like'))}</span><b>${numericMarkup(`${feels}°`)}</b></span>`);
+
+                const heroHTML = `<div class="city-modal-hero" data-sky="${sky}"${night ? ' data-night="true"' : ''}>
+                    <span class="city-hero-stars" aria-hidden="true"></span>
+                    <span class="city-hero-particles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+                    <span class="city-hero-scrim" aria-hidden="true"></span>
+                    <div class="city-hero-content">
+                        <div class="city-hero-top">
+                            <p class="city-hero-condition">${escapeHtml(desc)}</p>
+                            ${localTime ? `<time class="city-hero-time" datetime="${escapeHtml(localTime.iso)}">${cityIcon('clock')}<span>${escapeHtml(localTime.dayLabel)}</span><span aria-hidden="true">·</span><bdi class="city-hero-clock numeric-ltr" dir="ltr">${escapeHtml(localTime.clock)}</bdi></time>` : ''}
+                        </div>
+                        <div class="city-hero-main">
+                            <span class="city-hero-temp numeric-ltr" dir="ltr">${escapeHtml(tempText)}</span>
+                            <span class="city-hero-icon ${animClass}" aria-hidden="true">${icon}</span>
+                        </div>
+                        ${heroChips.length ? `<div class="city-hero-chips">${heroChips.join('')}</div>` : ''}
+                    </div>
+                </div>`;
+
+                const humidityNum = c.relative_humidity_2m != null && Number.isFinite(Number(c.relative_humidity_2m)) ? Math.round(Number(c.relative_humidity_2m)) : null;
+                const windVal = convertWind(c.wind_speed_10m);
+                const gustVal = c.wind_gusts_10m != null && Number.isFinite(Number(c.wind_gusts_10m)) ? convertWind(Number(c.wind_gusts_10m)) : null;
+                const pressureVal = c.pressure_msl != null && Number.isFinite(Number(c.pressure_msl)) ? Math.round(Number(c.pressure_msl)) : null;
+                const visibilityVal = c.visibility != null && Number.isFinite(Number(c.visibility)) ? (Number(c.visibility) / 1000).toFixed(1) : null;
+                const cloudVal = c.cloud_cover != null && Number.isFinite(Number(c.cloud_cover)) ? Math.round(Number(c.cloud_cover)) : null;
+                const uvVal = c.uv_index != null && Number.isFinite(Number(c.uv_index)) ? Number(c.uv_index) : null;
                 const uvBadge = getUVBadge(uvVal);
-                const cloud = c.cloud_cover ?? '—';
-                const windDir = c.wind_direction_10m ?? 0;
+                const windDirNum = Number(c.wind_direction_10m);
+                const windDir = Number.isFinite(windDirNum) ? ((windDirNum % 360) + 360) % 360 : 0;
+                const windArrowHTML = windVal != null
+                    ? `<svg class="wind-dir-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="${escapeHtml(`${t('wind_dir')} ${Math.round(windDir)}°`)}"><path d="M12 4v16m0 0-5-5m5 5 5-5" transform="rotate(${windDir} 12 12)"/></svg>`
+                    : '';
+
+                const detailItems = [
+                    { icon: 'feels', label: t('feels_like'), value: numericMarkup(feels != null ? `${feels}°` : '—') },
+                    { icon: 'humidity', label: t('humidity'), value: numericMarkup(humidityNum != null ? `${humidityNum}%` : '—') },
+                    { icon: 'wind', label: t('wind'), value: `${numericMarkup(windVal != null ? `${windVal} ${windSymbol()}` : '—')}${windArrowHTML}` },
+                    { icon: 'gust', label: t('wind_gust'), value: numericMarkup(gustVal != null ? `${gustVal} ${windSymbol()}` : '—') },
+                    { icon: 'pressure', label: t('pressure'), value: numericMarkup(pressureVal != null ? `${pressureVal} hPa` : '—') },
+                    { icon: 'visibility', label: t('visibility'), value: numericMarkup(visibilityVal != null ? `${visibilityVal} km` : '—') },
+                    { icon: 'cloud', label: t('cloud_cover'), value: numericMarkup(cloudVal != null ? `${cloudVal}%` : '—') },
+                    { icon: 'uv', label: t('uv_index'), value: `${numericMarkup(uvVal != null ? uvVal : '—')}${uvVal != null ? `<span class="uv-badge" data-level="${uvBadge.key}">${escapeHtml(uvBadge.text)}</span>` : ''}` }
+                ];
+                const detailsHTML = `<section class="city-section city-details-section" aria-label="${escapeHtml(t('detailed_weather'))}">
+                    <div class="city-section-head"><h4 class="city-section-title">${cityIcon('details')}<span>${escapeHtml(t('detailed_weather'))}</span></h4></div>
+                    <div class="detail-grid">
+                        ${detailItems.map(entry => `<div class="detail-grid-item"><span class="detail-grid-label">${cityIcon(entry.icon)}<span>${escapeHtml(entry.label)}</span></span><span class="detail-grid-value">${entry.value}</span></div>`).join('')}
+                    </div>
+                </section>`;
+
                 const hourlyForecastHTML = buildHourlyForecastHTML(weather);
 
-                const detailsHTML = `
-                    <h4 style="margin-top:0.5rem; font-size:0.9rem; color:var(--text);">${t('detailed_weather')}</h4>
-                    <div class="detail-grid">
-                        <div class="detail-grid-item"><span class="detail-grid-label">${t('feels_like')}</span><span class="detail-grid-value">${numericMarkup(`${feels}°`)}</span></div>
-                        <div class="detail-grid-item"><span class="detail-grid-label">${t('humidity')}</span><span class="detail-grid-value">${numericMarkup(`${humidity}%`)}</span></div>
-                        <div class="detail-grid-item">
-                            <span class="detail-grid-label">${t('wind')}</span>
-                            <span class="detail-grid-value">
-                                ${numericMarkup(`${wind} ${windSymbol()}`)}
-                                <span class="wind-arrow" style="transform: rotate(${windDir}deg);">↓</span>
-                            </span>
-                        </div>
-                        <div class="detail-grid-item"><span class="detail-grid-label">${t('wind_gust')}</span><span class="detail-grid-value">${numericMarkup(`${gust} ${windSymbol()}`)}</span></div>
-                        <div class="detail-grid-item"><span class="detail-grid-label">${t('pressure')}</span><span class="detail-grid-value">${numericMarkup(`${pressure} hPa`)}</span></div>
-                        <div class="detail-grid-item"><span class="detail-grid-label">${t('visibility')}</span><span class="detail-grid-value">${numericMarkup(`${visibility} km`)}</span></div>
-                        <div class="detail-grid-item"><span class="detail-grid-label">${t('cloud_cover')}</span><span class="detail-grid-value">${numericMarkup(`${cloud}%`)}</span></div>
-                        <div class="detail-grid-item">
-                            <span class="detail-grid-label">${t('uv_index')}</span>
-                            <span class="detail-grid-value">
-                                ${numericMarkup(uvVal ?? '—')}
-                                <span class="uv-badge" style="background:${uvBadge.color}">${uvBadge.text}</span>
-                            </span>
-                        </div>
-                    </div>
-                `;
-
                 let dailyHTML = '';
-                if (d && d.time) {
-                    dailyHTML = `<h4 style="margin-top:0.5rem; font-size:0.9rem; color:var(--text);">${t('daily_forecast')}</h4><div class="daily-list">`;
+                if (d && Array.isArray(d.time) && d.time.length > 1) {
+                    const days = [];
                     for (let i = 1; i < d.time.length; i++) {
-                        const dayName = toLatinDigits(new Date(d.time[i] + 'T12:00:00').toLocaleDateString(currentLang === 'fa' ? 'fa-IR' : 'en-US', { weekday: 'long', numberingSystem: 'latn' }));
-                        const dIcon = WMO_ICONS[d.weather_code[i]] || '❓';
-                        const dAnimClass = getIconAnimClass(d.weather_code[i]);
-                        const maxT = convertTemp(d.temperature_2m_max[i]);
-                        const minT = convertTemp(d.temperature_2m_min[i]);
-                        const precip = d.precipitation_probability_max[i] ?? 0;
-                        const windMax = convertWind(d.wind_speed_10m_max[i]);
-
-                        dailyHTML += `
-                            <div class="daily-item">
-                                <span class="daily-day">${dayName}</span>
-                                <span class="daily-icon ${dAnimClass}">${dIcon}</span>
-                                <span class="daily-precip">${precip > 0 ? `💧${numericMarkup(`${precip}%`)}` : '—'}</span>
-                                <span class="daily-wind">💨${numericMarkup(windMax)}</span>
-                                <div class="daily-temps numeric-ltr" dir="ltr">
-                                    <span class="max">${maxT}°</span>
-                                    <span class="min">${minT}°</span>
-                                </div>
-                            </div>
-                        `;
+                        const maxT = d.temperature_2m_max?.[i] != null ? convertTemp(d.temperature_2m_max[i]) : null;
+                        const minT = d.temperature_2m_min?.[i] != null ? convertTemp(d.temperature_2m_min[i]) : null;
+                        if (maxT == null || minT == null) continue;
+                        const rainRaw = d.precipitation_probability_max?.[i];
+                        const rain = rainRaw != null && Number.isFinite(Number(rainRaw)) ? Math.round(Number(rainRaw)) : null;
+                        const windRaw = d.wind_speed_10m_max?.[i];
+                        const windMax = windRaw != null && Number.isFinite(Number(windRaw)) ? convertWind(Number(windRaw)) : null;
+                        days.push({ time: String(d.time[i]), code: d.weather_code?.[i], maxT, minT, rain, windMax });
                     }
-                    dailyHTML += `</div>`;
+                    if (days.length) {
+                        const overallMin = Math.min(...days.map(day => day.minT));
+                        const overallMax = Math.max(...days.map(day => day.maxT));
+                        const overallSpan = Math.max(1, overallMax - overallMin);
+                        const flat = overallMax === overallMin;
+                        let rowsHTML = '';
+                        days.forEach((day, index) => {
+                            let dayName = '';
+                            try {
+                                dayName = toLatinDigits(new Date(day.time + 'T12:00:00').toLocaleDateString(currentLang === 'fa' ? 'fa-IR' : 'en-US', { weekday: 'long', numberingSystem: 'latn' }));
+                            } catch (e) { dayName = day.time; }
+                            const dayIcon = WMO_ICONS[day.code] || '❓';
+                            const dayAnim = getIconAnimClass(day.code);
+                            const dayFlat = flat || day.maxT === day.minT;
+                            let startPct = dayFlat ? 32 : ((day.minT - overallMin) / overallSpan) * 100;
+                            startPct = Math.max(0, Math.min(92, startPct));
+                            let endPct = dayFlat ? 68 : ((day.maxT - overallMin) / overallSpan) * 100;
+                            endPct = Math.max(startPct + 8, Math.min(100, endPct));
+                            const widthPct = Math.max(8, endPct - startPct);
+                            const metaItems = [];
+                            if (day.rain != null) metaItems.push(`<span class="daily-precip">${cityIcon('drop')}${numericMarkup(`${day.rain}%`)}</span>`);
+                            if (day.windMax != null) metaItems.push(`<span>${cityIcon('wind')}${numericMarkup(`${day.windMax} ${windSymbol()}`)}</span>`);
+                            rowsHTML += `<div class="daily-item">
+                                <span class="daily-day">${escapeHtml(dayName)}</span>
+                                <span class="daily-icon ${dayAnim}" aria-hidden="true">${dayIcon}</span>
+                                <div class="daily-body">
+                                    <div class="daily-meta">${metaItems.length ? metaItems.join('') : `<span>${escapeHtml(t('none'))}</span>`}</div>
+                                    <span class="daily-range" aria-hidden="true"><svg class="daily-range-svg" viewBox="0 0 100 8" preserveAspectRatio="none" focusable="false"><defs><linearGradient id="dailyRangeGrad${index}" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" class="daily-range-stop-start"/><stop offset="100%" class="daily-range-stop-end"/></linearGradient></defs><rect class="daily-range-track" x="0" y="1.5" width="100" height="5" rx="2.5"/><rect x="${startPct.toFixed(1)}" y="1.5" width="${widthPct.toFixed(1)}" height="5" rx="2.5" fill="url(#dailyRangeGrad${index})"/></svg></span>
+                                </div>
+                                <div class="daily-temps numeric-ltr" dir="ltr">
+                                    <span class="daily-temp-max">${numericMarkup(`${day.maxT}°`)}</span>
+                                    <span class="daily-temp-min">${numericMarkup(`${day.minT}°`)}</span>
+                                </div>
+                            </div>`;
+                        });
+                        dailyHTML = `<section class="city-section city-daily-section" aria-label="${escapeHtml(t('daily_forecast'))}">
+                            <div class="city-section-head"><h4 class="city-section-title">${cityIcon('calendar')}<span>${escapeHtml(t('daily_forecast'))}</span></h4></div>
+                            <div class="daily-list">${rowsHTML}</div>
+                        </section>`;
+                    }
                 }
 
                 let aqiHTML = '';
                 const aqiData = normalizeAqiData(aqi);
-                if (aqiData && aqiData.aqi != null) {
-                    const cat = getAQICat(aqiData.aqi);
+                const modalAqiValue = aqiData
+                    ? (settings.aqiScale === 'us' ? (aqiData.usAqi ?? aqiData.aqi ?? null) : (aqiData.euAqi ?? aqiData.aqi ?? null))
+                    : null;
+                if (aqiData && modalAqiValue != null && Number.isFinite(Number(modalAqiValue))) {
+                    const aqiValue = Number(modalAqiValue);
+                    const cat = getAQICat(aqiValue);
+                    const levelKey = getAqiLevelKey(cat.color);
                     let pollutants = '';
                     if (aqiData.pm25 != null) pollutants += `<span class="aqi-pollutant-chip">PM${numericMarkup('2.5')} <b>${numericMarkup(aqiData.pm25)}</b></span>`;
                     if (aqiData.pm10 != null) pollutants += `<span class="aqi-pollutant-chip">PM${numericMarkup('10')} <b>${numericMarkup(aqiData.pm10)}</b></span>`;
-
-                    aqiHTML = `
-                        <h4 style="margin-top:0.5rem; font-size:0.9rem; color:var(--text);">${t('air_quality')}</h4>
-                        <div style="display:flex; align-items:center; gap:0.5rem; background:rgba(148,163,184,0.08); padding:0.75rem; border-radius:8px; border:1px solid rgba(148,163,184,0.15);">
-                            <div style="font-size:1.5rem; display:flex; align-items:center; justify-content:center;">${cat.icon}</div>
-                            <div style="flex:1;">
-                                <div style="font-size:0.9rem; font-weight:700; color:${cat.color};">${cat.label} (${numericMarkup(aqiData.aqi)})</div>
-                                <div class="aqi-pollutants" style="margin-top:0.2rem;">${pollutants}</div>
+                    aqiHTML = `<section class="city-section city-aqi-section" aria-label="${escapeHtml(t('air_quality'))}">
+                        <div class="city-section-head"><h4 class="city-section-title">${cityIcon('air')}<span>${escapeHtml(t('air_quality'))}</span></h4></div>
+                        <div class="city-aqi-card" data-level="${levelKey}">
+                            <span class="city-aqi-icon" aria-hidden="true">${cat.icon}</span>
+                            <div class="city-aqi-info">
+                                <div class="city-aqi-top">
+                                    <span class="city-aqi-dot" aria-hidden="true"></span>
+                                    <span class="city-aqi-level">${escapeHtml(cat.label)}</span>
+                                    <span class="city-aqi-value">${escapeHtml(t('aqi'))} ${numericMarkup(aqiValue)}</span>
+                                </div>
+                                ${pollutants ? `<div class="aqi-pollutants">${pollutants}</div>` : ''}
                             </div>
                         </div>
-                    `;
+                    </section>`;
                 }
 
-                cityModalBody.innerHTML = `
-                    <div class="city-modal-hero">
-                        <div class="city-modal-hero-left">
-                            <div class="city-modal-temp numeric-ltr" dir="ltr">${temp}${tempSymbol()}</div>
-                            <div class="city-modal-desc">${desc}</div>
-                        </div>
-                        <div class="city-modal-icon ${animClass}">${icon}</div>
-                    </div>
-                    ${hourlyForecastHTML}
-                    ${detailsHTML}
-                    ${dailyHTML}
-                    ${aqiHTML}
-                `;
-
+                const trendSection = buildTempTrendSection(weather, cityName);
+                cityModalBody.innerHTML = `${heroHTML}${trendSection.html}${hourlyForecastHTML}${detailsHTML}${dailyHTML}${aqiHTML}`;
                 safeTwemoji(cityModalBody);
+                if (trendSection.chart) initTempTrendChart(trendSection.chart);
                 cityModal.classList.add('visible');
+                if (closeCityModal) {
+                    const focusClose = () => {
+                        if (!cityModal.classList.contains('visible')) return;
+                        if (cityModal.contains(document.activeElement) && document.activeElement !== document.body) return;
+                        try { closeCityModal.focus({ preventScroll: true }); } catch (e) { }
+                    };
+                    requestAnimationFrame(() => requestAnimationFrame(focusClose));
+                    setTimeout(focusClose, 160);
+                }
                 haptic(10);
-
             } catch (err) {
                 console.error('[Modal] Error:', err);
                 showToast('Error opening details', 'error');
@@ -8179,6 +9864,13 @@
                     <span class="detail-item">🌅 ${t('sunrise')} ${numericMarkup(sunrise)}</span>
                     <span class="detail-item">🌇 ${t('sunset')} ${numericMarkup(sunset)}</span>
                 </div>${forecastHTML}`;
+            const moreBtn = document.createElement('button');
+            moreBtn.type = 'button';
+            moreBtn.className = 'card-more-btn';
+            moreBtn.setAttribute('aria-label', `${t('card_more_hint')} — ${getCityDisplayName(city)}`);
+            moreBtn.innerHTML = `<span>${escapeHtml(t('card_more_hint'))}</span><svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+            moreBtn.addEventListener('click', (e) => { e.stopPropagation(); openCityModal(item); });
+            inner.appendChild(moreBtn);
             card.appendChild(inner); return card;
         }
 
