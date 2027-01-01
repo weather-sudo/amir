@@ -632,6 +632,7 @@
             align-items: center;
             gap: 0.4rem;
             min-width: 0;
+            flex: 1 1 auto;
             font-weight: 700;
             color: var(--text);
         }
@@ -643,35 +644,93 @@
         }
 
         .daily-brief-freshness {
-            flex: 0 0 auto;
+            flex: 0 1 auto;
         }
 
-        .daily-brief-refresh {
+        .daily-brief-help-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
             flex: 0 0 auto;
-            min-width: 40px;
-            min-height: 40px;
+            min-height: 44px;
+            padding: 0.45rem 0.75rem;
             border: 1px solid var(--border);
             border-radius: 12px;
             background: var(--card-bg);
             color: var(--text);
             font: inherit;
+            font-size: 0.8rem;
+            font-weight: 700;
             cursor: pointer;
             touch-action: manipulation;
-            transition: transform 160ms ease, border-color 160ms ease;
+            transition: background 160ms ease, border-color 160ms ease;
         }
 
-        .daily-brief-refresh:hover {
+        .daily-brief-help-button:hover,
+        .daily-brief-help-button[aria-expanded="true"] {
             border-color: var(--accent);
+            background: color-mix(in srgb, var(--accent) 12%, var(--card-bg));
         }
 
-        .daily-brief-refresh:active {
-            transform: scale(0.94);
+        .daily-brief-help-button:active {
+            transform: scale(0.97);
         }
 
-        .daily-brief-refresh:focus-visible,
+        .daily-brief-help-icon {
+            display: grid;
+            width: 1.1rem;
+            height: 1.1rem;
+            place-items: center;
+            border: 1px solid currentColor;
+            border-radius: 50%;
+            font-size: 0.72rem;
+            line-height: 1;
+        }
+
+        .daily-brief-help-button:focus-visible,
         .daily-brief-settings-button:focus-visible {
             outline: 2px solid var(--accent);
             outline-offset: 3px;
+        }
+
+        .daily-brief-guide {
+            margin-bottom: 1rem;
+            padding: 1rem 1.15rem;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            background: var(--card-bg);
+            color: var(--text);
+        }
+
+        .daily-brief-guide[hidden] {
+            display: none;
+        }
+
+        .daily-brief-guide h2 {
+            margin-bottom: 0.55rem;
+            font-size: 1rem;
+        }
+
+        .daily-brief-guide ol {
+            display: grid;
+            gap: 0.45rem;
+            margin: 0;
+            padding-inline-start: 1.35rem;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            line-height: 1.65;
+        }
+
+        .daily-brief-guide-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.55rem;
+            margin-top: 0.85rem;
+        }
+
+        .daily-brief-guide-actions .daily-brief-settings-button {
+            margin-top: 0;
         }
 
         .daily-brief-hero {
@@ -4573,9 +4632,15 @@
                 ambient_animation: 'Ambient Background', ambient_animation_desc: 'Floating orbs in background',
                 telegram: 'App Telegram Channel', cookie_settings: 'Cookie Settings', manage: 'Manage', created_by: 'Created by',
                 nav_weather: 'Weather', nav_air: 'Air Quality', nav_today: 'How’s today?', nav_settings: 'Settings',
-                today_empty_title: 'Make today personal',
-                today_empty_text: 'Choose a default city in Settings to get a useful plan for its weather, outdoor time, and photo light.',
+                today_empty_title: 'Choose a city for your daily plan',
+                today_empty_text: 'First, add your city in Weather if it is not already listed. Then, in Settings, open Location & Data and choose it as your Default City.',
                 today_choose_city: 'Set my default city',
+                today_add_city: 'Open Weather',
+                today_help_button: 'How to use',
+                today_guide_title: 'Use this section in two steps',
+                today_guide_add_city: 'In Weather, add the city you want. Skip this step if it is already listed.',
+                today_guide_choose_city: 'In Settings, open Location & Data and choose that city as your Default City.',
+                today_guide_return: 'Then come back here to see your plan for that city.',
                 today_loading: 'Getting your day ready…',
                 today_no_weather: 'Today’s outlook is not available yet.',
                 today_no_weather_detail: 'Check your connection or refresh the forecast, then try again.',
@@ -4723,9 +4788,15 @@
                 ambient_animation: 'پس‌زمینه متحرک', ambient_animation_desc: 'گوی‌های شناور در پس‌زمینه',
                 telegram: 'کانال تلگرام برنامه', cookie_settings: 'تنظیمات کوکی', manage: 'مدیریت', created_by: 'ساخته‌شده توسط',
                 nav_weather: 'آب‌وهوا', nav_air: 'کیفیت هوا', nav_today: 'امروز هوا چطوره؟', nav_settings: 'تنظیمات',
-                today_empty_title: 'امروز را برای شهر خودت ببین',
-                today_empty_text: 'برای دریافت پیشنهادهای کاربردی دربارهٔ پوشش، زمان مناسب بیرون‌رفتن و نور عکاسی، شهر پیش‌فرضت را در تنظیمات انتخاب کن.',
+                today_empty_title: 'برای برنامهٔ امروز، شهر پیش‌فرض را انتخاب کن',
+                today_empty_text: 'اول شهر موردنظرت را در بخش «آب‌وهوا» اضافه کن؛ اگر از قبل در فهرست است، لازم نیست دوباره اضافه‌اش کنی. بعد در «تنظیمات»، بخش «موقعیت و داده» را باز کن و همان شهر را در «شهر پیش‌فرض» انتخاب کن.',
                 today_choose_city: 'انتخاب شهر پیش‌فرض',
+                today_add_city: 'رفتن به آب‌وهوا',
+                today_help_button: 'راهنمای استفاده',
+                today_guide_title: 'چطور از این بخش استفاده کنم؟',
+                today_guide_add_city: 'در بخش «آب‌وهوا»، شهر موردنظرت را اضافه کن. اگر از قبل در فهرست است، این مرحله لازم نیست.',
+                today_guide_choose_city: 'در «تنظیمات»، بخش «موقعیت و داده» را باز کن و همان شهر را در «شهر پیش‌فرض» انتخاب کن.',
+                today_guide_return: 'بعد به این بخش برگرد تا برنامهٔ امروز را برای همان شهر ببینی.',
                 today_loading: 'داریم برنامهٔ امروز را آماده می‌کنیم…',
                 today_no_weather: 'پیش‌بینی امروز فعلاً در دسترس نیست.',
                 today_no_weather_detail: 'اتصال را بررسی کن یا پیش‌بینی را تازه‌سازی کن و دوباره تلاش کن.',
@@ -5210,17 +5281,44 @@
                 });
             });
             document.addEventListener('click', event => {
+                const helpButton = event.target.closest('#dailyBriefHelpToggle');
+                if (helpButton) {
+                    const guide = document.getElementById('dailyBriefGuide');
+                    if (guide) {
+                        const expanded = helpButton.getAttribute('aria-expanded') === 'true';
+                        helpButton.setAttribute('aria-expanded', String(!expanded));
+                        guide.hidden = expanded;
+                    }
+                    return;
+                }
                 const refreshButton = event.target.closest('#dailyBriefRefresh');
                 if (refreshButton) {
                     updateAll(true);
                     return;
                 }
-                if (event.target.closest('#dailyBriefChooseCity')) {
+                if (event.target.closest('#dailyBriefAddCity')) {
+                    switchTab('weather');
+                    setTimeout(() => {
+                        const citySearch = document.getElementById('citySearch');
+                        if (citySearch) {
+                            citySearch.scrollIntoView({
+                                behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+                                block: 'center'
+                            });
+                            citySearch.focus({ preventScroll: true });
+                        }
+                    }, 120);
+                    return;
+                }
+                if (event.target.closest('#dailyBriefChooseCity') || event.target.closest('#dailyBriefOpenSettings')) {
                     switchTab('settings');
                     setTimeout(() => {
                         const citySetting = document.getElementById('setting-default-city');
                         if (citySetting) {
-                            citySetting.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                            citySetting.scrollIntoView({
+                                behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+                                block: 'center'
+                            });
                             citySetting.focus({ preventScroll: true });
                         }
                     }, 120);
@@ -6637,7 +6735,10 @@
                         <span class="daily-brief-empty-icon" aria-hidden="true">🧭</span>
                         <h1>${t('today_empty_title')}</h1>
                         <p>${t('today_empty_text')}</p>
-                        <button class="daily-brief-settings-button" id="dailyBriefChooseCity" type="button">${t('today_choose_city')}</button>
+                        <div class="daily-brief-guide-actions">
+                            <button class="daily-brief-settings-button" id="dailyBriefAddCity" type="button">${t('today_add_city')}</button>
+                            <button class="daily-brief-settings-button" id="dailyBriefChooseCity" type="button">${t('today_choose_city')}</button>
+                        </div>
                     </div>
                 `;
                 return;
@@ -6674,8 +6775,22 @@
                 <div class="daily-brief-topline">
                     <div class="daily-brief-place"><span aria-hidden="true">📍</span><span>${escapeBriefHTML(cityName)}</span></div>
                     <span class="daily-brief-freshness">${escapeBriefHTML(getBriefFreshness())}</span>
-                    <button class="daily-brief-refresh" id="dailyBriefRefresh" type="button" aria-label="${escapeBriefHTML(t('today_refresh'))}" title="${escapeBriefHTML(t('today_refresh'))}">↻</button>
+                    <button class="daily-brief-help-button" id="dailyBriefHelpToggle" type="button" aria-expanded="false" aria-controls="dailyBriefGuide">
+                        <span class="daily-brief-help-icon" aria-hidden="true">?</span>${t('today_help_button')}
+                    </button>
                 </div>
+                <section class="daily-brief-guide" id="dailyBriefGuide" aria-labelledby="dailyBriefGuideTitle" hidden>
+                    <h2 id="dailyBriefGuideTitle">${t('today_guide_title')}</h2>
+                    <ol>
+                        <li>${t('today_guide_add_city')}</li>
+                        <li>${t('today_guide_choose_city')}</li>
+                    </ol>
+                    <p class="daily-brief-row-detail">${t('today_guide_return')}</p>
+                    <div class="daily-brief-guide-actions">
+                        <button class="daily-brief-settings-button" id="dailyBriefAddCity" type="button">${t('today_add_city')}</button>
+                        <button class="daily-brief-settings-button" id="dailyBriefOpenSettings" type="button">${t('today_choose_city')}</button>
+                    </div>
+                </section>
                 <article class="daily-brief-hero" data-sky="${sky}">
                     <span class="daily-brief-weather-particles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
                     <div class="daily-brief-hero-copy">
