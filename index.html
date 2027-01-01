@@ -26,10 +26,12 @@
     <link rel="preconnect" href="https://air-quality-api.open-meteo.com" crossorigin>
     <link rel="preconnect" href="https://geocoding-api.open-meteo.com" crossorigin>
     <link rel="dns-prefetch" href="https://wttr.in">
-    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700&display=swap" rel="stylesheet"
+        media="print" onload="this.media='all'">
 
     <!-- ✅ برگرداندن Twemoji -->
-    <script src="https://cdn.jsdelivr.net/npm/@twemoji/api@15/dist/twemoji.min.js" crossorigin="anonymous"></script>
+    <script async src="https://cdn.jsdelivr.net/npm/@twemoji/api@15/dist/twemoji.min.js" crossorigin="anonymous"
+        onload="if (document.body) window.twemoji.parse(document.body)"></script>
 
     <script>
         try {
@@ -335,10 +337,6 @@
             width: 100%;
         }
 
-        body:not(.js-loaded) .welcome-screen {
-            display: none !important;
-        }
-
         .ambient-bg {
             position: fixed;
             inset: 0;
@@ -448,6 +446,10 @@
             flex-direction: column;
             gap: 1rem;
             align-items: stretch;
+        }
+
+        body:not(.js-loaded) .app {
+            visibility: hidden;
         }
 
         .header {
@@ -630,6 +632,7 @@
             align-items: center;
             gap: 0.4rem;
             min-width: 0;
+            flex: 1 1 auto;
             font-weight: 700;
             color: var(--text);
         }
@@ -641,35 +644,93 @@
         }
 
         .daily-brief-freshness {
-            flex: 0 0 auto;
+            flex: 0 1 auto;
         }
 
-        .daily-brief-refresh {
+        .daily-brief-help-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
             flex: 0 0 auto;
-            min-width: 40px;
-            min-height: 40px;
+            min-height: 44px;
+            padding: 0.45rem 0.75rem;
             border: 1px solid var(--border);
             border-radius: 12px;
             background: var(--card-bg);
             color: var(--text);
             font: inherit;
+            font-size: 0.8rem;
+            font-weight: 700;
             cursor: pointer;
             touch-action: manipulation;
-            transition: transform 160ms ease, border-color 160ms ease;
+            transition: background 160ms ease, border-color 160ms ease;
         }
 
-        .daily-brief-refresh:hover {
+        .daily-brief-help-button:hover,
+        .daily-brief-help-button[aria-expanded="true"] {
             border-color: var(--accent);
+            background: color-mix(in srgb, var(--accent) 12%, var(--card-bg));
         }
 
-        .daily-brief-refresh:active {
-            transform: scale(0.94);
+        .daily-brief-help-button:active {
+            transform: scale(0.97);
         }
 
-        .daily-brief-refresh:focus-visible,
+        .daily-brief-help-icon {
+            display: grid;
+            width: 1.1rem;
+            height: 1.1rem;
+            place-items: center;
+            border: 1px solid currentColor;
+            border-radius: 50%;
+            font-size: 0.72rem;
+            line-height: 1;
+        }
+
+        .daily-brief-help-button:focus-visible,
         .daily-brief-settings-button:focus-visible {
             outline: 2px solid var(--accent);
             outline-offset: 3px;
+        }
+
+        .daily-brief-guide {
+            margin-bottom: 1rem;
+            padding: 1rem 1.15rem;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            background: var(--card-bg);
+            color: var(--text);
+        }
+
+        .daily-brief-guide[hidden] {
+            display: none;
+        }
+
+        .daily-brief-guide h2 {
+            margin-bottom: 0.55rem;
+            font-size: 1rem;
+        }
+
+        .daily-brief-guide ol {
+            display: grid;
+            gap: 0.45rem;
+            margin: 0;
+            padding-inline-start: 1.35rem;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            line-height: 1.65;
+        }
+
+        .daily-brief-guide-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.55rem;
+            margin-top: 0.85rem;
+        }
+
+        .daily-brief-guide-actions .daily-brief-settings-button {
+            margin-top: 0;
         }
 
         .daily-brief-hero {
@@ -1015,6 +1076,62 @@
             50% { transform: translateY(-5px); }
         }
 
+        .daily-brief-hero[data-sky="clear"] .daily-brief-sky-icon { animation: briefClearIcon 5.5s ease-in-out infinite; }
+        .daily-brief-hero[data-sky="partly"] .daily-brief-sky-icon { animation: briefPartlyIcon 7.5s ease-in-out infinite; }
+        .daily-brief-hero[data-sky="cloudy"] .daily-brief-sky-icon { animation: briefCloudIcon 9s ease-in-out infinite; }
+        .daily-brief-hero[data-sky="fog"] .daily-brief-sky-icon { animation: briefFogIcon 8s ease-in-out infinite; }
+        .daily-brief-hero[data-sky="rain"] .daily-brief-sky-icon { animation: briefRainIcon 3.8s ease-in-out infinite; }
+        .daily-brief-hero[data-sky="snow"] .daily-brief-sky-icon { animation: briefSnowIcon 5.8s ease-in-out infinite; }
+        .daily-brief-hero[data-sky="storm"] .daily-brief-sky-icon { animation: briefStormIcon 4.8s ease-in-out infinite; }
+        .daily-brief-hero[data-sky="night"] .daily-brief-sky-icon { animation: briefNightIcon 8s ease-in-out infinite; }
+        .daily-brief-hero[data-sky="golden"] .daily-brief-sky-icon { animation: briefGoldenIcon 5.8s ease-in-out infinite; }
+
+        @keyframes briefClearIcon {
+            0%, 100% { transform: translateY(0) scale(0.98); filter: drop-shadow(0 8px 14px rgba(255, 210, 92, 0.18)); }
+            50% { transform: translateY(-5px) scale(1.05); filter: drop-shadow(0 12px 19px rgba(255, 210, 92, 0.32)); }
+        }
+
+        @keyframes briefPartlyIcon {
+            0%, 100% { transform: translate3d(-2px, 0, 0) rotate(-2deg); }
+            50% { transform: translate3d(2px, -4px, 0) rotate(2deg); }
+        }
+
+        @keyframes briefCloudIcon {
+            0%, 100% { transform: translate3d(-2px, 0, 0); }
+            50% { transform: translate3d(3px, -3px, 0); }
+        }
+
+        @keyframes briefFogIcon {
+            0%, 100% { transform: translateX(-2px); opacity: 0.76; }
+            50% { transform: translateX(2px); opacity: 1; }
+        }
+
+        @keyframes briefRainIcon {
+            0%, 100% { transform: translateY(0) rotate(-1deg); }
+            50% { transform: translateY(4px) rotate(1deg); }
+        }
+
+        @keyframes briefSnowIcon {
+            0%, 100% { transform: translate3d(0, 2px, 0) rotate(-3deg); }
+            50% { transform: translate3d(1px, -4px, 0) rotate(3deg); }
+        }
+
+        @keyframes briefStormIcon {
+            0%, 78%, 100% { transform: translateY(0) scale(1); filter: brightness(1); }
+            82% { transform: translateY(-2px) scale(1.04); filter: brightness(1.2); }
+            86% { transform: translateY(0) scale(1); filter: brightness(1); }
+        }
+
+        @keyframes briefNightIcon {
+            0%, 100% { transform: translateY(1px) rotate(-2deg); }
+            50% { transform: translateY(-3px) rotate(2deg); }
+        }
+
+        @keyframes briefGoldenIcon {
+            0%, 100% { transform: translateY(0) scale(0.97); filter: drop-shadow(0 8px 14px rgba(255, 192, 106, 0.2)); }
+            50% { transform: translateY(-4px) scale(1.04); filter: drop-shadow(0 12px 19px rgba(255, 192, 106, 0.36)); }
+        }
+
         .daily-brief-planner {
             margin-top: 1.55rem;
         }
@@ -1030,6 +1147,12 @@
             margin-bottom: 0.55rem;
             color: var(--text-muted);
             font-size: 0.8rem;
+        }
+
+        .daily-brief-activity-intro {
+            margin-top: -0.2rem;
+            font-size: 0.73rem;
+            line-height: 1.6;
         }
 
         .daily-brief-rows {
@@ -3239,7 +3362,6 @@
             overflow: hidden;
             opacity: 1;
             transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.5s;
-            cursor: pointer;
             contain: strict;
         }
 
@@ -3262,6 +3384,12 @@
             text-align: center;
             padding: 2rem;
             max-width: 90vw;
+            animation: welcomeEnter 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        @keyframes welcomeEnter {
+            from { transform: translateY(12px); }
+            to { transform: translateY(0); }
         }
 
         .welcome-icon-wrap {
@@ -3272,8 +3400,6 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            opacity: 0;
-            animation: welcomeFadeScale 1s cubic-bezier(0.22, 1, 0.36, 1) 0.3s forwards;
             font-size: clamp(2.8rem, 7vw, 4.5rem);
         }
 
@@ -3299,48 +3425,17 @@
             justify-content: center;
         }
 
-        @keyframes welcomeFadeScale {
-            from {
-                opacity: 0;
-                transform: scale(0.6) translateY(20px);
-            }
-
-            to {
-                opacity: 1;
-                transform: scale(1) translateY(0);
-            }
-        }
-
         .welcome-title {
             font-size: clamp(2.5rem, 9vw, 6rem);
             font-weight: 700;
-            background: linear-gradient(135deg, #ffffff 0%, #e0f2fe 40%, #38bdf8 100%);
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
+            color: #f8fafc;
             margin-bottom: 1rem;
-            opacity: 0;
-            animation: welcomeSubIn 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.55s forwards;
         }
 
         .welcome-subtitle {
             font-size: clamp(0.95rem, 2.5vw, 1.4rem);
             color: rgba(226, 232, 240, 0.75);
             margin-bottom: 2rem;
-            opacity: 0;
-            animation: welcomeSubIn 1s cubic-bezier(0.22, 1, 0.36, 1) 0.9s forwards;
-        }
-
-        @keyframes welcomeSubIn {
-            from {
-                opacity: 0;
-                transform: translateY(15px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
         }
 
         .welcome-loader {
@@ -3350,8 +3445,7 @@
             border-radius: 2px;
             overflow: hidden;
             position: relative;
-            opacity: 0;
-            animation: welcomeSubIn 0.6s ease 1.25s forwards;
+            opacity: 1;
         }
 
         .welcome-loader-fill {
@@ -3359,27 +3453,27 @@
             top: 0;
             left: 0;
             height: 100%;
-            width: 0%;
+            width: 100%;
             background: linear-gradient(90deg, #38bdf8, #22d3ee, #7dd3fc);
-            animation: welcomeLoaderFill 1.2s cubic-bezier(0.4, 0, 0.2, 1) 1.35s forwards;
+            opacity: 0.45;
+            animation: welcomeLoaderPulse 1.3s ease-in-out infinite alternate;
         }
 
-        @keyframes welcomeLoaderFill {
-            0% {
-                width: 0%;
+        @keyframes welcomeLoaderPulse {
+            to { opacity: 1; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .welcome-icon-wrap,
+            .welcome-title,
+            .welcome-subtitle,
+            .welcome-loader,
+            .welcome-loader-fill,
+            .welcome-content {
+                animation: none !important;
+                opacity: 1;
             }
 
-            40% {
-                width: 45%;
-            }
-
-            70% {
-                width: 75%;
-            }
-
-            100% {
-                width: 100%;
-            }
         }
 
         .cookie-banner {
@@ -3769,6 +3863,20 @@
 
 <body>
 
+    <div id="welcomeScreen" class="welcome-screen" role="status" aria-live="polite" aria-hidden="false">
+        <div class="welcome-content">
+            <div class="welcome-icon-wrap">
+                <div class="welcome-icon-glow"></div>
+                <div class="welcome-icon">🌤️</div>
+            </div>
+            <h1 class="welcome-title"><span data-i18n="welcome_title">Welcome</span></h1>
+            <p class="welcome-subtitle" data-i18n="welcome_subtitle">to Weather & Air Quality</p>
+            <div class="welcome-loader" aria-hidden="true">
+                <div class="welcome-loader-fill"></div>
+            </div>
+        </div>
+    </div>
+
     <div id="toastContainer" class="toast-container"></div>
 
     <div id="aqiModal" class="modal-overlay">
@@ -3791,27 +3899,13 @@
         </div>
     </div>
 
-    <div id="welcomeScreen" class="welcome-screen" aria-hidden="true">
-        <div class="welcome-content">
-            <div class="welcome-icon-wrap">
-                <div class="welcome-icon-glow"></div>
-                <div class="welcome-icon">🌤️</div>
-            </div>
-            <h1 class="welcome-title"><span data-i18n="welcome_title">Welcome</span></h1>
-            <p class="welcome-subtitle" data-i18n="welcome_subtitle">to Weather & Air Quality</p>
-            <div class="welcome-loader">
-                <div class="welcome-loader-fill"></div>
-            </div>
-        </div>
-    </div>
-
     <div class="ambient-bg" aria-hidden="true">
         <div class="ambient-orb orb-1"></div>
         <div class="ambient-orb orb-2"></div>
         <div class="ambient-orb orb-3"></div>
     </div>
 
-    <div class="app">
+    <div class="app" aria-hidden="true">
         <header class="header">
             <div class="title">
                 <h1><span class="title-icon" aria-hidden="true">🌤️</span> <span data-i18n="app_title">Weather & Air
@@ -3857,10 +3951,12 @@
             <section id="tab-weather" class="tab-panel active">
                 <div class="search-wrapper" id="searchWrapper">
                     <div class="search-box">
-                        <input type="text" id="citySearch" placeholder="Type a city and press Enter..."
-                            autocomplete="off" spellcheck="false" data-i18n-placeholder="search_placeholder">
+                        <input type="text" id="citySearch" placeholder="Enter your city..."
+                            autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list"
+                            aria-controls="suggestions" aria-expanded="false" data-i18n-placeholder="search_placeholder">
                     </div>
-                    <div id="suggestions" class="suggestions"></div>
+                    <div id="suggestions" class="suggestions" role="listbox" aria-label="City suggestions"
+                        data-i18n-aria-label="city_suggestions"></div>
                 </div>
 
                 <div id="errorBanner" class="banner error">
@@ -4534,31 +4630,45 @@
             return query;
         }
 
-        const WELCOME_KEY = 'welcome_shown_v1';
-        const WELCOME_TOTAL_DURATION = 3500;
         const WELCOME_FADE_DURATION = 500;
+        const WELCOME_MIN_DURATION = 800;
+        const WELCOME_MAX_WAIT = 2800;
         function initWelcomeScreen() {
             const welcomeEl = document.getElementById('welcomeScreen');
-            if (!welcomeEl) return;
-            let alreadyShown = false;
-            try { alreadyShown = localStorage.getItem(WELCOME_KEY) === '1' || sessionStorage.getItem(WELCOME_KEY) === '1'; } catch (e) { }
-            if (alreadyShown) { welcomeEl.classList.add('gone'); welcomeEl.setAttribute('aria-hidden', 'true'); return; }
+            if (!welcomeEl) return () => { };
+            const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const startedAt = performance.now();
             welcomeEl.setAttribute('aria-hidden', 'false');
-            try { localStorage.setItem(WELCOME_KEY, '1'); } catch (e) { }
-            try { sessionStorage.setItem(WELCOME_KEY, '1'); } catch (e) { }
             const originalOverflow = document.body.style.overflow;
             document.body.style.overflow = 'hidden';
-            let finished = false;
-            const finish = () => {
-                if (finished) return; finished = true;
-                welcomeEl.classList.add('hidden');
-                setTimeout(() => { welcomeEl.classList.add('gone'); welcomeEl.setAttribute('aria-hidden', 'true'); document.body.style.overflow = originalOverflow || ''; }, WELCOME_FADE_DURATION);
+            let finishRequested = false;
+            let fadeFallback = null;
+            const restoreApp = () => {
+                if (!welcomeEl.classList.contains('hidden')) return;
+                if (fadeFallback) clearTimeout(fadeFallback);
+                welcomeEl.classList.add('gone');
+                welcomeEl.setAttribute('aria-hidden', 'true');
+                document.querySelector('.app')?.setAttribute('aria-hidden', 'false');
+                document.body.style.overflow = originalOverflow;
             };
-            setTimeout(finish, WELCOME_TOTAL_DURATION);
-            welcomeEl.addEventListener('click', finish);
-            welcomeEl.addEventListener('touchstart', finish, { passive: true });
+            const finish = () => {
+                if (finishRequested) return;
+                finishRequested = true;
+                clearTimeout(maxWait);
+                const minDuration = reducedMotion ? 180 : WELCOME_MIN_DURATION;
+                const remaining = Math.max(0, minDuration - (performance.now() - startedAt));
+                setTimeout(() => {
+                    welcomeEl.classList.add('hidden');
+                    welcomeEl.addEventListener('transitionend', (event) => {
+                        if (event.target === welcomeEl) restoreApp();
+                    }, { once: true });
+                    fadeFallback = setTimeout(restoreApp, reducedMotion ? 20 : WELCOME_FADE_DURATION + 100);
+                }, remaining);
+            };
+            const maxWait = setTimeout(finish, WELCOME_MAX_WAIT);
+            return finish;
         }
-        initWelcomeScreen();
+        const finishWelcomeScreen = initWelcomeScreen();
 
         const I18N = {
             en: {
@@ -4568,7 +4678,7 @@
                 network_error: 'Network Error:', network_error_desc: 'Could not reach weather service.',
                 note: 'Note:', disclaimer_text: 'Weather data is sourced from Open-Meteo and may differ slightly from other providers.',
                 next: 'Next:', add: 'Add', retry: 'Retry', no_data: 'No data', fetch_failed: 'Fetch failed',
-                search_placeholder: 'Type a city and press Enter...', searching: 'Searching…',
+                search_placeholder: 'Enter your city...', city_suggestions: 'City suggestions', searching: 'Searching…',
                 no_cities_found: 'No cities found', search_failed: 'Search failed. Try again.',
                 no_cities_aqi: 'Add cities to see their air quality',
                 settings_appearance: 'Appearance', settings_language: 'Language', settings_units: 'Units',
@@ -4584,15 +4694,22 @@
                 ambient_animation: 'Ambient Background', ambient_animation_desc: 'Floating orbs in background',
                 telegram: 'App Telegram Channel', cookie_settings: 'Cookie Settings', manage: 'Manage', created_by: 'Created by',
                 nav_weather: 'Weather', nav_air: 'Air Quality', nav_today: 'How’s today?', nav_settings: 'Settings',
-                today_empty_title: 'Make today personal',
-                today_empty_text: 'Choose a default city in Settings to get a useful plan for its weather, outdoor time, and photo light.',
+                today_empty_title: 'Choose a city for your daily plan',
+                today_empty_text: 'First, add your city in Weather if it is not already listed. Then, in Settings, open Location & Data and choose it as your Default City.',
                 today_choose_city: 'Set my default city',
+                today_add_city: 'Open Weather',
+                today_help_button: 'How to use',
+                today_guide_title: 'Use this section in two steps',
+                today_guide_add_city: 'In Weather, add the city you want. Skip this step if it is already listed.',
+                today_guide_choose_city: 'In Settings, open Location & Data and choose that city as your Default City.',
+                today_guide_return: 'Then come back here to see your plan for that city.',
                 today_loading: 'Getting your day ready…',
                 today_no_weather: 'Today’s outlook is not available yet.',
                 today_no_weather_detail: 'Check your connection or refresh the forecast, then try again.',
                 today_refresh: 'Refresh outlook',
                 today_plan: 'A plan for your day',
-                today_plan_intro: 'Small, useful ideas shaped by your local forecast.',
+                today_plan_intro: 'Forecast-based suggestions for this city; activity times cover the next 24 hours.',
+                today_activity_intro: 'Outdoor exercise checks the latest AQI. Car-wash timing uses rain, wind, and temperature—not AQI.',
                 today_question: 'How’s the weather in {city} today?',
                 today_wear: 'What to wear',
                 today_wear_context: 'In {city}, the feels-like temperature is {temperature}{unit}.',
@@ -4610,12 +4727,12 @@
                 today_wear_cold_2: 'A thicker jacket and warm socks are a better match for this chill.',
                 today_wear_freezing: 'Use a thermal base layer, insulated coat, warm socks, and closed shoes.',
                 today_wear_freezing_2: 'Cover your hands and neck too; insulated footwear will help in the cold.',
-                today_wear_rain: 'Rain is possible later today; keep a compact umbrella or water-resistant layer handy.',
-                today_wear_rain_now: 'Rain or showers are in the current forecast; take an umbrella and water-resistant shoes.',
-                today_wear_heavy_rain: 'Heavy rain is reported; choose waterproof outerwear and shoes with good grip.',
-                today_wear_freezing_rain: 'Freezing rain can make surfaces slick; wear water-resistant shoes with good tread.',
-                today_wear_snow: 'With snow in the forecast, choose waterproof footwear with good tread.',
-                today_wear_storm: 'Thunderstorms are reported; avoid staying outdoors and use a covered route if you must travel.',
+                today_wear_rain: 'Rain is possible within the next 24 hours; bring a compact umbrella or a water-resistant layer.',
+                today_wear_rain_now: 'Rain or showers are forecast within the next 24 hours; take an umbrella and water-resistant shoes.',
+                today_wear_heavy_rain: 'Heavy rain is in the forecast; choose waterproof outerwear and shoes with good grip.',
+                today_wear_freezing_rain: 'Freezing rain is in the forecast and can make surfaces slick; wear water-resistant shoes with good tread.',
+                today_wear_snow: 'Snow is in the forecast; wear a warm waterproof layer and shoes with good grip.',
+                today_wear_storm: 'Thunderstorms may occur within the next 24 hours; postpone outdoor activity during a storm and seek shelter if thunder begins.',
                 today_wear_fog: 'Fog reduces visibility; if walking or cycling, choose an outer layer that is easy to see.',
                 today_wear_wind: 'Strong wind is likely; wear a wind-resistant layer and secure loose scarves or accessories.',
                 today_wear_humid: 'Warm, humid air can feel heavy; choose quick-drying fabric and avoid tight layers.',
@@ -4630,8 +4747,38 @@
                 today_walk_reason_cold: 'It may feel chilly; dress warmly and keep the first loop short.',
                 today_walk_reason_hot: 'It may feel hot; choose shade, a shorter route, and bring water.',
                 today_walk_reason_wet: 'Rain or showers are in the forecast; wait for a drier break if you can.',
+                today_walk_reason_fog: 'Fog reduces visibility; use a familiar, well-lit route and take care near traffic.',
                 today_walk_reason_wind: 'Breezy conditions may make an exposed route less comfortable.',
                 today_walk_reason_air: 'Air quality is less suitable for exertion; consider a shorter, lighter outing.',
+                today_walk_reason_storm: 'Thunderstorms are forecast; stay indoors until conditions improve.',
+                today_walk_reason_snow: 'Snow or ice may make paths slippery; use grippy shoes and take extra care.',
+                today_cycle: 'Cycling',
+                today_exercise: 'Best time to exercise',
+                today_car_wash: 'Best time to wash your car',
+                today_activity_today: 'today',
+                today_activity_tomorrow: 'tomorrow',
+                today_activity_window: 'Best window ({day}): {start}–{end}',
+                today_activity_no_hourly: 'No reliable time yet',
+                today_activity_no_hourly_detail: 'Hourly weather, rain, wind, or temperature data is missing; try again when the forecast updates.',
+                today_activity_no_window: 'No suitable window in the next 24 hours.',
+                today_activity_air_high: 'Avoid outdoor exertion for now',
+                today_activity_air_high_detail: 'The latest AQI is above the app’s outdoor-activity caution level. Prefer indoor exercise and check Air Quality again before going out.',
+                today_activity_air_unavailable: 'AQI is unavailable; check the Air Quality section before strenuous outdoor activity.',
+                today_activity_air_ok: 'The latest AQI is below the app’s outdoor-activity caution level.',
+                today_cycle_good: 'Lower rain and wind make this the best available ride window. Wear a helmet and check road conditions before riding.',
+                today_exercise_good: 'Milder temperatures with less rain and manageable wind make this the best available workout window.',
+                today_car_wash_good: 'Rain chance and wind are lower, with a workable temperature. AQI is not used to time car washing.',
+                today_activity_reason_storm: 'Thunderstorms are forecast; stay indoors until conditions improve.',
+                today_activity_reason_snow: 'Snow or ice may make roads and paths slippery.',
+                today_activity_reason_rain: 'Rain or showers are expected; wait for a drier forecast.',
+                today_activity_reason_fog: 'Fog reduces visibility; choose a well-lit route and delay road cycling if sightlines are poor.',
+                today_activity_reason_wind: 'Strong wind makes the available outdoor window uncomfortable or unsafe.',
+                today_activity_reason_temperature: 'Temperatures are outside the comfortable range for this activity.',
+                today_activity_reason_other: 'The forecast does not show a reliable, comfortable window.',
+                today_activity_wash_rain: 'Rain is likely through the available hours, so washing may not last.',
+                today_activity_wash_wind: 'Strong wind can spread spray and debris; choose a calmer period.',
+                today_activity_wash_temperature: 'Very cold or hot conditions can make washing and drying less effective.',
+                today_activity_wash_other: 'The forecast does not show a calm, dry period for washing.',
                 today_photo: 'Golden-hour light',
                 today_photo_morning: 'Morning',
                 today_photo_evening: 'Evening',
@@ -4669,7 +4816,7 @@
                 today_updated_minutes: 'Updated {count} min ago',
                 today_updated_hours: 'Updated {count} hr ago',
                 today_cached: 'Showing saved forecast',
-                today_source: 'Uses the app’s latest city forecast and air-quality reading. No extra service or tracking.',
+                today_source: 'This local planner ranks hourly temperature, rain, and wind; outdoor activity also checks the latest AQI. Recommendations refresh with the forecast.',
                 cookie_title: 'We use cookies', cookie_desc: 'We use cookies to remember your preferences and cache weather data.',
                 cookie_accept: 'Accept all', cookie_reject: 'Reject non-essential',
                 good: 'Good', fair: 'Fair', moderate: 'Moderate', poor: 'Poor', very_poor: 'Very Poor', hazardous: 'Hazardous',
@@ -4718,7 +4865,7 @@
                 network_error_desc: 'دسترسی به سرویس آب‌وهوا ممکن نشد.', note: 'توجه:',
                 disclaimer_text: 'داده‌های آب‌وهوا از Open-Meteo گرفته می‌شود و ممکن است با سایر سرویس‌ها تفاوت جزئی داشته باشد.',
                 next: 'بعدی:', add: 'افزودن', retry: 'تلاش مجدد', no_data: 'داده‌ای نیست', fetch_failed: 'دریافت ناموفق',
-                search_placeholder: 'نام شهر را بنویسید و Enter بزنید...', searching: 'در حال جستجو…',
+                search_placeholder: 'شهر خود را وارد کنید...', city_suggestions: 'پیشنهادهای شهر', searching: 'در حال جستجو…',
                 no_cities_found: 'شهری پیدا نشد', search_failed: 'جستجو ناموفق. دوباره تلاش کنید.',
                 no_cities_aqi: 'برای دیدن کیفیت هوا، شهر اضافه کنید',
                 settings_appearance: 'ظاهر', settings_language: 'زبان', settings_units: 'واحدها',
@@ -4734,15 +4881,22 @@
                 ambient_animation: 'پس‌زمینه متحرک', ambient_animation_desc: 'گوی‌های شناور در پس‌زمینه',
                 telegram: 'کانال تلگرام برنامه', cookie_settings: 'تنظیمات کوکی', manage: 'مدیریت', created_by: 'ساخته‌شده توسط',
                 nav_weather: 'آب‌وهوا', nav_air: 'کیفیت هوا', nav_today: 'امروز هوا چطوره؟', nav_settings: 'تنظیمات',
-                today_empty_title: 'امروز را برای شهر خودت ببین',
-                today_empty_text: 'برای دریافت پیشنهادهای کاربردی دربارهٔ پوشش، زمان مناسب بیرون‌رفتن و نور عکاسی، شهر پیش‌فرضت را در تنظیمات انتخاب کن.',
+                today_empty_title: 'برای برنامهٔ امروز، شهر پیش‌فرض را انتخاب کن',
+                today_empty_text: 'اول شهر موردنظرت را در بخش «آب‌وهوا» اضافه کن؛ اگر از قبل در فهرست است، لازم نیست دوباره اضافه‌اش کنی. بعد در «تنظیمات»، بخش «موقعیت و داده» را باز کن و همان شهر را در «شهر پیش‌فرض» انتخاب کن.',
                 today_choose_city: 'انتخاب شهر پیش‌فرض',
+                today_add_city: 'رفتن به آب‌وهوا',
+                today_help_button: 'راهنمای استفاده',
+                today_guide_title: 'چطور از این بخش استفاده کنم؟',
+                today_guide_add_city: 'در بخش «آب‌وهوا»، شهر موردنظرت را اضافه کن. اگر از قبل در فهرست است، این مرحله لازم نیست.',
+                today_guide_choose_city: 'در «تنظیمات»، بخش «موقعیت و داده» را باز کن و همان شهر را در «شهر پیش‌فرض» انتخاب کن.',
+                today_guide_return: 'بعد به این بخش برگرد تا برنامهٔ امروز را برای همان شهر ببینی.',
                 today_loading: 'داریم برنامهٔ امروز را آماده می‌کنیم…',
                 today_no_weather: 'پیش‌بینی امروز فعلاً در دسترس نیست.',
                 today_no_weather_detail: 'اتصال را بررسی کن یا پیش‌بینی را تازه‌سازی کن و دوباره تلاش کن.',
                 today_refresh: 'تازه‌سازی پیش‌بینی',
                 today_plan: 'برنامهٔ امروز',
-                today_plan_intro: 'چند پیشنهاد کاربردی بر اساس پیش‌بینی محلی شهر.',
+                today_plan_intro: 'پیشنهادها بر اساس پیش‌بینی شهر است؛ زمان فعالیت‌ها برای ۲۴ ساعت آینده محاسبه می‌شود.',
+                today_activity_intro: 'برای ورزش و دوچرخه‌سواری، AQI فعلی هم بررسی می‌شود؛ زمان شستن خودرو بر اساس بارش، باد و دماست.',
                 today_question: 'امروز هوای {city} چطوره؟',
                 today_wear: 'چی بپوشم؟',
                 today_wear_context: 'دمای محسوس در {city} حدود {temperature}{unit} است.',
@@ -4760,12 +4914,12 @@
                 today_wear_cold_2: 'برای این سرما کاپشن ضخیم‌تر و جوراب گرم انتخاب بهتری است.',
                 today_wear_freezing: 'لباس زیر گرم، پالتوی عایق، جوراب گرم و کفش پوشیده بپوش.',
                 today_wear_freezing_2: 'دست‌ها و گردنت را هم بپوشان؛ کفش عایق در این سرما کمک می‌کند.',
-                today_wear_rain: 'امروز احتمال بارش هست؛ چتر کوچک یا رویهٔ ضدآب همراه داشته باش.',
-                today_wear_rain_now: 'باران یا رگبار در وضعیت فعلی دیده می‌شود؛ چتر و کفش مقاوم در برابر آب همراه داشته باش.',
-                today_wear_heavy_rain: 'بارش شدید گزارش شده؛ لباس بیرونی ضدآب و کفش عاج‌دار بپوش.',
-                today_wear_freezing_rain: 'باران یخ‌زننده سطح را لغزنده می‌کند؛ کفش ضدآب با عاج مناسب بپوش.',
-                today_wear_snow: 'با پیش‌بینی برف، کفش ضدآب با عاج مناسب بپوش.',
-                today_wear_storm: 'رعدوبرق گزارش شده؛ بیرون‌ماندن را محدود کن و اگر باید بروی، مسیر سرپوشیده را انتخاب کن.',
+                today_wear_rain: 'در ۲۴ ساعت آینده احتمال بارش هست؛ چتر کوچک یا یک لایهٔ مقاوم در برابر آب همراه داشته باش.',
+                today_wear_rain_now: 'در ۲۴ ساعت آینده باران یا رگبار پیش‌بینی شده؛ چتر و کفش مقاوم در برابر آب همراه داشته باش.',
+                today_wear_heavy_rain: 'بارش شدید پیش‌بینی شده؛ لباس بیرونی ضدآب و کفش عاج‌دار بپوش.',
+                today_wear_freezing_rain: 'باران یخ‌زننده پیش‌بینی شده و ممکن است سطح را لغزنده کند؛ کفش ضدآب با عاج مناسب بپوش.',
+                today_wear_snow: 'برف پیش‌بینی شده؛ لباس گرم و ضدآب و کفش عاج‌دار بپوش.',
+                today_wear_storm: 'در ۲۴ ساعت آینده احتمال رعدوبرق هست؛ هنگام طوفان بیرون نمان و اگر صدای رعد شنیدی به پناهگاه امن برو.',
                 today_wear_fog: 'مه دید را کم می‌کند؛ برای پیاده‌روی یا دوچرخه‌سواری لباس روییِ روشن یا بازتابنده بپوش.',
                 today_wear_wind: 'باد شدید است؛ یک لایهٔ بادگیر بپوش و شال یا وسایل آزاد را محکم کن.',
                 today_wear_humid: 'هوای گرم و مرطوب سنگین حس می‌شود؛ پارچهٔ زودخشک‌شونده بپوش و از لباس تنگ بگذر.',
@@ -4780,8 +4934,38 @@
                 today_walk_reason_cold: 'هوا خنک است؛ گرم بپوش و مسیر کوتاه‌تری انتخاب کن.',
                 today_walk_reason_hot: 'هوا گرم است؛ مسیر سایه‌دار و کوتاه انتخاب کن و آب همراه داشته باش.',
                 today_walk_reason_wet: 'باران یا رگبار پیش‌بینی شده؛ اگر می‌توانی منتظر وقفهٔ خشک‌تر بمان.',
+                today_walk_reason_fog: 'مه دید را کم می‌کند؛ مسیر روشن و آشنا انتخاب کن و نزدیک رفت‌وآمد خودروها مراقب باش.',
                 today_walk_reason_wind: 'باد ممکن است مسیرهای بی‌پناه را ناراحت‌کننده کند.',
                 today_walk_reason_air: 'کیفیت هوا برای فعالیت سنگین مناسب نیست؛ پیاده‌روی سبک‌تر یا کوتاه‌تر را در نظر بگیر.',
+                today_walk_reason_storm: 'رعدوبرق پیش‌بینی شده؛ تا بهتر شدن هوا در خانه بمان.',
+                today_walk_reason_snow: 'برف یا یخ می‌تواند مسیر را لغزنده کند؛ کفش عاج‌دار بپوش و بااحتیاط حرکت کن.',
+                today_cycle: 'دوچرخه‌سواری',
+                today_exercise: 'بهترین زمان ورزش',
+                today_car_wash: 'بهترین زمان شستن خودرو',
+                today_activity_today: 'امروز',
+                today_activity_tomorrow: 'فردا',
+                today_activity_window: 'بهترین بازهٔ {day}: {start} تا {end}',
+                today_activity_no_hourly: 'فعلاً زمان مطمئنی پیدا نشد',
+                today_activity_no_hourly_detail: 'دادهٔ ساعتی وضعیت هوا، بارش، باد یا دما کامل نیست؛ بعد از به‌روزرسانی پیش‌بینی دوباره بررسی کن.',
+                today_activity_no_window: 'در ۲۴ ساعت آینده زمان مناسبی پیدا نشد.',
+                today_activity_air_high: 'فعلاً ورزش بیرون را پیشنهاد نمی‌کنیم',
+                today_activity_air_high_detail: 'آخرین AQI از حد احتیاط برنامه برای فعالیت بیرون بالاتر است. ورزش داخل خانه را ترجیح بده و پیش از بیرون‌رفتن، کیفیت هوا را دوباره بررسی کن.',
+                today_activity_air_unavailable: 'AQI در دسترس نیست؛ پیش از ورزش سنگین در فضای باز، بخش کیفیت هوا را بررسی کن.',
+                today_activity_air_ok: 'آخرین AQI پایین‌تر از حد احتیاط برنامه برای فعالیت بیرون است.',
+                today_cycle_good: 'بارش و باد در این بازه کمتر است. کلاه ایمنی بگذار و پیش از حرکت وضعیت مسیر را بررسی کن.',
+                today_exercise_good: 'دمای ملایم‌تر، بارش کمتر و باد قابل‌تحمل این بازه را برای ورزش مناسب‌تر می‌کند.',
+                today_car_wash_good: 'احتمال بارش و شدت باد کمتر و دما مناسب‌تر است. AQI در زمان‌بندی شستن خودرو نقشی ندارد.',
+                today_activity_reason_storm: 'رعدوبرق پیش‌بینی شده؛ تا بهتر شدن هوا در فضای بسته بمان.',
+                today_activity_reason_snow: 'برف یا یخ می‌تواند مسیرها را لغزنده کند.',
+                today_activity_reason_rain: 'باران یا رگبار پیش‌بینی شده؛ برای بازه‌ای خشک‌تر صبر کن.',
+                today_activity_reason_fog: 'مه دید را کم می‌کند؛ مسیر روشن و آشنا انتخاب کن و اگر دید کافی نیست، دوچرخه‌سواری در مسیرهای پرترافیک را به تعویق بینداز.',
+                today_activity_reason_wind: 'باد شدید این بازه را برای فعالیت بیرون ناراحت‌کننده یا ناامن می‌کند.',
+                today_activity_reason_temperature: 'دما برای این فعالیت بیرون از محدودهٔ راحت است.',
+                today_activity_reason_other: 'پیش‌بینی، بازهٔ مطمئن و راحتی نشان نمی‌دهد.',
+                today_activity_wash_rain: 'در ساعت‌های پیش‌بینی‌شده احتمال بارش هست؛ شستن خودرو ممکن است دوام نیاورد.',
+                today_activity_wash_wind: 'باد شدید آب و گردوخاک را پخش می‌کند؛ زمان آرام‌تری را انتخاب کن.',
+                today_activity_wash_temperature: 'سرمای یا گرمای شدید شستن و خشک‌شدن خودرو را دشوار می‌کند.',
+                today_activity_wash_other: 'پیش‌بینی، بازه‌ای آرام و خشک برای شستن خودرو نشان نمی‌دهد.',
                 today_photo: 'نور طلایی عکاسی',
                 today_photo_morning: 'صبح',
                 today_photo_evening: 'عصر',
@@ -4819,7 +5003,7 @@
                 today_updated_minutes: '{count} دقیقه پیش به‌روز شد',
                 today_updated_hours: '{count} ساعت پیش به‌روز شد',
                 today_cached: 'نمایش پیش‌بینی ذخیره‌شده',
-                today_source: 'از آخرین پیش‌بینی و دادهٔ کیفیت هوای شهر در برنامه استفاده می‌کند؛ بدون سرویس یا ردیابی اضافه.',
+                today_source: 'این برنامه‌ریز محلی دمای ساعتی، بارش و باد را بررسی می‌کند؛ برای فعالیت بیرون، آخرین AQI را هم در نظر می‌گیرد. پیشنهادها با پیش‌بینی تازه می‌شوند.',
                 cookie_title: 'ما از کوکی استفاده می‌کنیم',
                 cookie_desc: 'ما از کوکی برای به‌خاطر سپردن تنظیمات و کش کردن داده استفاده می‌کنیم.',
                 cookie_accept: 'پذیرش همه', cookie_reject: 'رد غیرضروری',
@@ -4927,6 +5111,11 @@
                 for (let i = 0; i < phEls.length; i++) {
                     const el = phEls[i]; const key = el.getAttribute('data-i18n-placeholder'); const txt = t(key);
                     if (txt && el.placeholder !== txt) el.placeholder = txt;
+                }
+                const ariaLabelEls = document.querySelectorAll('[data-i18n-aria-label]');
+                for (let i = 0; i < ariaLabelEls.length; i++) {
+                    const el = ariaLabelEls[i]; const key = el.getAttribute('data-i18n-aria-label'); const txt = t(key);
+                    if (txt && el.getAttribute('aria-label') !== txt) el.setAttribute('aria-label', txt);
                 }
                 updateIntervalLabel();
                 updateLastUpdateLabel();
@@ -5216,17 +5405,44 @@
                 });
             });
             document.addEventListener('click', event => {
+                const helpButton = event.target.closest('#dailyBriefHelpToggle');
+                if (helpButton) {
+                    const guide = document.getElementById('dailyBriefGuide');
+                    if (guide) {
+                        const expanded = helpButton.getAttribute('aria-expanded') === 'true';
+                        helpButton.setAttribute('aria-expanded', String(!expanded));
+                        guide.hidden = expanded;
+                    }
+                    return;
+                }
                 const refreshButton = event.target.closest('#dailyBriefRefresh');
                 if (refreshButton) {
                     updateAll(true);
                     return;
                 }
-                if (event.target.closest('#dailyBriefChooseCity')) {
+                if (event.target.closest('#dailyBriefAddCity')) {
+                    switchTab('weather');
+                    setTimeout(() => {
+                        const citySearch = document.getElementById('citySearch');
+                        if (citySearch) {
+                            citySearch.scrollIntoView({
+                                behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+                                block: 'center'
+                            });
+                            citySearch.focus({ preventScroll: true });
+                        }
+                    }, 120);
+                    return;
+                }
+                if (event.target.closest('#dailyBriefChooseCity') || event.target.closest('#dailyBriefOpenSettings')) {
                     switchTab('settings');
                     setTimeout(() => {
                         const citySetting = document.getElementById('setting-default-city');
                         if (citySetting) {
-                            citySetting.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                            citySetting.scrollIntoView({
+                                behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+                                block: 'center'
+                            });
                             citySetting.focus({ preventScroll: true });
                         }
                     }, 120);
@@ -5543,10 +5759,11 @@
 
         function renderSuggestions(results) {
             results = sortResultsIranFirst(results); currentSuggestions = results; activeSuggestionIndex = -1; suggestionsEl.innerHTML = '';
-            if (!results || results.length === 0) { suggestionsEl.innerHTML = `<div class="suggestions-empty">${t('no_cities_found')}</div>`; suggestionsEl.classList.add('visible'); return; }
+            if (!results || results.length === 0) { suggestionsEl.innerHTML = `<div class="suggestions-empty">${t('no_cities_found')}</div>`; suggestionsEl.classList.add('visible'); searchInput.setAttribute('aria-expanded', 'true'); searchInput.removeAttribute('aria-activedescendant'); return; }
             const frag = document.createDocumentFragment();
             results.forEach((r, index) => {
                 const item = document.createElement('div'); item.className = 'suggestion-item'; item.dataset.index = index;
+                item.id = `city-suggestion-${index}`; item.setAttribute('role', 'option'); item.setAttribute('aria-selected', 'false');
                 const admin = r.admin1 || r.admin2 || r.admin || ''; const country = r.country || '';
                 item.innerHTML = `
                     <div class="suggestion-left">
@@ -5563,14 +5780,30 @@
                 frag.appendChild(item);
             });
             suggestionsEl.appendChild(frag); suggestionsEl.classList.add('visible');
+            searchInput.setAttribute('aria-expanded', 'true');
+            searchInput.removeAttribute('aria-activedescendant');
             safeTwemoji(suggestionsEl);
         }
 
-        function hideSuggestions() { if (!suggestionsEl.classList.contains('visible')) return; suggestionsEl.classList.remove('visible'); suggestionsEl.innerHTML = ''; activeSuggestionIndex = -1; currentSuggestions = []; }
+        function hideSuggestions() {
+            if (!suggestionsEl.classList.contains('visible')) return;
+            suggestionsEl.classList.remove('visible'); suggestionsEl.innerHTML = '';
+            activeSuggestionIndex = -1; currentSuggestions = [];
+            searchInput.setAttribute('aria-expanded', 'false');
+            searchInput.removeAttribute('aria-activedescendant');
+        }
         function updateActiveSuggestion() {
             const items = suggestionsEl.querySelectorAll('.suggestion-item');
-            items.forEach((el, i) => el.classList.toggle('active', i === activeSuggestionIndex));
-            if (activeSuggestionIndex >= 0 && items[activeSuggestionIndex]) items[activeSuggestionIndex].scrollIntoView({ block: 'nearest' });
+            items.forEach((el, i) => {
+                const active = i === activeSuggestionIndex;
+                el.classList.toggle('active', active);
+                el.setAttribute('aria-selected', String(active));
+            });
+            const active = items[activeSuggestionIndex];
+            if (active) {
+                searchInput.setAttribute('aria-activedescendant', active.id);
+                active.scrollIntoView({ block: 'nearest' });
+            } else searchInput.removeAttribute('aria-activedescendant');
         }
 
         async function selectSuggestion(index) {
@@ -5707,10 +5940,18 @@
 
         searchInput.addEventListener('input', () => {
             const q = searchInput.value.trim(); clearTimeout(suggestDebounce);
+            if (suggestAbort) { suggestAbort.abort(); suggestAbort = null; }
             if (q.length < 2) { hideSuggestions(); return; }
             const localResults = searchLocalIran(q);
             if (localResults.length > 0) renderSuggestions(localResults);
-            else { suggestionsEl.innerHTML = `<div class="suggestions-loading">${t('searching')}</div>`; suggestionsEl.classList.add('visible'); }
+            else {
+                currentSuggestions = [];
+                activeSuggestionIndex = -1;
+                suggestionsEl.innerHTML = `<div class="suggestions-loading">${t('searching')}</div>`;
+                suggestionsEl.classList.add('visible');
+                searchInput.setAttribute('aria-expanded', 'true');
+                searchInput.removeAttribute('aria-activedescendant');
+            }
             const debounceMs = Core.device.isMobile ? 200 : 120;
             suggestDebounce = setTimeout(async () => {
                 try {
@@ -5740,7 +5981,11 @@
                         }
                         renderSuggestions(merged);
                     }
-                } catch (err) { if (err.name !== 'AbortError' && localResults.length === 0) suggestionsEl.innerHTML = `<div class="suggestions-empty">${t('search_failed')}</div>`; }
+                } catch (err) {
+                    if (searchInput.value.trim() === q && err.name !== 'AbortError' && localResults.length === 0) {
+                        suggestionsEl.innerHTML = `<div class="suggestions-empty">${t('search_failed')}</div>`;
+                    }
+                }
             }, debounceMs);
         });
 
@@ -6209,6 +6454,14 @@
             return hour * 60 + minute;
         }
 
+        function parseBriefForecastMinute(value) {
+            const text = String(value || '');
+            const [year, month, day] = text.slice(0, 10).split('-').map(Number);
+            const clock = parseBriefClock(text);
+            if (![year, month, day].every(Number.isFinite) || clock == null) return null;
+            return Date.UTC(year, month - 1, day) / 60000 + clock;
+        }
+
         function getBriefLocalDate(weather, now) {
             return now.date || weather.daily?.time?.[0] || '';
         }
@@ -6303,9 +6556,9 @@
             const current = weather.current || {};
             const code = Number(current.weather_code);
             if (code >= 95) return 'storm';
-            if ((code >= 71 && code <= 77) || (code >= 85 && code <= 86)) return 'snow';
+            if (isBriefSnowCode(code)) return 'snow';
             if (code === 45 || code === 48) return 'fog';
-            if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82) || Number(current.precipitation) >= 0.2) return 'rain';
+            if (isBriefRainCode(code) || Number(current.precipitation) >= 0.2) return 'rain';
             const isDay = current.is_day != null && Number.isFinite(Number(current.is_day))
                 ? Number(current.is_day) === 1
                 : now.minuteOfDay >= 360 && now.minuteOfDay < 1080;
@@ -6370,18 +6623,54 @@
             });
         }
 
+        function getBriefHourlyForecast(weather, now, hours = 24) {
+            const hourly = weather.hourly || {};
+            const times = Array.isArray(hourly.time) ? hourly.time : [];
+            if (!now?.time || times.length === 0) return [];
+            const startIndex = times.findIndex(time => String(time) >= now.time);
+            if (startIndex < 0) return [];
+            const intervalMinutes = startIndex + 1 < times.length
+                ? parseBriefForecastMinute(times[startIndex + 1]) - parseBriefForecastMinute(times[startIndex])
+                : 0;
+            const sampleCount = Number.isFinite(intervalMinutes) && intervalMinutes > 0
+                ? Math.max(1, Math.min(96, Math.ceil(hours * 60 / intervalMinutes)))
+                : hours;
+            const readValue = (values, index) => {
+                if (!Array.isArray(values) || values[index] == null || values[index] === '') return null;
+                const value = Number(values[index]);
+                return Number.isFinite(value) ? value : null;
+            };
+            return times.slice(startIndex, startIndex + sampleCount).map((value, offset) => {
+                const index = startIndex + offset;
+                const time = String(value || '');
+                if (!time || parseBriefClock(time) == null) return null;
+                return {
+                    time,
+                    temperature: readValue(hourly.temperature_2m, index),
+                    rain: readValue(hourly.precipitation_probability, index),
+                    wind: readValue(hourly.wind_speed_10m, index),
+                    code: readValue(hourly.weather_code, index)
+                };
+            }).filter(Boolean);
+        }
+
+        function isBriefRainCode(code) {
+            return (code >= 51 && code <= 67) || (code >= 80 && code <= 82);
+        }
+
+        function isBriefSnowCode(code) {
+            return (code >= 71 && code <= 77) || (code >= 85 && code <= 86);
+        }
+
+        function isBriefFogCode(code) {
+            return code === 45 || code === 48;
+        }
+
         function getBriefNextRainChance(weather, now) {
-            const hourly = weather.hourly;
-            const times = Array.isArray(hourly?.time) ? hourly.time : [];
-            const currentTime = now.time;
-            if (times.length && Array.isArray(hourly.precipitation_probability)) {
-                const nextIndices = times.map((time, index) => ({ time: String(time), index }))
-                    .filter(entry => entry.time >= currentTime && entry.time.slice(0, 10) === now.date)
-                    .slice(0, 4)
-                    .map(entry => hourly.precipitation_probability[entry.index])
-                    .filter(value => Number.isFinite(Number(value)));
-                if (nextIndices.length) return Math.max(...nextIndices.map(Number));
-            }
+            const nextChances = getBriefHourlyForecast(weather, now)
+                .map(hour => hour.rain)
+                .filter(value => value != null);
+            if (nextChances.length) return Math.max(...nextChances);
             return Number(weather.daily?.precipitation_probability_max?.[0] ?? 0);
         }
 
@@ -6402,6 +6691,10 @@
             const gusts = Number(current.wind_gusts_10m);
             const uv = Number(current.uv_index);
             const precipitation = Number(current.precipitation);
+            const forecastCodes = getBriefHourlyForecast(weather, now)
+                .map(hour => hour.code)
+                .filter(code => code != null);
+            const conditionCodes = [code, ...forecastCodes].filter(Number.isFinite);
             const city = item.city || {};
             const seed = [
                 city.lat ?? '',
@@ -6432,21 +6725,23 @@
                 t(`${temperatureKey}${temperatureVariant}`)
             ];
             let weatherAdvice = null;
-            const isFreezingPrecipitation = [56, 57, 66, 67].includes(code);
-            const isSnow = (code >= 71 && code <= 77) || (code >= 85 && code <= 86);
-            const isRain = (code >= 51 && code <= 67) || (code >= 80 && code <= 82);
-            if (isFreezingPrecipitation) {
-                weatherAdvice = t('today_wear_freezing_rain');
-            } else if (isSnow) {
-                weatherAdvice = t('today_wear_snow');
-            } else if (code >= 95) {
+            const hasThunderstorm = conditionCodes.some(forecastCode => forecastCode >= 95);
+            const hasFreezingPrecipitation = conditionCodes.some(forecastCode => [56, 57, 66, 67].includes(forecastCode));
+            const hasSnow = conditionCodes.some(isBriefSnowCode);
+            const hasRain = conditionCodes.some(isBriefRainCode);
+            const hasHeavyRain = conditionCodes.some(forecastCode => [65, 82].includes(forecastCode))
+                || (Number.isFinite(precipitation) && precipitation >= 4);
+            if (hasThunderstorm) {
                 weatherAdvice = t('today_wear_storm');
-            } else if (isRain || (Number.isFinite(precipitation) && precipitation >= 0.2)) {
-                const heavyRain = [65, 82].includes(code) || (Number.isFinite(precipitation) && precipitation >= 4);
-                weatherAdvice = t(heavyRain ? 'today_wear_heavy_rain' : 'today_wear_rain_now');
+            } else if (hasFreezingPrecipitation) {
+                weatherAdvice = t('today_wear_freezing_rain');
+            } else if (hasSnow) {
+                weatherAdvice = t('today_wear_snow');
+            } else if (hasRain || (Number.isFinite(precipitation) && precipitation >= 0.2)) {
+                weatherAdvice = t(hasHeavyRain ? 'today_wear_heavy_rain' : 'today_wear_rain_now');
             } else if (Number.isFinite(nextRain) && nextRain >= 45) {
                 weatherAdvice = t('today_wear_rain');
-            } else if (code === 45 || code === 48) {
+            } else if (conditionCodes.some(forecastCode => forecastCode === 45 || forecastCode === 48)) {
                 weatherAdvice = t('today_wear_fog');
             }
             const conditionAdvice = weatherAdvice ? [weatherAdvice] : [];
@@ -6488,7 +6783,10 @@
                 let score = temperature >= 10 && temperature <= 27 ? 3 : temperature >= 5 && temperature <= 31 ? 1 : -2;
                 score += rain <= 15 ? 3 : rain <= 35 ? 1 : -4;
                 score += wind <= 25 ? 1 : wind >= 36 ? -2 : 0;
-                if (code >= 95 || (code >= 71 && code <= 77) || (code >= 80 && code <= 82)) score -= 3;
+                if (code >= 95 || [56, 57, 66, 67].includes(code)) score -= 8;
+                else if (isBriefSnowCode(code)) score -= 4;
+                else if (isBriefRainCode(code)) score -= 4;
+                else if (isBriefFogCode(code)) score -= 3;
                 if (aqi != null && aqi >= aqiLimit) score -= 2;
                 const nextTime = times[index + 1] ? String(times[index + 1]) : '';
                 const interval = nextTime && nextTime.slice(0, 10) === now.date
@@ -6511,7 +6809,9 @@
                 let score = temperature >= 10 && temperature <= 27 ? 3 : temperature >= 5 && temperature <= 31 ? 1 : -2;
                 score += rain <= 15 ? 3 : rain <= 35 ? 1 : -4;
                 score += wind <= 25 ? 1 : wind >= 36 ? -2 : 0;
-                if (code >= 95 || (code >= 71 && code <= 77) || (code >= 80 && code <= 82)) score -= 3;
+                if (code >= 95 || [56, 57, 66, 67].includes(code)) score -= 8;
+                else if (isBriefSnowCode(code)) score -= 4;
+                else if (isBriefRainCode(code)) score -= 4;
                 if (aqi != null && aqi >= aqiLimit) score -= 2;
                 best = { time: now.time, temperature, rain, wind, code, score, duration: 60, isNow: true };
             }
@@ -6530,8 +6830,134 @@
             return { title: label, detail: getBriefWalkReason(best, aqi, aqiLimit) };
         }
 
+        function getBriefActivityScore(sample, activity) {
+            const { temperature, rain, wind, code } = sample;
+            const rainCode = isBriefRainCode(code);
+            const snowCode = isBriefSnowCode(code);
+            const stormCode = code >= 95;
+            const fogCode = isBriefFogCode(code);
+            const freezingRain = [56, 57, 66, 67].includes(code);
+            let score = 0;
+
+            if (activity === 'cycling') {
+                score += temperature >= 8 && temperature <= 28 ? 2 : temperature >= 2 && temperature <= 32 ? 1 : -2;
+                score += rain <= 10 ? 3 : rain <= 25 ? 1 : rain <= 45 ? -3 : -6;
+                score += wind <= 18 ? 2 : wind <= 28 ? 1 : wind <= 38 ? -3 : -6;
+                if (stormCode || freezingRain) score -= 10;
+                else if (snowCode) score -= 7;
+                else if (rainCode) score -= 4;
+                else if (fogCode) score -= 5;
+                if (temperature <= 0) score -= 4;
+                return score;
+            }
+
+            if (activity === 'exercise') {
+                score += temperature >= 10 && temperature <= 27 ? 3 : temperature >= 5 && temperature <= 32 ? 1 : -2;
+                score += rain <= 10 ? 3 : rain <= 30 ? 1 : rain <= 50 ? -2 : -5;
+                score += wind <= 25 ? 2 : wind <= 35 ? 1 : wind <= 45 ? -2 : -5;
+                if (stormCode || freezingRain) score -= 10;
+                else if (snowCode) score -= 7;
+                else if (rainCode) score -= 3;
+                else if (fogCode) score -= 1;
+                return score;
+            }
+
+            score += temperature >= 10 && temperature <= 30 ? 2 : temperature >= 5 && temperature <= 35 ? 1 : -2;
+            score += rain <= 5 ? 4 : rain <= 20 ? 2 : rain <= 40 ? -3 : -6;
+            score += wind <= 20 ? 2 : wind <= 32 ? 1 : wind <= 40 ? -2 : -5;
+            if (stormCode || snowCode || freezingRain) score -= 8;
+            else if (rainCode) score -= 5;
+            return score;
+        }
+
+        function getBriefActivityReason(sample, activity) {
+            const { temperature, rain, wind, code } = sample;
+            if (code >= 95) return activity === 'carWash' ? 'today_activity_wash_other' : 'today_activity_reason_storm';
+            if (isBriefFogCode(code) && activity !== 'carWash') return 'today_activity_reason_fog';
+            if (isBriefSnowCode(code) || [56, 57, 66, 67].includes(code)) {
+                return activity === 'carWash' ? 'today_activity_wash_temperature' : 'today_activity_reason_snow';
+            }
+            if (isBriefRainCode(code) || rain >= 40) {
+                return activity === 'carWash' ? 'today_activity_wash_rain' : 'today_activity_reason_rain';
+            }
+            if (wind >= 35) return activity === 'carWash' ? 'today_activity_wash_wind' : 'today_activity_reason_wind';
+            if (temperature < 5 || temperature > 35) {
+                return activity === 'carWash' ? 'today_activity_wash_temperature' : 'today_activity_reason_temperature';
+            }
+            return activity === 'carWash' ? 'today_activity_wash_other' : 'today_activity_reason_other';
+        }
+
+        function getBriefActivityPlan(item, weather, now, activity) {
+            const isOutdoorActivity = activity !== 'carWash';
+            const activitySettings = {
+                cycling: { minimumScore: 4, title: 'today_cycle_good' },
+                exercise: { minimumScore: 4, title: 'today_exercise_good' },
+                carWash: { minimumScore: 4, title: 'today_car_wash_good' }
+            }[activity];
+            const unavailable = {
+                title: t('today_activity_no_hourly'),
+                detail: t('today_activity_no_hourly_detail')
+            };
+            if (!activitySettings) return unavailable;
+
+            if (isOutdoorActivity) {
+                const aqi = getBriefAqi(item);
+                const aqiLimit = settings.aqiScale === 'us' ? 100 : 60;
+                if (aqi != null && aqi >= aqiLimit) {
+                    return {
+                        title: t('today_activity_air_high'),
+                        detail: t('today_activity_air_high_detail')
+                    };
+                }
+            }
+
+            const samples = getBriefHourlyForecast(weather, now).filter(sample =>
+                sample.temperature != null && sample.rain != null && sample.wind != null && sample.code != null
+            );
+            if (!samples.length) return unavailable;
+
+            const ranked = samples
+                .map(sample => ({ ...sample, score: getBriefActivityScore(sample, activity) }))
+                .sort((first, second) => second.score - first.score || first.time.localeCompare(second.time));
+            const best = ranked[0];
+            if (best.score < activitySettings.minimumScore) {
+                let detail = t(getBriefActivityReason(best, activity));
+                if (isOutdoorActivity && getBriefAqi(item) == null) {
+                    detail += ` ${t('today_activity_air_unavailable')}`;
+                }
+                return { title: t('today_activity_no_window'), detail };
+            }
+
+            const startMinute = parseBriefClock(best.time);
+            const sourceTimes = Array.isArray(weather.hourly?.time) ? weather.hourly.time : [];
+            const sourceIndex = sourceTimes.findIndex(time => String(time) === best.time);
+            const nextMinute = sourceIndex >= 0 ? parseBriefClock(sourceTimes[sourceIndex + 1]) : null;
+            let duration = nextMinute == null ? 60 : nextMinute - startMinute;
+            if (duration <= 0) duration += 1440;
+            if (duration < 15 || duration > 180) duration = 60;
+            const day = best.time.slice(0, 10) === now.date
+                ? t('today_activity_today')
+                : t('today_activity_tomorrow');
+            const title = formatBriefText('today_activity_window', {
+                day,
+                start: formatBriefClock(startMinute),
+                end: formatBriefClock(startMinute + duration)
+            });
+            let detail = t(activitySettings.title);
+            if (isOutdoorActivity) {
+                if (isBriefFogCode(best.code)) detail += ` ${t('today_activity_reason_fog')}`;
+                detail += ` ${getBriefAqi(item) == null
+                    ? t('today_activity_air_unavailable')
+                    : t('today_activity_air_ok')}`;
+            }
+            return { title, detail };
+        }
+
         function getBriefWalkReason(window, aqi, aqiLimit) {
             if (aqi != null && aqi >= aqiLimit) return t('today_walk_reason_air');
+            if (window.code >= 95) return t('today_walk_reason_storm');
+            if (isBriefSnowCode(window.code) || [56, 57, 66, 67].includes(window.code)) return t('today_walk_reason_snow');
+            if (isBriefFogCode(window.code)) return t('today_walk_reason_fog');
             if (window.rain >= 40 || (window.code >= 51 && window.code <= 67) || (window.code >= 80 && window.code <= 82)) return t('today_walk_reason_wet');
             if (window.temperature >= 29) return t('today_walk_reason_hot');
             if (window.temperature < 9) return t('today_walk_reason_cold');
@@ -6542,12 +6968,25 @@
         function buildBriefRows(item, weather, now) {
             const wearAdvice = getBriefWearAdvice(item, weather, now);
             const walkPlan = getBriefWalkPlan(item, weather, now);
+            const cyclingPlan = getBriefActivityPlan(item, weather, now, 'cycling');
+            const exercisePlan = getBriefActivityPlan(item, weather, now, 'exercise');
+            const carWashPlan = getBriefActivityPlan(item, weather, now, 'carWash');
             const goldenWindows = findBriefGoldenWindows(item.city, weather, getBriefLocalDate(weather, now), now.offsetSeconds);
             const photoWindows = goldenWindows.map(window => ({
                 label: window.morning ? t('today_photo_morning') : t('today_photo_evening'),
                 time: `${window.startLabel}–${window.endLabel}`
             }));
             const photoNote = goldenWindows.some(window => window.approximate) ? t('today_photo_approx') : t('today_photo_note');
+            const activityRow = (order, icon, title, plan) => `
+                <article class="daily-brief-row" style="--brief-order:${order}">
+                    <span class="daily-brief-row-icon" aria-hidden="true">${icon}</span>
+                    <div>
+                        <h3>${t(title)}</h3>
+                        <p class="daily-brief-row-main">${escapeBriefHTML(plan.title)}</p>
+                        <p class="daily-brief-row-detail">${escapeBriefHTML(plan.detail)}</p>
+                    </div>
+                </article>
+            `;
 
             return `
                 <article class="daily-brief-row" style="--brief-order:0">
@@ -6565,7 +7004,10 @@
                         <p class="daily-brief-row-detail">${escapeBriefHTML(walkPlan?.detail || t('today_walk_reason'))}</p>
                     </div>
                 </article>
-                <article class="daily-brief-row" style="--brief-order:2">
+                ${activityRow(2, '🚲', 'today_cycle', cyclingPlan)}
+                ${activityRow(3, '🏃', 'today_exercise', exercisePlan)}
+                ${activityRow(4, '🚗', 'today_car_wash', carWashPlan)}
+                <article class="daily-brief-row" style="--brief-order:5">
                     <span class="daily-brief-row-icon" aria-hidden="true">📷</span>
                     <div>
                         <h3>${t('today_photo')}</h3>
@@ -6614,7 +7056,10 @@
                         <span class="daily-brief-empty-icon" aria-hidden="true">🧭</span>
                         <h1>${t('today_empty_title')}</h1>
                         <p>${t('today_empty_text')}</p>
-                        <button class="daily-brief-settings-button" id="dailyBriefChooseCity" type="button">${t('today_choose_city')}</button>
+                        <div class="daily-brief-guide-actions">
+                            <button class="daily-brief-settings-button" id="dailyBriefAddCity" type="button">${t('today_add_city')}</button>
+                            <button class="daily-brief-settings-button" id="dailyBriefChooseCity" type="button">${t('today_choose_city')}</button>
+                        </div>
                     </div>
                 `;
                 return;
@@ -6651,8 +7096,22 @@
                 <div class="daily-brief-topline">
                     <div class="daily-brief-place"><span aria-hidden="true">📍</span><span>${escapeBriefHTML(cityName)}</span></div>
                     <span class="daily-brief-freshness">${escapeBriefHTML(getBriefFreshness())}</span>
-                    <button class="daily-brief-refresh" id="dailyBriefRefresh" type="button" aria-label="${escapeBriefHTML(t('today_refresh'))}" title="${escapeBriefHTML(t('today_refresh'))}">↻</button>
+                    <button class="daily-brief-help-button" id="dailyBriefHelpToggle" type="button" aria-expanded="false" aria-controls="dailyBriefGuide">
+                        <span class="daily-brief-help-icon" aria-hidden="true">?</span>${t('today_help_button')}
+                    </button>
                 </div>
+                <section class="daily-brief-guide" id="dailyBriefGuide" aria-labelledby="dailyBriefGuideTitle" hidden>
+                    <h2 id="dailyBriefGuideTitle">${t('today_guide_title')}</h2>
+                    <ol>
+                        <li>${t('today_guide_add_city')}</li>
+                        <li>${t('today_guide_choose_city')}</li>
+                    </ol>
+                    <p class="daily-brief-row-detail">${t('today_guide_return')}</p>
+                    <div class="daily-brief-guide-actions">
+                        <button class="daily-brief-settings-button" id="dailyBriefAddCity" type="button">${t('today_add_city')}</button>
+                        <button class="daily-brief-settings-button" id="dailyBriefOpenSettings" type="button">${t('today_choose_city')}</button>
+                    </div>
+                </section>
                 <article class="daily-brief-hero" data-sky="${sky}">
                     <span class="daily-brief-weather-particles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
                     <div class="daily-brief-hero-copy">
@@ -6668,6 +7127,7 @@
                 <section class="daily-brief-planner" aria-labelledby="dailyBriefPlannerTitle">
                     <h2 id="dailyBriefPlannerTitle">${t('today_plan')}</h2>
                     <p class="daily-brief-planner-intro">${t('today_plan_intro')}</p>
+                    <p class="daily-brief-planner-intro daily-brief-activity-intro">${t('today_activity_intro')}</p>
                     <div class="daily-brief-rows">${buildBriefRows(item, weather, now)}</div>
                     <p class="daily-brief-source">${t('today_source')}</p>
                 </section>
@@ -7288,13 +7748,13 @@
                 });
             }
 
-            if (hasConsent()) {
+            const cacheHydration = hasConsent() ? (async () => {
                 const cacheResult = await cacheGet('weather-data');
-                if (cacheResult && cacheResult.data) {
+                if (!weatherCache && cacheResult && cacheResult.data) {
                     weatherCache = cacheResult.data;
                     renderCards(weatherCache);
                     lastFetchTimestamp = cacheResult.cachedAt || 0; Core.state.cacheHits++;
-                } else {
+                } else if (!weatherCache) {
                     const sc = loadWeatherCacheFromStorage();
                     if (sc && sc.data) {
                         weatherCache = sc.data;
@@ -7302,9 +7762,16 @@
                         lastFetchTimestamp = sc.timestamp || 0; Core.state.cacheHits++;
                     }
                 }
-            }
+            })() : Promise.resolve();
             if (!getConsent()) setTimeout(showCookieBanner, 800);
-            if (!document.hidden) updateAll(true);
+            const initialRefresh = !document.hidden ? updateAll(true) : Promise.resolve();
+            let startupTimeout;
+            await Promise.race([
+                Promise.allSettled([cacheHydration, initialRefresh]),
+                new Promise(resolve => { startupTimeout = setTimeout(resolve, WELCOME_MAX_WAIT); })
+            ]);
+            clearTimeout(startupTimeout);
+            finishWelcomeScreen();
             startRefreshInterval();
             refreshBtn.addEventListener('click', () => updateAll(true));
 
@@ -7324,7 +7791,12 @@
             if (DEBUG) _log('%c✅ Core initialised', 'color:#22c55e;font-weight:bold');
         }
 
-        init();
+        init().catch(err => {
+            console.error('Application startup failed:', err);
+            errorBanner.classList.add('visible');
+            setStatus('failed');
+            finishWelcomeScreen();
+        });
         /* ============================================================
            Swipe navigation between tabs (weather / air / today / settings)
            - Left swipe (LTR) → next tab  |  Right swipe → previous
