@@ -5383,6 +5383,9 @@
         const MAX_HIDDEN_BEFORE_REFRESH_MS = 30 * 60 * 1000;
         const FETCH_BUDGET_MS = 10000;
         const SINGLE_CITY_TIMEOUT_MS = 4500;
+        const REFRESH_ATTEMPT_TIMEOUT_MS = 4500;
+        const REFRESH_HEDGE_DELAY_MS = 800;
+        const REFRESH_RETRY_FAST_FAIL_MS = 2000;
 
         const CITIES_STORAGE_KEY = 'iran_weather_cities';
         const WEATHER_STORAGE_KEY = 'iran_weather_cache';
@@ -6055,9 +6058,19 @@
 
         async function fetchAllCitiesData(citiesList, options = {}) {
             if (!citiesList || citiesList.length === 0) return [];
+            const { retryWeather = false, ...requestOptions } = options;
+            const weatherTask = (async () => {
+                const startedAt = Date.now();
+                let results = await fetchWeatherFromBestSource(citiesList, requestOptions);
+                const failedFast = Date.now() - startedAt < REFRESH_RETRY_FAST_FAIL_MS;
+                if (retryWeather && failedFast && navigator.onLine !== false && !results.some(r => r.weather?.current)) {
+                    results = await fetchWeatherFromBestSource(citiesList, { ...requestOptions, forceProbe: true, hedgeDelayMs: 0 });
+                }
+                return results;
+            })();
             const [weatherResults, aqiResults] = await Promise.all([
-                fetchWeatherFromBestSource(citiesList, options),
-                fetchAQIFromBestSource(citiesList, options)
+                weatherTask,
+                fetchAQIFromBestSource(citiesList, requestOptions)
             ]);
             return citiesList.map((city, i) => ({ city, weather: weatherResults[i]?.weather || null, aqi: aqiResults[i] ?? null }));
         }
@@ -6129,10 +6142,10 @@
             return citiesList.map(city => ({ city, weather: null }));
         }
 
-        async function fetchAQIFromBestSource(citiesList, { forceProbe = false } = {}) {
+        async function fetchAQIFromBestSource(citiesList, { forceProbe = false, timeoutMs = Math.min(Core.getFetchTimeout(), FETCH_BUDGET_MS) } = {}) {
             if (!forceProbe && Core.isSourceSkipped('aqi:openmeteo')) return citiesList.map(() => null);
             try {
-                const results = await omQueue.add(() => fetchAQIBatch(citiesList), 'aqi-batch');
+                const results = await omQueue.add(() => fetchAQIBatch(citiesList, timeoutMs), 'aqi-batch');
                 const ok = results.filter(v => v != null).length;
                 if (ok > 0) { Core.markHealthy('aqi:openmeteo'); return results; }
                 Core.markUnhealthy('aqi:openmeteo');
@@ -6150,11 +6163,11 @@
             return citiesList.map((city, i) => ({ city, weather: arr[i] || null }));
         }
 
-        async function fetchAQIBatch(citiesList) {
+        async function fetchAQIBatch(citiesList, timeoutMs = Math.min(Core.getFetchTimeout(), FETCH_BUDGET_MS)) {
             const latParam = citiesList.map(c => c.lat).join(','); const lonParam = citiesList.map(c => c.lon).join(',');
             const params = ['current=european_aqi,us_aqi,pm10,pm2_5,carbon_monoxide,nitrogen_dioxide,sulphur_dioxide,ozone,dust', 'timezone=auto'].join('&');
             const aqiUrl = `${AQI_API}?latitude=${latParam}&longitude=${lonParam}&${params}`;
-            const res = await fetchWithTimeout(aqiUrl, { cache: 'no-store' }, Math.min(Core.getFetchTimeout(), FETCH_BUDGET_MS));
+            const res = await fetchWithTimeout(aqiUrl, { cache: 'no-store' }, timeoutMs);
             if (res.status === 429) throw new Error('Rate limit'); if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const json = await res.json(); const arr = Array.isArray(json) ? json : [json];
             return citiesList.map((_, i) => {
@@ -7618,7 +7631,12 @@
             const requestPromise = (async () => {
                 isFetching = true; setStatus('refreshing'); refreshBtn.classList.add('spinning');
                 try {
-                    const fetchedResults = await fetchAllCitiesData(requestedCities, { forceProbe: force });
+                    const fetchedResults = await fetchAllCitiesData(requestedCities, {
+                        forceProbe: force,
+                        hedgeDelayMs: REFRESH_HEDGE_DELAY_MS,
+                        timeoutMs: REFRESH_ATTEMPT_TIMEOUT_MS,
+                        retryWeather: true
+                    });
                     if (document.hidden && !settings.backgroundRefresh) return;
                     const fetchedByCity = new Map(fetchedResults.map(result => [result.city.name, result]));
                     const cachedByCity = new Map((weatherCache || []).map(result => [result.city.name, result]));
@@ -7676,20 +7694,31 @@
                             });
                             renderCards(weatherCache); isCachedData = true;
                             if (cachedTimestamp > 0) lastFetchTimestamp = cachedTimestamp;
-                            lastUpdateTime = formatFetchTime(cachedTimestamp); updateLastUpdateLabel(); setStatus('offline');
+                            lastUpdateTime = formatFetchTime(cachedTimestamp); updateLastUpdateLabel();
+                            if (navigator.onLine === false) {
+                                errorBanner.classList.remove('visible');
+                                setStatus('offline');
+                            } else {
+                                errorBanner.classList.add('visible');
+                                setStatus('failed');
+                            }
                         } else {
-                            renderCards(validResults); errorBanner.classList.add('visible'); setStatus('failed');
+                            renderCards(validResults); errorBanner.classList.add('visible');
+                            setStatus(navigator.onLine === false ? 'offline' : 'failed');
                         }
                     }
                     startCountdown();
                 } catch (err) {
                     Core.recordError({ type: 'fetch', message: err.message, time: Date.now() });
-                    if (!document.hidden) { errorBanner.classList.add('visible'); setStatus('failed'); }
+                    if (!document.hidden) {
+                        errorBanner.classList.add('visible');
+                        setStatus(navigator.onLine === false ? 'offline' : 'failed');
+                    }
                 } finally {
                     isFetching = false;
                     refreshBtn.classList.remove('spinning');
                     if (statusTextEl?.dataset.statusKey === 'refreshing') {
-                        setStatus(weatherCache?.some(result => result.weather?.current) ? 'ready' : 'failed');
+                        setStatus(weatherCache?.some(result => result.weather?.current) ? 'ready' : (navigator.onLine === false ? 'offline' : 'failed'));
                     }
                     if (currentTab === 'today') renderTodayBrief(false);
                 }
