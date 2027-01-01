@@ -1696,6 +1696,13 @@
             font-variant-numeric: tabular-nums;
         }
 
+        .numeric-ltr {
+            direction: ltr;
+            unicode-bidi: isolate;
+            white-space: nowrap;
+            font-variant-numeric: lining-nums tabular-nums;
+        }
+
         .weather-desc {
             font-size: 0.9rem;
             color: var(--text-muted);
@@ -3993,7 +4000,7 @@
                             <div class="slider-wrapper">
                                 <input type="range" class="slider" id="setting-glass-intensity" min="0" max="100"
                                     value="65">
-                                <span class="slider-value" id="glass-intensity-value">65%</span>
+                                <span class="slider-value numeric-ltr" id="glass-intensity-value" dir="ltr">65%</span>
                             </div>
                         </div>
                         <div class="setting-row" id="row-blur-intensity">
@@ -4003,7 +4010,7 @@
                             <div class="slider-wrapper">
                                 <input type="range" class="slider" id="setting-blur-intensity" min="0" max="30"
                                     value="12">
-                                <span class="slider-value" id="blur-intensity-value">12px</span>
+                                <span class="slider-value numeric-ltr" id="blur-intensity-value" dir="ltr">12px</span>
                             </div>
                         </div>
                     </div>
@@ -4301,6 +4308,29 @@
             return String(s ?? '').replace(/[&<>"']/g, c => ({
                 '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
             }[c]));
+        }
+        function toLatinDigits(value) {
+            return String(value ?? '').replace(/[۰-۹٠-٩]/g, digit => {
+                const persianIndex = '۰۱۲۳۴۵۶۷۸۹'.indexOf(digit);
+                return String(persianIndex >= 0 ? persianIndex : '٠١٢٣٤٥٦٧٨٩'.indexOf(digit));
+            });
+        }
+        function numericMarkup(value) {
+            return `<bdi class="numeric-ltr" dir="ltr">${escapeHtml(toLatinDigits(value))}</bdi>`;
+        }
+        function textWithNumericMarkup(value) {
+            const text = toLatinDigits(value);
+            const numericPattern = /(^|[^A-Za-z0-9])([+\-−]?\d+(?:[.,:/]\d+)*(?:\s*(?:°\s?[CF]?|%|km\/h|m\/s|hPa|km|mph))?)/g;
+            let cursor = 0;
+            const parts = [];
+            let match;
+            while ((match = numericPattern.exec(text)) !== null) {
+                parts.push(escapeHtml(text.slice(cursor, match.index)));
+                parts.push(escapeHtml(match[1]), numericMarkup(match[2]));
+                cursor = numericPattern.lastIndex;
+            }
+            parts.push(escapeHtml(text.slice(cursor)));
+            return parts.join('');
         }
 
         // --- Guard ---
@@ -4758,7 +4788,7 @@
                 language: 'زبان', language_desc: 'زبان نمایش سایت',
                 temp_unit: 'دما', wind_unit: 'سرعت باد',
                 refresh_interval: 'بازه رفرش خودکار', refresh_interval_desc: 'هر چند وقت داده جدید بگیره',
-                min30: '۳۰ دقیقه', hour1: '۱ ساعت', hours2: '۲ ساعت', hours6: '۶ ساعت',
+                min30: '30 دقیقه', hour1: '1 ساعت', hours2: '2 ساعت', hours6: '6 ساعت',
                 background_refresh: 'رفرش در پس‌زمینه', background_refresh_desc: 'وقتی تب مخفی‌ه هم رفرش کنه',
                 ambient_animation: 'پس‌زمینه متحرک', ambient_animation_desc: 'گوی‌های شناور در پس‌زمینه',
                 telegram: 'کانال تلگرام برنامه', about_me: 'درباره من', created_by: 'ساخته‌شده توسط',
@@ -4777,7 +4807,7 @@
                 today_no_weather_detail: 'اتصال را بررسی کن یا پیش‌بینی را تازه‌سازی کن و دوباره تلاش کن.',
                 today_refresh: 'تازه‌سازی پیش‌بینی',
                 today_plan: 'برنامهٔ امروز',
-                today_plan_intro: 'پیشنهادها بر اساس پیش‌بینی شهر است؛ زمان فعالیت‌ها برای ۲۴ ساعت آینده محاسبه می‌شود.',
+                today_plan_intro: 'پیشنهادها بر اساس پیش‌بینی شهر است؛ زمان فعالیت‌ها برای 24 ساعت آینده محاسبه می‌شود.',
                 today_activity_intro: 'برای ورزش و دوچرخه‌سواری، AQI فعلی هم بررسی می‌شود؛ زمان شستن خودرو بر اساس بارش، باد و دماست.',
                 today_question: 'امروز هوای {city} چطوره؟',
                 today_wear: 'چی بپوشم؟',
@@ -4796,12 +4826,12 @@
                 today_wear_cold_2: 'برای این سرما کاپشن ضخیم‌تر و جوراب گرم انتخاب بهتری است.',
                 today_wear_freezing: 'لباس زیر گرم، پالتوی عایق، جوراب گرم و کفش پوشیده بپوش.',
                 today_wear_freezing_2: 'دست‌ها و گردنت را هم بپوشان؛ کفش عایق در این سرما کمک می‌کند.',
-                today_wear_rain: 'در ۲۴ ساعت آینده احتمال بارش هست؛ چتر کوچک یا یک لایهٔ مقاوم در برابر آب همراه داشته باش.',
-                today_wear_rain_now: 'در ۲۴ ساعت آینده باران یا رگبار پیش‌بینی شده؛ چتر و کفش مقاوم در برابر آب همراه داشته باش.',
+                today_wear_rain: 'در 24 ساعت آینده احتمال بارش هست؛ چتر کوچک یا یک لایهٔ مقاوم در برابر آب همراه داشته باش.',
+                today_wear_rain_now: 'در 24 ساعت آینده باران یا رگبار پیش‌بینی شده؛ چتر و کفش مقاوم در برابر آب همراه داشته باش.',
                 today_wear_heavy_rain: 'بارش شدید پیش‌بینی شده؛ لباس بیرونی ضدآب و کفش عاج‌دار بپوش.',
                 today_wear_freezing_rain: 'باران یخ‌زننده پیش‌بینی شده و ممکن است سطح را لغزنده کند؛ کفش ضدآب با عاج مناسب بپوش.',
                 today_wear_snow: 'برف پیش‌بینی شده؛ لباس گرم و ضدآب و کفش عاج‌دار بپوش.',
-                today_wear_storm: 'در ۲۴ ساعت آینده احتمال رعدوبرق هست؛ هنگام طوفان بیرون نمان و اگر صدای رعد شنیدی به پناهگاه امن برو.',
+                today_wear_storm: 'در 24 ساعت آینده احتمال رعدوبرق هست؛ هنگام طوفان بیرون نمان و اگر صدای رعد شنیدی به پناهگاه امن برو.',
                 today_wear_fog: 'مه دید را کم می‌کند؛ برای پیاده‌روی یا دوچرخه‌سواری لباس روییِ روشن یا بازتابنده بپوش.',
                 today_wear_wind: 'باد شدید است؛ یک لایهٔ بادگیر بپوش و شال یا وسایل آزاد را محکم کن.',
                 today_wear_humid: 'هوای گرم و مرطوب سنگین حس می‌شود؛ پارچهٔ زودخشک‌شونده بپوش و از لباس تنگ بگذر.',
@@ -4829,7 +4859,7 @@
                 today_activity_window: 'بهترین بازهٔ {day}: {start} تا {end}',
                 today_activity_no_hourly: 'فعلاً زمان مطمئنی پیدا نشد',
                 today_activity_no_hourly_detail: 'دادهٔ ساعتی وضعیت هوا، بارش، باد یا دما کامل نیست؛ بعد از به‌روزرسانی پیش‌بینی دوباره بررسی کن.',
-                today_activity_no_window: 'در ۲۴ ساعت آینده زمان مناسبی پیدا نشد.',
+                today_activity_no_window: 'در 24 ساعت آینده زمان مناسبی پیدا نشد.',
                 today_activity_air_high: 'فعلاً ورزش بیرون را پیشنهاد نمی‌کنیم',
                 today_activity_air_high_detail: 'آخرین AQI از حد احتیاط برنامه برای فعالیت بیرون بالاتر است. ورزش داخل خانه را ترجیح بده و پیش از بیرون‌رفتن، کیفیت هوا را دوباره بررسی کن.',
                 today_activity_air_unavailable: 'AQI در دسترس نیست؛ پیش از ورزش سنگین در فضای باز، بخش کیفیت هوا را بررسی کن.',
@@ -4904,8 +4934,8 @@
                 trend_rising: 'صعودی', trend_falling: 'نزولی', trend_stable: 'ثابت',
                 unhealthy_sensitive: 'ناسالم (گروه‌های حساس)', unhealthy: 'ناسالم', very_unhealthy: 'خیلی ناسالم',
                 aqi_legend_title: 'راهنمای شاخص کیفیت هوا',
-                legend_desc_us: 'مقیاس آمریکایی AQI (۰ تا ۵۰۰)',
-                legend_desc_eu: 'مقیاس اروپایی AQI (۰ تا ۱۰۰+)',
+                legend_desc_us: 'مقیاس آمریکایی AQI (0 تا 500)',
+                legend_desc_eu: 'مقیاس اروپایی AQI (0 تا 100+)',
                 legend_good: 'کیفیت هوا رضایت‌بخش است و آلودگی هوا خطر کمی دارد یا اصلاً ندارد.',
                 legend_moderate: 'کیفیت هوا قابل قبول است. با این حال، ممکن است برای برخی افراد خطراتی وجود داشته باشد.',
                 legend_sensitive: 'اعضای گروه‌های حساس ممکن است اثرات بهداشتی را تجربه کنند.',
@@ -4916,7 +4946,7 @@
                 uv_index: 'شاخص UV', precip_prob: 'بارش', sunrise: 'طلوع', sunset: 'غروب',
                 copy: 'کپی', copied: 'کپی شد',
                 detailed_weather: 'جزئیات هواشناسی',
-                hourly_forecast: 'پیش‌بینی ساعتی', next_24_hours: '۲۴ ساعت آینده', every_three_hours: 'هر ۳ ساعت', now: 'اکنون', rain_chance: 'احتمال بارش',
+                hourly_forecast: 'پیش‌بینی ساعتی', next_24_hours: '24 ساعت آینده', every_three_hours: 'هر 3 ساعت', now: 'اکنون', rain_chance: 'احتمال بارش',
                 hourly_unavailable: 'پیش‌بینی ساعتی برای این شهر در دسترس نیست.',
                 daily_forecast: 'پیش‌بینی روزانه',
                 cloud_cover: 'پوشش ابر',
@@ -4951,12 +4981,8 @@
 
         let currentLang = 'en';
         let lastAppliedLang = null;
-        function t(key) { return I18N[currentLang]?.[key] || I18N.en[key] || key; }
+        function t(key) { return toLatinDigits(I18N[currentLang]?.[key] || I18N.en[key] || key); }
         function getWmoDesc(code) { const w = WMO_DESC[code]; if (!w) return currentLang === 'fa' ? 'نامشخص' : 'Unknown'; return currentLang === 'fa' ? w.fa : w.en; }
-
-        function toFaNum(n) {
-            return String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
-        }
 
         function updateIntervalLabel() {
             const intervalLabelEl = document.getElementById('intervalLabel');
@@ -4965,11 +4991,11 @@
             const isFa = currentLang === 'fa';
 
             if (val === 0.5) {
-                intervalLabelEl.textContent = isFa ? '۳۰ دقیقه' : '30 min';
+                intervalLabelEl.innerHTML = textWithNumericMarkup(t('min30'));
             } else {
                 const unit = isFa ? 'ساعت' : (val > 1 ? 'hours' : 'hour');
-                const num = isFa ? toFaNum(val) : val;
-                intervalLabelEl.textContent = `${num} ${unit}`;
+                const num = toLatinDigits(val);
+                intervalLabelEl.innerHTML = `${numericMarkup(num)} ${escapeHtml(unit)}`;
             }
         }
 
@@ -5146,8 +5172,8 @@
             if (el('setting-aqi-tint')) el('setting-aqi-tint').checked = settings.aqiTint;
             if (el('setting-extended-pollutants')) el('setting-extended-pollutants').checked = settings.extendedPollutants;
             if (el('setting-aqi-trend')) el('setting-aqi-trend').checked = settings.showAqiTrend;
-            if (el('glass-intensity-value')) el('glass-intensity-value').textContent = settings.glassIntensity + '%';
-            if (el('blur-intensity-value')) el('blur-intensity-value').textContent = settings.blurIntensity + 'px';
+            if (el('glass-intensity-value')) el('glass-intensity-value').innerHTML = numericMarkup(`${settings.glassIntensity}%`);
+            if (el('blur-intensity-value')) el('blur-intensity-value').innerHTML = numericMarkup(`${settings.blurIntensity}px`);
 
             applyDefaultCityDropdown();
             renderAqiLegend();
@@ -5162,8 +5188,8 @@
                 applyGlass();
                 haptic(15);
             });
-            document.getElementById('setting-glass-intensity').addEventListener('input', (e) => { settings.glassIntensity = parseInt(e.target.value); document.getElementById('glass-intensity-value').textContent = settings.glassIntensity + '%'; saveSettingsDebounced(); applyGlass(); });
-            document.getElementById('setting-blur-intensity').addEventListener('input', (e) => { settings.blurIntensity = parseInt(e.target.value); document.getElementById('blur-intensity-value').textContent = settings.blurIntensity + 'px'; saveSettingsDebounced(); applyGlass(); });
+            document.getElementById('setting-glass-intensity').addEventListener('input', (e) => { settings.glassIntensity = parseInt(e.target.value); document.getElementById('glass-intensity-value').innerHTML = numericMarkup(`${settings.glassIntensity}%`); saveSettingsDebounced(); applyGlass(); });
+            document.getElementById('setting-blur-intensity').addEventListener('input', (e) => { settings.blurIntensity = parseInt(e.target.value); document.getElementById('blur-intensity-value').innerHTML = numericMarkup(`${settings.blurIntensity}px`); saveSettingsDebounced(); applyGlass(); });
             document.getElementById('setting-language').addEventListener('change', (e) => {
                 settings.language = e.target.value; currentLang = settings.language; saveSettings(); lastAppliedLang = null; applyTranslations();
                 hideSuggestions();
@@ -5463,10 +5489,10 @@
 
         function getCityDisplayName(city) {
             if (currentLang === 'fa') {
-                if (city.name_fa) return city.name_fa;
-                for (const [fa, en] of Object.entries(PERSIAN_CITY_MAP)) { if (en === city.name) return fa; }
+                if (city.name_fa) return toLatinDigits(city.name_fa);
+                for (const [fa, en] of Object.entries(PERSIAN_CITY_MAP)) { if (en === city.name) return toLatinDigits(fa); }
             }
-            return city.name;
+            return toLatinDigits(city.name);
         }
 
         function loadCities() {
@@ -5540,7 +5566,11 @@
         const intervalLabelEl = $('intervalLabel');
 
         function setStatus(key) { if (statusTextEl) { statusTextEl.dataset.statusKey = key; statusTextEl.textContent = t(key); } }
-        function updateLastUpdateLabel() { if (!lastUpdateTime) { lastUpdateEl.textContent = '—'; return; } const label = isCachedData ? t('cached') : t('last'); lastUpdateEl.textContent = `${label} ${lastUpdateTime}`; }
+        function updateLastUpdateLabel() {
+            if (!lastUpdateTime) { lastUpdateEl.textContent = '—'; return; }
+            const label = isCachedData ? t('cached') : t('last');
+            lastUpdateEl.innerHTML = `${escapeHtml(label)} ${numericMarkup(lastUpdateTime)}`;
+        }
 
         const countdownDigitEls = { h0: document.querySelector('[data-digit="h0"] > span'), h1: document.querySelector('[data-digit="h1"] > span'), m0: document.querySelector('[data-digit="m0"] > span'), m1: document.querySelector('[data-digit="m1"] > span'), s0: document.querySelector('[data-digit="s0"] > span'), s1: document.querySelector('[data-digit="s1"] > span') };
         const digitTimers = {};
@@ -5592,8 +5622,8 @@
             return { label: t('hazardous'), color: 'var(--aqi-hazardous)', icon: '⚫', advice: currentLang === 'fa' ? 'در خانه بمانید و ماسک بزنید' : 'Stay indoors and wear a mask', adviceIcon: '🆘' };
         }
 
-        function fmtTime(isoString) { try { return new Date(isoString).toLocaleTimeString(currentLang === 'fa' ? 'fa-IR' : 'en-US', { hour: '2-digit', minute: '2-digit', hour12: false }); } catch (e) { return '—'; } }
-        function fmtDay(isoDate) { try { return new Date(isoDate + 'T12:00:00').toLocaleDateString(currentLang === 'fa' ? 'fa-IR' : 'en-US', { weekday: 'short' }); } catch (e) { return '—'; } }
+        function fmtTime(isoString) { try { return toLatinDigits(new Date(isoString).toLocaleTimeString(currentLang === 'fa' ? 'fa-IR' : 'en-US', { hour: '2-digit', minute: '2-digit', hour12: false, numberingSystem: 'latn' })); } catch (e) { return '—'; } }
+        function fmtDay(isoDate) { try { return toLatinDigits(new Date(isoDate + 'T12:00:00').toLocaleDateString(currentLang === 'fa' ? 'fa-IR' : 'en-US', { weekday: 'short', numberingSystem: 'latn' })); } catch (e) { return '—'; } }
 
         function loadSearchCache() {
             try {
@@ -5641,9 +5671,9 @@
                 (Number.isFinite(result.latitude) && Number.isFinite(result.longitude) &&
                     Math.abs(c.lat - result.latitude) < 0.12 && Math.abs(c.lon - result.longitude) < 0.12)
             );
-            if (currentLang === 'fa') return result.name_fa || local?.name_fa || name;
-            if (hasPersianChars(name)) return local?.name || translatePersianToEnglish(name);
-            return name;
+            if (currentLang === 'fa') return toLatinDigits(result.name_fa || local?.name_fa || name);
+            if (hasPersianChars(name)) return toLatinDigits(local?.name || translatePersianToEnglish(name));
+            return toLatinDigits(name);
         }
 
         function renderSuggestions(results) {
@@ -5701,7 +5731,7 @@
             const lat = r.latitude ?? r.lat; const lon = r.longitude ?? r.lon;
             if (cities.some(c => c.name.toLowerCase() === r.name.toLowerCase() && Math.abs(c.lat - lat) < 0.01)) return;
             if (cities.length >= MAX_CITIES) {
-                showToast(currentLang === 'fa' ? 'حداکثر ۳۰ شهر مجاز است' : 'Maximum 30 cities allowed', 'info');
+                showToast(currentLang === 'fa' ? 'حداکثر 30 شهر مجاز است' : 'Maximum 30 cities allowed', 'info');
                 return;
             }
             const localCity = IRAN_CITIES_PREP.find(c =>
@@ -6137,7 +6167,7 @@
             const scale = settings.aqiScale || 'eu';
             const scaleTitle = scale === 'us' ? t('legend_desc_us') : t('legend_desc_eu');
 
-            let html = `<div style="text-align: center; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem;">${scaleTitle}</div>`;
+            let html = `<div style="text-align: center; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem;">${textWithNumericMarkup(scaleTitle)}</div>`;
 
             const ranges = scale === 'us'
                 ? [
@@ -6164,7 +6194,7 @@
                         <div class="legend-info">
                             <div class="legend-title">
                                 <span>${r.label}</span>
-                                <span dir="ltr">${r.min} - ${r.max}</span>
+                                <span class="numeric-ltr" dir="ltr">${r.min} - ${r.max}</span>
                             </div>
                             <div class="legend-desc">${r.desc}</div>
                         </div>
@@ -6221,7 +6251,7 @@
         function buildHourlyForecastHTML(weather) {
             const hourly = weather.hourly;
             const times = Array.isArray(hourly?.time) ? hourly.time : [];
-            const makeHeader = (intervalLabel = '') => `<div class="hourly-forecast-header"><h4>${t('hourly_forecast')}</h4><span>${t('next_24_hours')}${intervalLabel ? ` · ${intervalLabel}` : ''}</span></div>`;
+            const makeHeader = (intervalLabel = '') => `<div class="hourly-forecast-header"><h4>${t('hourly_forecast')}</h4><span>${textWithNumericMarkup(t('next_24_hours'))}${intervalLabel ? ` · ${textWithNumericMarkup(intervalLabel)}` : ''}</span></div>`;
             if (!times.length) {
                 return `<section class="hourly-forecast" aria-label="${t('hourly_forecast')}">${makeHeader()}<p class="hourly-forecast-empty">${t('hourly_unavailable')}</p></section>`;
             }
@@ -6243,8 +6273,7 @@
                 const time = String(times[i]);
                 const match = time.match(/T(\d{2}):(\d{2})/);
                 if (!match) continue;
-                let timeLabel = `${match[1]}:${match[2]}`;
-                if (currentLang === 'fa') timeLabel = timeLabel.replace(/\d/g, digit => '۰۱۲۳۴۵۶۷۸۹'[digit]);
+                const timeLabel = `${match[1]}:${match[2]}`;
                 const isCurrent = currentTime && time.slice(0, 13) === currentTime;
                 const temperature = convertTemp(hourly.temperature_2m?.[i]);
                 const rainValue = hourly.precipitation_probability?.[i];
@@ -6255,10 +6284,10 @@
                 const rainDescription = rain == null ? '' : ` title="${rain}% ${t('rain_chance')}" aria-label="${rain}% ${t('rain_chance')}"`;
                 itemsHTML += `
                     <div class="hourly-forecast-item${isCurrent ? ' is-current' : ''}" role="listitem"${isCurrent ? ' aria-current="time"' : ''}>
-                        <time class="hourly-forecast-time" datetime="${time}">${label}</time>
+                        <time class="hourly-forecast-time" datetime="${time}">${isCurrent ? label : numericMarkup(timeLabel)}</time>
                         <span class="hourly-forecast-icon" aria-hidden="true">${icon}</span>
-                        <span class="hourly-forecast-temp">${temperature == null ? '—' : `${temperature}${tempSymbol()}`}</span>
-                        <span class="hourly-forecast-rain"${rainDescription}>${rainLabel}</span>
+                        <span class="hourly-forecast-temp numeric-ltr" dir="ltr">${temperature == null ? '—' : numericMarkup(`${temperature}${tempSymbol()}`)}</span>
+                        <span class="hourly-forecast-rain numeric-ltr" dir="ltr"${rainDescription}>${rain == null ? '—' : `💧 ${numericMarkup(`${rain}%`)}`}</span>
                     </div>
                 `;
             }
@@ -6270,9 +6299,7 @@
         let dailyBriefClockTimer = null;
 
         function escapeBriefHTML(value) {
-            return String(value ?? '').replace(/[&<>"']/g, char => ({
-                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-            })[char]);
+            return escapeHtml(toLatinDigits(value));
         }
 
         function formatBriefText(key, values = {}) {
@@ -6280,7 +6307,7 @@
             for (const [name, value] of Object.entries(values)) {
                 text = text.split(`{${name}}`).join(String(value));
             }
-            return text;
+            return toLatinDigits(text);
         }
 
         function getBriefTime(weather) {
@@ -6321,7 +6348,7 @@
         function formatBriefClock(minuteOfDay) {
             const minute = ((Math.round(minuteOfDay) % 1440) + 1440) % 1440;
             const clock = `${String(Math.floor(minute / 60)).padStart(2, '0')}:${String(minute % 60).padStart(2, '0')}`;
-            return currentLang === 'fa' ? clock.replace(/\d/g, digit => '۰۱۲۳۴۵۶۷۸۹'[digit]) : clock;
+            return toLatinDigits(clock);
         }
 
         function formatBriefCityClock(timestamp, offsetSeconds) {
@@ -6504,11 +6531,11 @@
             const minutes = Math.max(0, Math.floor((Date.now() - lastFetchTimestamp) / 60000));
             if (minutes < 1) return t('today_updated_now');
             if (minutes < 60) return formatBriefText('today_updated_minutes', {
-                count: currentLang === 'fa' ? toFaNum(minutes) : minutes
+                count: toLatinDigits(minutes)
             });
             const hours = Math.floor(minutes / 60);
             return formatBriefText('today_updated_hours', {
-                count: currentLang === 'fa' ? toFaNum(hours) : hours
+                count: toLatinDigits(hours)
             });
         }
 
@@ -6604,7 +6631,7 @@
             }
             const temperatureVariant = (hash >>> 0) % 2 === 0 ? '' : '_2';
             const displayTemperature = convertTemp(temperature);
-            const localizedTemperature = currentLang === 'fa' ? toFaNum(displayTemperature) : displayTemperature;
+            const localizedTemperature = toLatinDigits(displayTemperature);
             const advice = [
                 formatBriefText('today_wear_context', {
                     city: getCityDisplayName(city),
@@ -6871,8 +6898,8 @@
                     <span class="daily-brief-row-icon" aria-hidden="true">${icon}</span>
                     <div>
                         <h3>${t(title)}</h3>
-                        <p class="daily-brief-row-main">${escapeBriefHTML(plan.title)}</p>
-                        <p class="daily-brief-row-detail">${escapeBriefHTML(plan.detail)}</p>
+                        <p class="daily-brief-row-main">${textWithNumericMarkup(plan.title)}</p>
+                        <p class="daily-brief-row-detail">${textWithNumericMarkup(plan.detail)}</p>
                     </div>
                 </article>
             `;
@@ -6882,15 +6909,15 @@
                     <span class="daily-brief-row-icon" aria-hidden="true">🧥</span>
                     <div>
                         <h3>${t('today_wear')}</h3>
-                        <p class="daily-brief-row-main">${escapeBriefHTML(wearAdvice || t('today_no_weather'))}</p>
+                        <p class="daily-brief-row-main">${textWithNumericMarkup(wearAdvice || t('today_no_weather'))}</p>
                     </div>
                 </article>
                 <article class="daily-brief-row" style="--brief-order:1">
                     <span class="daily-brief-row-icon" aria-hidden="true">🚶</span>
                     <div>
                         <h3>${t('today_walk')}</h3>
-                        <p class="daily-brief-row-main">${escapeBriefHTML(walkPlan?.title || t('today_walk_no_window'))}</p>
-                        <p class="daily-brief-row-detail">${escapeBriefHTML(walkPlan?.detail || t('today_walk_reason'))}</p>
+                        <p class="daily-brief-row-main">${textWithNumericMarkup(walkPlan?.title || t('today_walk_no_window'))}</p>
+                        <p class="daily-brief-row-detail">${textWithNumericMarkup(walkPlan?.detail || t('today_walk_reason'))}</p>
                     </div>
                 </article>
                 ${activityRow(2, '🚲', 'today_cycle', cyclingPlan)}
@@ -6901,8 +6928,8 @@
                     <div>
                         <h3>${t('today_photo')}</h3>
                         ${photoWindows.length
-                            ? `<div class="daily-brief-photo-times">${photoWindows.map(window => `<span class="daily-brief-photo-time"><span aria-hidden="true">✨</span>${window.label} <b dir="ltr">${escapeBriefHTML(window.time)}</b></span>`).join('')}</div>
-                               <p class="daily-brief-row-detail">${escapeBriefHTML(photoNote)}</p>`
+                            ? `<div class="daily-brief-photo-times">${photoWindows.map(window => `<span class="daily-brief-photo-time"><span aria-hidden="true">✨</span>${window.label} <b class="numeric-ltr" dir="ltr">${escapeBriefHTML(window.time)}</b></span>`).join('')}</div>
+                               <p class="daily-brief-row-detail">${textWithNumericMarkup(photoNote)}</p>`
                             : `<p class="daily-brief-row-main">${t('today_photo_unavailable')}</p>`}
                     </div>
                 </article>
@@ -6977,14 +7004,14 @@
             const summaryKey = getBriefSummaryKey(sky, item, weather, now);
             const date = now.date
                 ? new Date(`${now.date}T12:00:00Z`).toLocaleDateString(currentLang === 'fa' ? 'fa-IR' : 'en-US', {
-                    weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC'
+                    weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC', numberingSystem: 'latn'
                 })
                 : '';
             const icon = WMO_ICONS[conditionCode] || '🌤️';
             root.innerHTML = `
                 <div class="daily-brief-topline">
-                    <div class="daily-brief-place"><span aria-hidden="true">📍</span><span>${escapeBriefHTML(cityName)}</span></div>
-                    <span class="daily-brief-freshness">${escapeBriefHTML(getBriefFreshness())}</span>
+                    <div class="daily-brief-place"><span aria-hidden="true">📍</span><span>${textWithNumericMarkup(cityName)}</span></div>
+                    <span class="daily-brief-freshness">${textWithNumericMarkup(getBriefFreshness())}</span>
                     <button class="daily-brief-help-button" id="dailyBriefHelpToggle" type="button" aria-expanded="false" aria-controls="dailyBriefGuide">
                         <span class="daily-brief-help-icon" aria-hidden="true">?</span>${t('today_help_button')}
                     </button>
@@ -7004,7 +7031,7 @@
                 <article class="daily-brief-hero" data-sky="${sky}">
                     <span class="daily-brief-weather-particles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
                     <div class="daily-brief-hero-copy">
-                        <p class="daily-brief-date">${escapeBriefHTML(date)}</p>
+                        <p class="daily-brief-date">${textWithNumericMarkup(date)}</p>
                         <h1 class="daily-brief-title">
                             <span class="sr-only" id="dailyBriefAccessibleTitle"></span>
                             <span id="dailyBriefTypedTitle" aria-hidden="true"></span><span class="daily-brief-caret" aria-hidden="true"></span>
@@ -7015,7 +7042,7 @@
                 </article>
                 <section class="daily-brief-planner" aria-labelledby="dailyBriefPlannerTitle">
                     <h2 id="dailyBriefPlannerTitle">${t('today_plan')}</h2>
-                    <p class="daily-brief-planner-intro">${t('today_plan_intro')}</p>
+                    <p class="daily-brief-planner-intro">${textWithNumericMarkup(t('today_plan_intro'))}</p>
                     <p class="daily-brief-planner-intro daily-brief-activity-intro">${t('today_activity_intro')}</p>
                     <div class="daily-brief-rows">${buildBriefRows(item, weather, now)}</div>
                     <p class="daily-brief-source">${t('today_source')}</p>
@@ -7053,23 +7080,23 @@
                 const detailsHTML = `
                     <h4 style="margin-top:0.5rem; font-size:0.9rem; color:var(--text);">${t('detailed_weather')}</h4>
                     <div class="detail-grid">
-                        <div class="detail-grid-item"><span class="detail-grid-label">${t('feels_like')}</span><span class="detail-grid-value">${feels}°</span></div>
-                        <div class="detail-grid-item"><span class="detail-grid-label">${t('humidity')}</span><span class="detail-grid-value">${humidity}%</span></div>
+                        <div class="detail-grid-item"><span class="detail-grid-label">${t('feels_like')}</span><span class="detail-grid-value">${numericMarkup(`${feels}°`)}</span></div>
+                        <div class="detail-grid-item"><span class="detail-grid-label">${t('humidity')}</span><span class="detail-grid-value">${numericMarkup(`${humidity}%`)}</span></div>
                         <div class="detail-grid-item">
                             <span class="detail-grid-label">${t('wind')}</span>
                             <span class="detail-grid-value">
-                                ${wind} ${windSymbol()}
+                                ${numericMarkup(`${wind} ${windSymbol()}`)}
                                 <span class="wind-arrow" style="transform: rotate(${windDir}deg);">↓</span>
                             </span>
                         </div>
-                        <div class="detail-grid-item"><span class="detail-grid-label">${t('wind_gust')}</span><span class="detail-grid-value">${gust} ${windSymbol()}</span></div>
-                        <div class="detail-grid-item"><span class="detail-grid-label">${t('pressure')}</span><span class="detail-grid-value">${pressure} hPa</span></div>
-                        <div class="detail-grid-item"><span class="detail-grid-label">${t('visibility')}</span><span class="detail-grid-value">${visibility} km</span></div>
-                        <div class="detail-grid-item"><span class="detail-grid-label">${t('cloud_cover')}</span><span class="detail-grid-value">${cloud}%</span></div>
+                        <div class="detail-grid-item"><span class="detail-grid-label">${t('wind_gust')}</span><span class="detail-grid-value">${numericMarkup(`${gust} ${windSymbol()}`)}</span></div>
+                        <div class="detail-grid-item"><span class="detail-grid-label">${t('pressure')}</span><span class="detail-grid-value">${numericMarkup(`${pressure} hPa`)}</span></div>
+                        <div class="detail-grid-item"><span class="detail-grid-label">${t('visibility')}</span><span class="detail-grid-value">${numericMarkup(`${visibility} km`)}</span></div>
+                        <div class="detail-grid-item"><span class="detail-grid-label">${t('cloud_cover')}</span><span class="detail-grid-value">${numericMarkup(`${cloud}%`)}</span></div>
                         <div class="detail-grid-item">
                             <span class="detail-grid-label">${t('uv_index')}</span>
                             <span class="detail-grid-value">
-                                ${uvVal ?? '—'} 
+                                ${numericMarkup(uvVal ?? '—')}
                                 <span class="uv-badge" style="background:${uvBadge.color}">${uvBadge.text}</span>
                             </span>
                         </div>
@@ -7080,7 +7107,7 @@
                 if (d && d.time) {
                     dailyHTML = `<h4 style="margin-top:0.5rem; font-size:0.9rem; color:var(--text);">${t('daily_forecast')}</h4><div class="daily-list">`;
                     for (let i = 1; i < d.time.length; i++) {
-                        const dayName = new Date(d.time[i] + 'T12:00:00').toLocaleDateString(currentLang === 'fa' ? 'fa-IR' : 'en-US', { weekday: 'long' });
+                        const dayName = toLatinDigits(new Date(d.time[i] + 'T12:00:00').toLocaleDateString(currentLang === 'fa' ? 'fa-IR' : 'en-US', { weekday: 'long', numberingSystem: 'latn' }));
                         const dIcon = WMO_ICONS[d.weather_code[i]] || '❓';
                         const dAnimClass = getIconAnimClass(d.weather_code[i]);
                         const maxT = convertTemp(d.temperature_2m_max[i]);
@@ -7092,9 +7119,9 @@
                             <div class="daily-item">
                                 <span class="daily-day">${dayName}</span>
                                 <span class="daily-icon ${dAnimClass}">${dIcon}</span>
-                                <span class="daily-precip">${precip > 0 ? `💧${precip}%` : '—'}</span>
-                                <span class="daily-wind">💨${windMax}</span>
-                                <div class="daily-temps">
+                                <span class="daily-precip">${precip > 0 ? `💧${numericMarkup(`${precip}%`)}` : '—'}</span>
+                                <span class="daily-wind">💨${numericMarkup(windMax)}</span>
+                                <div class="daily-temps numeric-ltr" dir="ltr">
                                     <span class="max">${maxT}°</span>
                                     <span class="min">${minT}°</span>
                                 </div>
@@ -7109,15 +7136,15 @@
                 if (aqiData && aqiData.aqi != null) {
                     const cat = getAQICat(aqiData.aqi);
                     let pollutants = '';
-                    if (aqiData.pm25 != null) pollutants += `<span class="aqi-pollutant-chip">PM2.5 <b>${aqiData.pm25}</b></span>`;
-                    if (aqiData.pm10 != null) pollutants += `<span class="aqi-pollutant-chip">PM10 <b>${aqiData.pm10}</b></span>`;
+                    if (aqiData.pm25 != null) pollutants += `<span class="aqi-pollutant-chip">PM${numericMarkup('2.5')} <b>${numericMarkup(aqiData.pm25)}</b></span>`;
+                    if (aqiData.pm10 != null) pollutants += `<span class="aqi-pollutant-chip">PM${numericMarkup('10')} <b>${numericMarkup(aqiData.pm10)}</b></span>`;
 
                     aqiHTML = `
                         <h4 style="margin-top:0.5rem; font-size:0.9rem; color:var(--text);">${t('air_quality')}</h4>
                         <div style="display:flex; align-items:center; gap:0.5rem; background:rgba(148,163,184,0.08); padding:0.75rem; border-radius:8px; border:1px solid rgba(148,163,184,0.15);">
                             <div style="font-size:1.5rem; display:flex; align-items:center; justify-content:center;">${cat.icon}</div>
                             <div style="flex:1;">
-                                <div style="font-size:0.9rem; font-weight:700; color:${cat.color};">${cat.label} (${aqiData.aqi})</div>
+                                <div style="font-size:0.9rem; font-weight:700; color:${cat.color};">${cat.label} (${numericMarkup(aqiData.aqi)})</div>
                                 <div class="aqi-pollutants" style="margin-top:0.2rem;">${pollutants}</div>
                             </div>
                         </div>
@@ -7127,7 +7154,7 @@
                 cityModalBody.innerHTML = `
                     <div class="city-modal-hero">
                         <div class="city-modal-hero-left">
-                            <div class="city-modal-temp">${temp}${tempSymbol()}</div>
+                            <div class="city-modal-temp numeric-ltr" dir="ltr">${temp}${tempSymbol()}</div>
                             <div class="city-modal-desc">${desc}</div>
                         </div>
                         <div class="city-modal-icon ${animClass}">${icon}</div>
@@ -7207,29 +7234,29 @@
                     const dayAnimClass = getIconAnimClass(d.weather_code[i]);
                     const dayName = fmtDay(d.time[i]);
                     const maxT = convertTemp(d.temperature_2m_max[i]); const minT = convertTemp(d.temperature_2m_min[i]);
-                    forecastHTML += `<div class="forecast-day"><span class="day-label">${dayName}</span><span class="day-icon ${dayAnimClass}">${dayIcon}</span><span class="day-temp">${maxT}°<span class="min">/${minT}°</span></span></div>`;
+                    forecastHTML += `<div class="forecast-day"><span class="day-label">${dayName}</span><span class="day-icon ${dayAnimClass}">${dayIcon}</span><span class="day-temp numeric-ltr" dir="ltr">${numericMarkup(`${maxT}°`)}<span class="min">${numericMarkup(`/${minT}°`)}</span></span></div>`;
                 }
                 forecastHTML += '</div>';
             }
 
             const inner = document.createElement('div');
             inner.className = 'card-content';
-            const tempHTML = temp !== null ? `<div class="temp-main" data-target="${temp}">${temp}${tempSymbol()}</div>` : `<div class="temp-main">—</div>`;
+            const tempHTML = temp !== null ? `<div class="temp-main numeric-ltr" dir="ltr" data-target="${temp}">${temp}${tempSymbol()}</div>` : `<div class="temp-main">—</div>`;
             inner.innerHTML = `
                 <div class="card-header"><span class="city-name">${escapeHtml(getCityDisplayName(city))}</span><span class="weather-icon ${animClass}">${icon}</span></div>
                 ${tempHTML}
                 <div class="details">
-                    <span class="detail-item">💧 ${t('humidity')} ${humidity !== null ? `${humidity}%` : '—'}</span>
-                    <span class="detail-item">🌡️ ${t('feels_like')} ${feels !== null ? `${feels}°` : '—'}</span>
-                    <span class="detail-item">💨 ${t('wind')} ${wind !== null ? `${wind} ${windSymbol()}` : '—'}</span>
-                    <span class="detail-item">🧭 ${t('wind_dir')} ${c.wind_direction_10m != null ? `${c.wind_direction_10m}°` : '—'}</span>
-                    <span class="detail-item">🔽 ${t('pressure')} ${pressure !== null ? `${pressure} hPa` : '—'}</span>
-                    <span class="detail-item">👁️ ${t('visibility')} ${visibility !== null ? `${visibility} km` : '—'}</span>
-                    <span class="detail-item">💧 ${t('dew_point')} ${dew !== null ? `${dew}°` : '—'}</span>
-                    <span class="detail-item">☀️ ${t('uv_index')} ${uv}</span>
-                    <span class="detail-item">🌧️ ${t('precip_prob')} ${precipProb}%</span>
-                    <span class="detail-item">🌅 ${t('sunrise')} ${sunrise}</span>
-                    <span class="detail-item">🌇 ${t('sunset')} ${sunset}</span>
+                    <span class="detail-item">💧 ${t('humidity')} ${numericMarkup(humidity !== null ? `${humidity}%` : '—')}</span>
+                    <span class="detail-item">🌡️ ${t('feels_like')} ${numericMarkup(feels !== null ? `${feels}°` : '—')}</span>
+                    <span class="detail-item">💨 ${t('wind')} ${numericMarkup(wind !== null ? `${wind} ${windSymbol()}` : '—')}</span>
+                    <span class="detail-item">🧭 ${t('wind_dir')} ${numericMarkup(c.wind_direction_10m != null ? `${c.wind_direction_10m}°` : '—')}</span>
+                    <span class="detail-item">🔽 ${t('pressure')} ${numericMarkup(pressure !== null ? `${pressure} hPa` : '—')}</span>
+                    <span class="detail-item">👁️ ${t('visibility')} ${numericMarkup(visibility !== null ? `${visibility} km` : '—')}</span>
+                    <span class="detail-item">💧 ${t('dew_point')} ${numericMarkup(dew !== null ? `${dew}°` : '—')}</span>
+                    <span class="detail-item">☀️ ${t('uv_index')} ${numericMarkup(uv)}</span>
+                    <span class="detail-item">🌧️ ${t('precip_prob')} ${numericMarkup(`${precipProb}%`)}</span>
+                    <span class="detail-item">🌅 ${t('sunrise')} ${numericMarkup(sunrise)}</span>
+                    <span class="detail-item">🌇 ${t('sunset')} ${numericMarkup(sunset)}</span>
                 </div>${forecastHTML}`;
             card.appendChild(inner); return card;
         }
@@ -7410,8 +7437,8 @@
                 let pollutantsHTML = '';
                 if (pm25 != null || pm10 != null) {
                     pollutantsHTML = '<div class="aqi-pollutants">';
-                    if (pm25 != null) pollutantsHTML += `<span class="aqi-pollutant-chip ${dominant === 'pm25' ? 'dominant' : ''}">PM2.5 <b>${pm25}</b></span>`;
-                    if (pm10 != null) pollutantsHTML += `<span class="aqi-pollutant-chip ${dominant === 'pm10' ? 'dominant' : ''}">PM10 <b>${pm10}</b></span>`;
+                    if (pm25 != null) pollutantsHTML += `<span class="aqi-pollutant-chip ${dominant === 'pm25' ? 'dominant' : ''}">PM${numericMarkup('2.5')} <b>${numericMarkup(pm25)}</b></span>`;
+                    if (pm10 != null) pollutantsHTML += `<span class="aqi-pollutant-chip ${dominant === 'pm10' ? 'dominant' : ''}">PM${numericMarkup('10')} <b>${numericMarkup(pm10)}</b></span>`;
                     pollutantsHTML += '</div>';
                 }
                 let extendedHTML = '';
@@ -7426,7 +7453,7 @@
                     if (pm10 != null) items.push({ label: 'PM10', value: pm10, unit: 'µg/m³', high: pm10 > 50 });
                     if (items.length > 0) {
                         extendedHTML = `<div class="aqi-pollutants-extended">`;
-                        items.slice(0, 8).forEach(it => { extendedHTML += `<div class="aqi-pollutant-item ${it.high ? 'high' : ''}" title="${it.unit}"><span class="p-label">${it.label}</span><span class="p-value">${it.value}</span></div>`; });
+                        items.slice(0, 8).forEach(it => { extendedHTML += `<div class="aqi-pollutant-item ${it.high ? 'high' : ''}" title="${it.unit}"><span class="p-label">${it.label}</span><span class="p-value">${numericMarkup(it.value)}</span></div>`; });
                         extendedHTML += `</div>`;
                     }
                 }
@@ -7443,7 +7470,7 @@
                                 <circle class="ring-bg" cx="40" cy="40" r="34"></circle>
                                 <circle class="ring-fill" cx="40" cy="40" r="34" stroke="${cat.color}" stroke-dasharray="${circumference}" stroke-dashoffset="${dashOffset}"></circle>
                             </svg>
-                            <div class="aqi-ring-value"><span class="num">${aqiValue ?? '—'}</span><span class="lbl">${settings.aqiScale === 'us' ? 'US AQI' : 'AQI'}</span></div>
+                            <div class="aqi-ring-value"><span class="num numeric-ltr" dir="ltr">${numericMarkup(aqiValue ?? '—')}</span><span class="lbl">${settings.aqiScale === 'us' ? 'US AQI' : 'AQI'}</span></div>
                         </div>
                     </div>`;
                 fragment.appendChild(card); usedNames.add(city.name);
@@ -7470,7 +7497,7 @@
                         weatherCache = validResults; lastFetchTimestamp = Date.now(); Core.state.lastFetch = lastFetchTimestamp; Core.state.fetchCount++;
                         saveWeatherCacheToStorage(validResults); renderCards(validResults); isCachedData = false;
                         if (currentTab === 'today') renderTodayBrief(false);
-                        lastUpdateTime = new Date().toLocaleTimeString(currentLang === 'fa' ? 'fa-IR' : 'en-US', { hour: '2-digit', minute: '2-digit' }); updateLastUpdateLabel();
+                        lastUpdateTime = toLatinDigits(new Date().toLocaleTimeString(currentLang === 'fa' ? 'fa-IR' : 'en-US', { hour: '2-digit', minute: '2-digit', numberingSystem: 'latn' })); updateLastUpdateLabel();
                         setStatus(successCount === totalCount ? 'updated' : 'partial');
 
                         validResults.forEach(r => {
@@ -7486,7 +7513,7 @@
                         if (!cachedData || !cachedData.data) { const sc = loadWeatherCacheFromStorage(); if (sc && sc.data) cachedData = { data: sc.data }; }
                         if (cachedData && cachedData.data) {
                             renderCards(cachedData.data); isCachedData = true;
-                            lastUpdateTime = new Date().toLocaleTimeString(currentLang === 'fa' ? 'fa-IR' : 'en-US', { hour: '2-digit', minute: '2-digit' }); updateLastUpdateLabel(); setStatus('offline');
+                            lastUpdateTime = toLatinDigits(new Date().toLocaleTimeString(currentLang === 'fa' ? 'fa-IR' : 'en-US', { hour: '2-digit', minute: '2-digit', numberingSystem: 'latn' })); updateLastUpdateLabel(); setStatus('offline');
                         } else {
                             renderCards(validResults); errorBanner.classList.add('visible'); setStatus('failed');
                         }
@@ -7549,7 +7576,7 @@
                 const geo = await geocodeCity(name);
                 if (cities.some(c => c.name.toLowerCase() === geo.name.toLowerCase())) { searchInput.value = ''; return; }
                 if (cities.length >= MAX_CITIES) {
-                    showToast(currentLang === 'fa' ? 'حداکثر ۳۰ شهر مجاز است' : 'Maximum 30 cities allowed', 'info');
+                    showToast(currentLang === 'fa' ? 'حداکثر 30 شهر مجاز است' : 'Maximum 30 cities allowed', 'info');
                     searchInput.value = '';
                     return;
                 }
