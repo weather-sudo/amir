@@ -5382,6 +5382,7 @@
         const WTTR_API = 'https://wttr.in';
         const MAX_HIDDEN_BEFORE_REFRESH_MS = 30 * 60 * 1000;
         const FETCH_BUDGET_MS = 10000;
+        const SINGLE_CITY_TIMEOUT_MS = 4500;
 
         const CITIES_STORAGE_KEY = 'iran_weather_cities';
         const WEATHER_STORAGE_KEY = 'iran_weather_cache';
@@ -5834,9 +5835,17 @@
                 const refreshed = weatherCache?.find(result => result.city.name === city.name && result.weather?.current);
                 let result = refreshed || null;
                 if (!result) {
+                    const weatherOptions = {
+                        forceProbe: true, hedgeDelayMs: 0,
+                        timeoutMs: SINGLE_CITY_TIMEOUT_MS, bypassQueue: true
+                    };
+                    const weatherTask = fetchWeatherFromBestSource([city], weatherOptions);
                     const aqiTask = fetchAQIFromBestSource([city], { forceProbe: true })
                         .then(values => values?.[0] ?? null).catch(() => null);
-                    const weatherResults = await fetchWeatherFromBestSource([city], { forceProbe: true, hedgeDelayMs: 1200 });
+                    let weatherResults = await weatherTask;
+                    if (!weatherResults[0]?.weather) {
+                        weatherResults = await fetchWeatherFromBestSource([city], weatherOptions);
+                    }
                     result = { city, weather: weatherResults[0]?.weather || null, aqi: null };
                     aqiTask.then(aqi => {
                         if (aqi == null || !cities.some(c => c.name === city.name)) return;
@@ -6053,15 +6062,18 @@
             return citiesList.map((city, i) => ({ city, weather: weatherResults[i]?.weather || null, aqi: aqiResults[i] ?? null }));
         }
 
-        async function fetchWeatherFromBestSource(citiesList, { forceProbe = false, hedgeDelayMs = 2000 } = {}) {
+        async function fetchWeatherFromBestSource(citiesList, { forceProbe = false, hedgeDelayMs = 2000, timeoutMs = null, bypassQueue = false } = {}) {
             const pref = settings.dataSource || 'auto';
             const tryOM = pref === 'auto' || pref === 'openmeteo';
             const tryWttr = pref === 'wttr' || pref === 'auto';
             const canOM = tryOM && (forceProbe || !Core.isSourceSkipped('weather:openmeteo'));
             const canWttr = tryWttr && (forceProbe || !Core.isSourceSkipped('weather:wttr'));
+            const requestTimeout = timeoutMs || Math.min(Core.getFetchTimeout(), FETCH_BUDGET_MS);
             const attemptOpenMeteo = async () => {
                 try {
-                    const results = await omQueue.add(() => fetchBatch(citiesList), 'weather-batch');
+                    const results = bypassQueue
+                        ? await fetchBatch(citiesList, requestTimeout)
+                        : await omQueue.add(() => fetchBatch(citiesList, requestTimeout), 'weather-batch');
                     const ok = results.filter(r => r.weather && r.weather.current).length;
                     if (ok > 0) { Core.markHealthy('weather:openmeteo'); cachePut('weather-data', results).catch(() => { }); return results; }
                     Core.markUnhealthy('weather:openmeteo');
@@ -6070,7 +6082,7 @@
             };
             const attemptWttr = async () => {
                 try {
-                    const results = await Promise.all(citiesList.map(city => fetchFromWttrIn(city)));
+                    const results = await Promise.all(citiesList.map(city => fetchFromWttrIn(city, requestTimeout)));
                     const ok = results.filter(r => r.weather && r.weather.current).length;
                     if (ok > 0) { Core.markHealthy('weather:wttr'); return results; }
                     Core.markUnhealthy('weather:wttr');
@@ -6098,7 +6110,8 @@
                     if (result) { succeed(result); return; }
                     primaryFailed = true; startFallback(); checkFailed();
                 }, () => { primaryFailed = true; startFallback(); checkFailed(); });
-                timer = setTimeout(startFallback, delayMs);
+                if (delayMs <= 0) startFallback();
+                else timer = setTimeout(startFallback, delayMs);
             });
             if (citiesList.length <= 3 && canOM && canWttr) {
                 const winner = await attemptHedged(attemptOpenMeteo, attemptWttr, hedgeDelayMs);
@@ -6127,11 +6140,11 @@
             return citiesList.map(() => null);
         }
 
-        async function fetchBatch(citiesList) {
+        async function fetchBatch(citiesList, timeoutMs = Math.min(Core.getFetchTimeout(), FETCH_BUDGET_MS)) {
             const latParam = citiesList.map(c => c.lat).join(','); const lonParam = citiesList.map(c => c.lon).join(',');
             const weatherParams = ['current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m,visibility,uv_index,dew_point_2m', 'hourly=temperature_2m,precipitation_probability,weather_code,wind_speed_10m', 'daily=weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_max,apparent_temperature_min,sunrise,sunset,daylight_duration,sunshine_duration,uv_index_max,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant', 'timezone=auto', 'forecast_days=7'].join('&');
             const weatherUrl = `${WEATHER_API}?latitude=${latParam}&longitude=${lonParam}&${weatherParams}`;
-            const res = await fetchWithTimeout(weatherUrl, { cache: 'no-store' }, Math.min(Core.getFetchTimeout(), FETCH_BUDGET_MS));
+            const res = await fetchWithTimeout(weatherUrl, { cache: 'no-store' }, timeoutMs);
             if (res.status === 429) throw new Error('Rate limit'); if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const json = await res.json(); const arr = Array.isArray(json) ? json : [json];
             return citiesList.map((city, i) => ({ city, weather: arr[i] || null }));
@@ -6246,10 +6259,10 @@
             return { city, weather };
         }
 
-        async function fetchFromWttrIn(city) {
+        async function fetchFromWttrIn(city, timeoutMs = Math.min(Core.getFetchTimeout(), FETCH_BUDGET_MS)) {
             try {
                 const url = `${WTTR_API}/${encodeURIComponent(city.name)}?format=j1`;
-                const res = await fetchWithTimeout(url, { cache: 'no-store' }, Math.min(Core.getFetchTimeout(), FETCH_BUDGET_MS)); if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const res = await fetchWithTimeout(url, { cache: 'no-store' }, timeoutMs); if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const data = await res.json(); return parseWttrInResponse(city, data);
             } catch (err) { return { city, weather: null }; }
         }
