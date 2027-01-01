@@ -4491,7 +4491,7 @@
                 }).catch(() => { });
             }
 
-            function markHealthy(key) { const h = state.sourceHealth[key]; if (h) { h.ok++; h.fail = Math.max(0, h.fail - 1); } }
+            function markHealthy(key) { const h = state.sourceHealth[key]; if (h) { h.ok++; h.fail = Math.max(0, h.fail - 1); h.skippedUntil = 0; } }
             function markUnhealthy(key) { const h = state.sourceHealth[key]; if (!h) return; h.fail++; if (h.fail >= 3) h.skippedUntil = Date.now() + 30 * 60 * 1000; }
             function isSourceSkipped(key) {
                 const h = state.sourceHealth[key]; if (!h) return false;
@@ -5835,8 +5835,8 @@
                 let result = refreshed || null;
                 if (!result) {
                     const [weatherResults, aqiResults] = await Promise.all([
-                        fetchWeatherFromBestSource([city]),
-                        fetchAQIFromBestSource([city])
+                        fetchWeatherFromBestSource([city], { forceProbe: true }),
+                        fetchAQIFromBestSource([city], { forceProbe: true })
                     ]);
                     result = { city, weather: weatherResults[0]?.weather || null, aqi: aqiResults[0] ?? null };
                 }
@@ -6017,20 +6017,20 @@
             }
         };
 
-        async function fetchAllCitiesData(citiesList) {
+        async function fetchAllCitiesData(citiesList, options = {}) {
             if (!citiesList || citiesList.length === 0) return [];
             const [weatherResults, aqiResults] = await Promise.all([
-                fetchWeatherFromBestSource(citiesList),
-                fetchAQIFromBestSource(citiesList)
+                fetchWeatherFromBestSource(citiesList, options),
+                fetchAQIFromBestSource(citiesList, options)
             ]);
             return citiesList.map((city, i) => ({ city, weather: weatherResults[i]?.weather || null, aqi: aqiResults[i] ?? null }));
         }
 
-        async function fetchWeatherFromBestSource(citiesList) {
+        async function fetchWeatherFromBestSource(citiesList, { forceProbe = false } = {}) {
             const pref = settings.dataSource || 'auto';
             const tryOM = pref === 'auto' || pref === 'openmeteo';
             const tryWttr = pref === 'wttr' || pref === 'auto';
-            if (tryOM && !Core.isSourceSkipped('weather:openmeteo')) {
+            if (tryOM && (forceProbe || !Core.isSourceSkipped('weather:openmeteo'))) {
                 try {
                     const results = await omQueue.add(() => fetchBatch(citiesList), 'weather-batch');
                     const ok = results.filter(r => r.weather && r.weather.current).length;
@@ -6038,7 +6038,7 @@
                     else Core.markUnhealthy('weather:openmeteo');
                 } catch (err) { Core.markUnhealthy('weather:openmeteo'); }
             }
-            if (tryWttr && !Core.isSourceSkipped('weather:wttr')) {
+            if (tryWttr && (forceProbe || !Core.isSourceSkipped('weather:wttr'))) {
                 try {
                     const results = await Promise.all(citiesList.map(city => fetchFromWttrIn(city)));
                     const ok = results.filter(r => r.weather && r.weather.current).length;
@@ -6049,8 +6049,8 @@
             return citiesList.map(city => ({ city, weather: null }));
         }
 
-        async function fetchAQIFromBestSource(citiesList) {
-            if (Core.isSourceSkipped('aqi:openmeteo')) return citiesList.map(() => null);
+        async function fetchAQIFromBestSource(citiesList, { forceProbe = false } = {}) {
+            if (!forceProbe && Core.isSourceSkipped('aqi:openmeteo')) return citiesList.map(() => null);
             try {
                 const results = await omQueue.add(() => fetchAQIBatch(citiesList), 'aqi-batch');
                 const ok = results.filter(v => v != null).length;
@@ -7538,7 +7538,7 @@
             lastFetchPromise = (async () => {
                 isFetching = true; setStatus('refreshing'); refreshBtn.classList.add('spinning');
                 try {
-                    const fetchedResults = await fetchAllCitiesData(requestedCities);
+                    const fetchedResults = await fetchAllCitiesData(requestedCities, { forceProbe: force });
                     if (document.hidden && !settings.backgroundRefresh) return;
                     const fetchedByCity = new Map(fetchedResults.map(result => [result.city.name, result]));
                     const cachedByCity = new Map((weatherCache || []).map(result => [result.city.name, result]));
