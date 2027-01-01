@@ -537,9 +537,9 @@
         }
 
         .icon-btn {
-            background: var(--accent);
-            color: #0f172a;
-            border: none;
+            background: color-mix(in srgb, var(--accent) 14%, var(--card-bg));
+            color: var(--text);
+            border: 1px solid color-mix(in srgb, var(--accent) 34%, var(--border));
             width: 42px;
             height: 42px;
             min-width: 42px;
@@ -548,45 +548,44 @@
             cursor: pointer;
             display: grid;
             place-items: center;
-            transition: transform 0.2s, background 0.2s;
+            transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease, transform 140ms cubic-bezier(0.23, 1, 0.32, 1);
             touch-action: manipulation;
         }
 
-        .icon-btn:active {
-            transform: scale(0.95);
+        #refreshBtn .refresh-icon {
+            display: block;
+            width: 18px;
+            height: 18px;
+            color: var(--accent);
         }
 
-        @media (hover: hover) {
-            .icon-btn:hover {
-                filter: brightness(1.1);
-                transform: scale(1.05);
+        @media (hover: hover) and (pointer: fine) {
+            #refreshBtn:hover:not(:active) {
+                background-color: color-mix(in srgb, var(--accent) 22%, var(--card-bg));
+                border-color: color-mix(in srgb, var(--accent) 58%, var(--border));
+                box-shadow: var(--shadow-sm);
+                transform: translateY(-1px);
             }
         }
 
-        #refreshBtn.spinning {
-            animation: spin 1s linear infinite;
+        .icon-btn:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 3px;
         }
 
-        @keyframes spin {
+        #refreshBtn.spinning .refresh-icon {
+            animation: refresh-spin 800ms linear infinite;
+        }
+
+        @keyframes refresh-spin {
             to {
                 transform: rotate(360deg);
             }
         }
 
-        #refreshBtn {
-            animation: refreshBreath 4s ease-in-out infinite;
-            animation-play-state: var(--anim-state, running);
-        }
-
-        @keyframes refreshBreath {
-
-            0%,
-            100% {
-                box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.45);
-            }
-
-            50% {
-                box-shadow: 0 0 0 6px rgba(56, 189, 248, 0);
+        @media (prefers-reduced-motion: reduce) {
+            #refreshBtn.spinning .refresh-icon {
+                animation: none;
             }
         }
 
@@ -3828,7 +3827,7 @@
             <div class="actions">
                 <span id="status" class="status">
                     <span class="live-dot" aria-hidden="true"></span>
-                    <span id="statusText" data-i18n="loading">Loading…</span>
+                    <span id="statusText" role="status" aria-live="polite" aria-atomic="true" data-i18n="loading">Loading…</span>
                 </span>
                 <label class="theme-switch" title="Toggle theme" aria-label="Toggle theme">
                     <input type="checkbox" class="theme-switch__checkbox" id="themeSwitch">
@@ -3852,7 +3851,14 @@
                         </div>
                     </div>
                 </label>
-                <button id="refreshBtn" class="icon-btn" title="Refresh" aria-label="Refresh">⟳</button>
+                <button id="refreshBtn" class="icon-btn" type="button" title="Refresh weather and air quality"
+                    aria-label="Refresh weather and air quality" data-i18n-title="refresh_weather"
+                    data-i18n-aria-label="refresh_weather">
+                    <svg class="refresh-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none">
+                        <path d="M20 11a8 8 0 0 0-14.9-3M4 4v4h4M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4"
+                            stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                </button>
             </div>
         </header>
 
@@ -4589,6 +4595,7 @@
                 app_title: 'Weather & Air Quality', welcome_title: 'Welcome', welcome_subtitle: 'to Weather & Air Quality', auto_refresh: 'Auto refresh every', hour: 'hour',
                 loading: 'Loading…', refreshing: 'Refreshing…', updated: 'Updated ✅', partial: 'Partial ⚠️',
                 offline: 'Offline 📦', failed: 'Failed ❌', ready: 'Ready ✅', last: 'Last:', cached: 'Cached:',
+                refresh_weather: 'Refresh weather and air quality',
                 network_error: 'Network Error:', network_error_desc: 'Could not reach weather service.',
                 note: 'Note:', disclaimer_text: 'Weather data is sourced from Open-Meteo and may differ slightly from other providers.',
                 next: 'Next:', add: 'Add', retry: 'Retry', no_data: 'No data', fetch_failed: 'Fetch failed',
@@ -4773,6 +4780,7 @@
                 app_title: 'آب‌وهوا و کیفیت هوا', welcome_title: 'خوش آمدید', welcome_subtitle: 'به سامانه آب‌وهوا و کیفیت هوا', auto_refresh: 'رفرش خودکار هر', hour: 'ساعت',
                 loading: 'در حال بارگذاری…', refreshing: 'در حال رفرش…', updated: 'به‌روزرسانی شد ✅',
                 partial: 'ناقص ⚠️', offline: 'آفلاین 📦', failed: 'ناموفق ❌', ready: 'آماده ✅',
+                refresh_weather: 'رفرش آب‌وهوا و کیفیت هوا',
                 last: 'آخرین:', cached: 'کش‌شده:', network_error: 'خطای شبکه:',
                 network_error_desc: 'دسترسی به سرویس آب‌وهوا ممکن نشد.', note: 'توجه:',
                 disclaimer_text: 'داده‌های آب‌وهوا از Open-Meteo گرفته می‌شود و ممکن است با سایر سرویس‌ها تفاوت جزئی داشته باشد.',
@@ -5021,6 +5029,11 @@
                 for (let i = 0; i < ariaLabelEls.length; i++) {
                     const el = ariaLabelEls[i]; const key = el.getAttribute('data-i18n-aria-label'); const txt = t(key);
                     if (txt && el.getAttribute('aria-label') !== txt) el.setAttribute('aria-label', txt);
+                }
+                const titleEls = document.querySelectorAll('[data-i18n-title]');
+                for (let i = 0; i < titleEls.length; i++) {
+                    const el = titleEls[i]; const key = el.getAttribute('data-i18n-title'); const txt = t(key);
+                    if (txt && el.title !== txt) el.title = txt;
                 }
                 updateIntervalLabel();
                 updateLastUpdateLabel();
@@ -5486,6 +5499,7 @@
         let lastUpdateTime = '';
         let isCachedData = false;
         let initialScrollDone = false;
+        const pendingCityLoads = new Map();
 
         function getCityDisplayName(city) {
             if (currentLang === 'fa') {
@@ -5565,7 +5579,21 @@
         const suggestionsEl = $('suggestions');
         const intervalLabelEl = $('intervalLabel');
 
-        function setStatus(key) { if (statusTextEl) { statusTextEl.dataset.statusKey = key; statusTextEl.textContent = t(key); } }
+        function setStatus(key) {
+            if (statusTextEl) { statusTextEl.dataset.statusKey = key; statusTextEl.textContent = t(key); }
+            if (refreshBtn) {
+                if (key === 'refreshing') refreshBtn.setAttribute('aria-busy', 'true');
+                else refreshBtn.removeAttribute('aria-busy');
+            }
+        }
+        function formatFetchTime(timestamp) {
+            if (!Number.isFinite(timestamp) || timestamp <= 0) return '';
+            try {
+                return toLatinDigits(new Date(timestamp).toLocaleTimeString(currentLang === 'fa' ? 'fa-IR' : 'en-US', {
+                    hour: '2-digit', minute: '2-digit', numberingSystem: 'latn'
+                }));
+            } catch (e) { return ''; }
+        }
         function updateLastUpdateLabel() {
             if (!lastUpdateTime) { lastUpdateEl.textContent = '—'; return; }
             const label = isCachedData ? t('cached') : t('last');
@@ -5592,7 +5620,7 @@
             setDigit('s0', sStr[0], animate); setDigit('s1', sStr[1], animate);
         }
 
-        let countdownTimer = null; let refreshIntervalTimer = null; let isFetching = false; let lastFetchPromise = null; let suggestDebounce = null; let suggestAbort = null; let activeSuggestionIndex = -1; let currentSuggestions = [];
+        let countdownTimer = null; let refreshIntervalTimer = null; let isFetching = false; let lastFetchPromise = null; let refreshAfterCurrent = false; let suggestDebounce = null; let suggestAbort = null; let activeSuggestionIndex = -1; let currentSuggestions = [];
 
         if (themeSwitch) {
             themeSwitch.addEventListener('change', () => {
@@ -5793,35 +5821,40 @@
         async function addSingleCity(city) {
             const tempId = 'loading-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
             const tempCard = document.createElement('div');
-            tempCard.className = 'card no-anim'; tempCard.id = tempId;
+            tempCard.className = 'card city-loading-card no-anim'; tempCard.id = tempId; tempCard.dataset.city = city.name;
+            tempCard.setAttribute('role', 'status');
+            tempCard.setAttribute('aria-live', 'polite');
             tempCard.innerHTML = `<div class="card-content"><div class="card-header"><span class="city-name">${escapeHtml(getCityDisplayName(city))}</span><span class="weather-icon">⏳</span></div><div class="temp-main" style="color:var(--text-muted);font-size:1.2rem;">${t('fetching_city')}</div></div>`;
             cardsEl.appendChild(tempCard);
-
-            const aqiPromise = omQueue.add(() => fetchAQIBatch([city]), 'single-aqi')
-                .then(result => result?.[0] ?? null).catch(() => null);
+            pendingCityLoads.set(city.name, tempCard);
 
             try {
-                let finalWeather = null;
-                try {
-                    const weatherRes = await omQueue.add(() => fetchBatch([city]), 'single-weather');
-                    finalWeather = weatherRes?.[0]?.weather || null;
-                } catch (e) { }
-
-                if (!finalWeather) {
-                    const wttrRes = await fetchFromWttrIn(city);
-                    if (wttrRes?.weather?.current) finalWeather = wttrRes.weather;
-                }
-
-                tempCard.remove();
+                if (isFetching && lastFetchPromise) await lastFetchPromise;
                 if (!cities.some(c => c.name === city.name)) return;
-                const result = { city, weather: finalWeather, aqi: null };
+                const refreshed = weatherCache?.find(result => result.city.name === city.name && result.weather?.current);
+                let result = refreshed || null;
+                if (!result) {
+                    const [weatherResults, aqiResults] = await Promise.all([
+                        fetchWeatherFromBestSource([city]),
+                        fetchAQIFromBestSource([city])
+                    ]);
+                    result = { city, weather: weatherResults[0]?.weather || null, aqi: aqiResults[0] ?? null };
+                }
+                if (!cities.some(c => c.name === city.name)) return;
                 if (!weatherCache) weatherCache = [];
                 const existing = weatherCache.findIndex(r => r.city.name === city.name);
                 if (existing >= 0) weatherCache[existing] = result; else weatherCache.push(result);
+                if (result.weather?.current) {
+                    lastUpdateTime = formatFetchTime(Date.now());
+                    isCachedData = false;
+                    updateLastUpdateLabel();
+                }
+                setStatus(result.weather?.current ? 'partial' :
+                    (weatherCache.some(entry => entry.weather?.current) ? 'partial' : 'failed'));
 
                 const newCard = createCard(result);
                 newCard.classList.add('city-add-pop');
-                cardsEl.appendChild(newCard);
+                replaceCityCard(city.name, newCard, tempCard);
 
                 const tempEl = newCard.querySelector('.temp-main');
                 if (tempEl && tempEl.dataset.target !== undefined) {
@@ -5835,26 +5868,34 @@
                 saveWeatherCacheToStorage(weatherCache);
                 applyDefaultCityDropdown();
                 renderAQIList();
-
-                aqiPromise.then(aqi => {
-                    if (!cities.some(c => c.name === city.name)) return;
-                    const idx = weatherCache?.findIndex(r => r.city.name === city.name) ?? -1;
-                    if (idx >= 0) {
-                        weatherCache[idx] = { ...weatherCache[idx], aqi };
-                        saveWeatherCacheToStorage(weatherCache);
-                        renderAQIList();
-                    }
-                });
             } catch (err) {
-                tempCard.remove();
+                Core.recordError({ type: 'city-fetch', message: err.message, time: Date.now() });
+                if (!cities.some(c => c.name === city.name)) return;
+                const result = { city, weather: null, aqi: null };
+                if (!weatherCache) weatherCache = [];
+                const existing = weatherCache.findIndex(r => r.city.name === city.name);
+                if (existing >= 0) weatherCache[existing] = result; else weatherCache.push(result);
                 const errCard = createCard({ city, weather: null, aqi: null });
                 errCard.classList.add('city-add-pop');
-                cardsEl.appendChild(errCard);
+                replaceCityCard(city.name, errCard, tempCard);
                 safeTwemoji(errCard);
                 setTimeout(() => errCard.classList.remove('city-add-pop'), 800);
                 scrollToCard(errCard);
+                saveWeatherCacheToStorage(weatherCache);
                 applyDefaultCityDropdown();
+                renderAQIList();
+            } finally {
+                pendingCityLoads.delete(city.name);
+                tempCard.remove();
             }
+        }
+
+        function replaceCityCard(cityName, card, pendingCard) {
+            const existing = [...cardsEl.querySelectorAll('.card')]
+                .find(item => item !== pendingCard && item.dataset.city === cityName);
+            if (pendingCard?.isConnected) pendingCard.replaceWith(card);
+            else if (existing) existing.replaceWith(card);
+            else cardsEl.appendChild(card);
         }
 
         searchInput.addEventListener('input', () => {
@@ -6023,7 +6064,7 @@
             const latParam = citiesList.map(c => c.lat).join(','); const lonParam = citiesList.map(c => c.lon).join(',');
             const weatherParams = ['current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m,visibility,uv_index,dew_point_2m', 'hourly=temperature_2m,precipitation_probability,weather_code,wind_speed_10m', 'daily=weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_max,apparent_temperature_min,sunrise,sunset,daylight_duration,sunshine_duration,uv_index_max,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant', 'timezone=auto', 'forecast_days=7'].join('&');
             const weatherUrl = `${WEATHER_API}?latitude=${latParam}&longitude=${lonParam}&${weatherParams}`;
-            const res = await fetchWithTimeout(weatherUrl);
+            const res = await fetchWithTimeout(weatherUrl, { cache: 'no-store' });
             if (res.status === 429) throw new Error('Rate limit'); if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const json = await res.json(); const arr = Array.isArray(json) ? json : [json];
             return citiesList.map((city, i) => ({ city, weather: arr[i] || null }));
@@ -6033,7 +6074,7 @@
             const latParam = citiesList.map(c => c.lat).join(','); const lonParam = citiesList.map(c => c.lon).join(',');
             const params = ['current=european_aqi,us_aqi,pm10,pm2_5,carbon_monoxide,nitrogen_dioxide,sulphur_dioxide,ozone,dust', 'timezone=auto'].join('&');
             const aqiUrl = `${AQI_API}?latitude=${latParam}&longitude=${lonParam}&${params}`;
-            const res = await fetchWithTimeout(aqiUrl);
+            const res = await fetchWithTimeout(aqiUrl, { cache: 'no-store' });
             if (res.status === 429) throw new Error('Rate limit'); if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const json = await res.json(); const arr = Array.isArray(json) ? json : [json];
             return citiesList.map((_, i) => {
@@ -6141,7 +6182,7 @@
         async function fetchFromWttrIn(city) {
             try {
                 const url = `${WTTR_API}/${encodeURIComponent(city.name)}?format=j1`;
-                const res = await fetchWithTimeout(url); if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const res = await fetchWithTimeout(url, { cache: 'no-store' }); if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const data = await res.json(); return parseWttrInResponse(city, data);
             } catch (err) { return { city, weather: null }; }
         }
@@ -7379,7 +7420,11 @@
                 fragment.appendChild(newCard);
             });
             existingMap.forEach(oldCard => {
-                if (oldCard.classList.contains('city-remove-shrink') && oldCard.isConnected) fragment.appendChild(oldCard);
+                const cityName = oldCard.dataset.city;
+                if ((oldCard.classList.contains('city-remove-shrink') ||
+                    (oldCard.classList.contains('city-loading-card') && pendingCityLoads.has(cityName))) && oldCard.isConnected) {
+                    fragment.appendChild(oldCard);
+                }
             });
             cardsEl.replaceChildren(fragment);
 
@@ -7486,19 +7531,36 @@
                 const age = Date.now() - lastFetchTimestamp;
                 if (age < Core.getCacheAge()) { setStatus('ready'); startCountdown(); return; }
             }
+            const requestedCities = cities
+                .filter(city => !pendingCityLoads.has(city.name))
+                .map(city => ({ ...city }));
+            if (requestedCities.length === 0 && pendingCityLoads.size > 0) return;
             lastFetchPromise = (async () => {
                 isFetching = true; setStatus('refreshing'); refreshBtn.classList.add('spinning');
                 try {
-                    const validResults = await fetchAllCitiesData(cities);
+                    const fetchedResults = await fetchAllCitiesData(requestedCities);
                     if (document.hidden && !settings.backgroundRefresh) return;
-                    const successCount = validResults.filter(r => r.weather && r.weather.current).length; const totalCount = validResults.length;
+                    const fetchedByCity = new Map(fetchedResults.map(result => [result.city.name, result]));
+                    const cachedByCity = new Map((weatherCache || []).map(result => [result.city.name, result]));
+                    const currentCities = cities.map(city => ({ ...city }));
+                    const validResults = currentCities.flatMap(city => {
+                        const fetched = fetchedByCity.get(city.name);
+                        const cached = cachedByCity.get(city.name);
+                        if (pendingCityLoads.has(city.name) && !fetched?.weather?.current && !cached?.weather?.current) return [];
+                        return [{
+                            city,
+                            weather: fetched?.weather?.current ? fetched.weather : (cached?.weather || fetched?.weather || null),
+                            aqi: fetched?.aqi ?? cached?.aqi ?? null
+                        }];
+                    });
+                    const successCount = fetchedResults.filter(r => r.weather && r.weather.current).length;
                     if (successCount > 0) {
                         errorBanner.classList.remove('visible');
                         weatherCache = validResults; lastFetchTimestamp = Date.now(); Core.state.lastFetch = lastFetchTimestamp; Core.state.fetchCount++;
                         saveWeatherCacheToStorage(validResults); renderCards(validResults); isCachedData = false;
                         if (currentTab === 'today') renderTodayBrief(false);
-                        lastUpdateTime = toLatinDigits(new Date().toLocaleTimeString(currentLang === 'fa' ? 'fa-IR' : 'en-US', { hour: '2-digit', minute: '2-digit', numberingSystem: 'latn' })); updateLastUpdateLabel();
-                        setStatus(successCount === totalCount ? 'updated' : 'partial');
+                        lastUpdateTime = formatFetchTime(lastFetchTimestamp); updateLastUpdateLabel();
+                        setStatus(successCount === currentCities.length ? 'updated' : 'partial');
 
                         validResults.forEach(r => {
                             if (r.aqi) {
@@ -7509,11 +7571,31 @@
                             }
                         });
                     } else {
-                        let cachedData = await cacheGet('weather-data');
-                        if (!cachedData || !cachedData.data) { const sc = loadWeatherCacheFromStorage(); if (sc && sc.data) cachedData = { data: sc.data }; }
-                        if (cachedData && cachedData.data) {
-                            renderCards(cachedData.data); isCachedData = true;
-                            lastUpdateTime = toLatinDigits(new Date().toLocaleTimeString(currentLang === 'fa' ? 'fa-IR' : 'en-US', { hour: '2-digit', minute: '2-digit', numberingSystem: 'latn' })); updateLastUpdateLabel(); setStatus('offline');
+                        let cachedResults = weatherCache?.length ? weatherCache : null;
+                        let cachedTimestamp = lastFetchTimestamp;
+                        if (!cachedResults) {
+                            const cachedData = await cacheGet('weather-data');
+                            if (cachedData?.data) {
+                                cachedResults = cachedData.data;
+                                cachedTimestamp = cachedData.cachedAt || cachedTimestamp;
+                            } else {
+                                const storedCache = loadWeatherCacheFromStorage();
+                                if (storedCache?.data) {
+                                    cachedResults = storedCache.data;
+                                    cachedTimestamp = storedCache.timestamp || cachedTimestamp;
+                                }
+                            }
+                        }
+                        if (cachedResults) {
+                            const cachedByName = new Map(cachedResults.map(result => [result.city.name, result]));
+                            weatherCache = currentCities.flatMap(city => {
+                                const cached = cachedByName.get(city.name);
+                                if (pendingCityLoads.has(city.name) && !cached?.weather?.current) return [];
+                                return [cached || { city, weather: null, aqi: null }];
+                            });
+                            renderCards(weatherCache); isCachedData = true;
+                            if (cachedTimestamp > 0) lastFetchTimestamp = cachedTimestamp;
+                            lastUpdateTime = formatFetchTime(cachedTimestamp); updateLastUpdateLabel(); setStatus('offline');
                         } else {
                             renderCards(validResults); errorBanner.classList.add('visible'); setStatus('failed');
                         }
@@ -7525,10 +7607,18 @@
                 } finally {
                     isFetching = false;
                     refreshBtn.classList.remove('spinning');
+                    if (statusTextEl?.dataset.statusKey === 'refreshing') {
+                        setStatus(weatherCache?.some(result => result.weather?.current) ? 'ready' : 'failed');
+                    }
                     if (currentTab === 'today') renderTodayBrief(false);
                 }
             })();
-            try { await lastFetchPromise; } finally { lastFetchPromise = null; }
+            try { await lastFetchPromise; } finally {
+                const shouldRefreshAfterCurrent = refreshAfterCurrent && !document.hidden;
+                refreshAfterCurrent = false;
+                lastFetchPromise = null;
+                if (shouldRefreshAfterCurrent) await updateAll(true);
+            }
         }
 
         function startCountdown() {
@@ -7603,7 +7693,8 @@
                 document.body.removeAttribute('data-anim-paused');
                 const hiddenFor = Date.now() - hiddenAt;
                 if (hiddenFor > MAX_HIDDEN_BEFORE_REFRESH_MS || !settings.backgroundRefresh) {
-                    updateAll(true);
+                    if (isFetching) refreshAfterCurrent = true;
+                    else updateAll(true);
                 } else if (!countdownTimer) {
                     startCountdown();
                 }
