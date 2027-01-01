@@ -5383,9 +5383,8 @@
         const MAX_HIDDEN_BEFORE_REFRESH_MS = 30 * 60 * 1000;
         const FETCH_BUDGET_MS = 10000;
         const SINGLE_CITY_TIMEOUT_MS = 4500;
-        const REFRESH_ATTEMPT_TIMEOUT_MS = 4500;
-        const REFRESH_HEDGE_DELAY_MS = 800;
-        const REFRESH_RETRY_FAST_FAIL_MS = 2000;
+        const REFRESH_ATTEMPT_TIMEOUT_MS = 4000;
+        const REFRESH_HEDGE_DELAY_MS = 600;
 
         const CITIES_STORAGE_KEY = 'iran_weather_cities';
         const WEATHER_STORAGE_KEY = 'iran_weather_cache';
@@ -6060,10 +6059,8 @@
             if (!citiesList || citiesList.length === 0) return [];
             const { retryWeather = false, ...requestOptions } = options;
             const weatherTask = (async () => {
-                const startedAt = Date.now();
                 let results = await fetchWeatherFromBestSource(citiesList, requestOptions);
-                const failedFast = Date.now() - startedAt < REFRESH_RETRY_FAST_FAIL_MS;
-                if (retryWeather && failedFast && navigator.onLine !== false && !results.some(r => r.weather?.current)) {
+                if (retryWeather && navigator.onLine !== false && !results.some(r => r.weather?.current)) {
                     results = await fetchWeatherFromBestSource(citiesList, { ...requestOptions, forceProbe: true, hedgeDelayMs: 0 });
                 }
                 return results;
