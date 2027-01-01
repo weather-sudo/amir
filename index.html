@@ -26,10 +26,12 @@
     <link rel="preconnect" href="https://air-quality-api.open-meteo.com" crossorigin>
     <link rel="preconnect" href="https://geocoding-api.open-meteo.com" crossorigin>
     <link rel="dns-prefetch" href="https://wttr.in">
-    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700&display=swap" rel="stylesheet"
+        media="print" onload="this.media='all'">
 
     <!-- ✅ برگرداندن Twemoji -->
-    <script src="https://cdn.jsdelivr.net/npm/@twemoji/api@15/dist/twemoji.min.js" crossorigin="anonymous"></script>
+    <script async src="https://cdn.jsdelivr.net/npm/@twemoji/api@15/dist/twemoji.min.js" crossorigin="anonymous"
+        onload="if (document.body) window.twemoji.parse(document.body)"></script>
 
     <script>
         try {
@@ -335,10 +337,6 @@
             width: 100%;
         }
 
-        body:not(.js-loaded) .welcome-screen {
-            display: none !important;
-        }
-
         .ambient-bg {
             position: fixed;
             inset: 0;
@@ -448,6 +446,10 @@
             flex-direction: column;
             gap: 1rem;
             align-items: stretch;
+        }
+
+        body:not(.js-loaded) .app {
+            visibility: hidden;
         }
 
         .header {
@@ -3239,7 +3241,6 @@
             overflow: hidden;
             opacity: 1;
             transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.5s;
-            cursor: pointer;
             contain: strict;
         }
 
@@ -3262,6 +3263,12 @@
             text-align: center;
             padding: 2rem;
             max-width: 90vw;
+            animation: welcomeEnter 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        @keyframes welcomeEnter {
+            from { transform: translateY(12px); }
+            to { transform: translateY(0); }
         }
 
         .welcome-icon-wrap {
@@ -3272,8 +3279,6 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            opacity: 0;
-            animation: welcomeFadeScale 1s cubic-bezier(0.22, 1, 0.36, 1) 0.3s forwards;
             font-size: clamp(2.8rem, 7vw, 4.5rem);
         }
 
@@ -3299,48 +3304,17 @@
             justify-content: center;
         }
 
-        @keyframes welcomeFadeScale {
-            from {
-                opacity: 0;
-                transform: scale(0.6) translateY(20px);
-            }
-
-            to {
-                opacity: 1;
-                transform: scale(1) translateY(0);
-            }
-        }
-
         .welcome-title {
             font-size: clamp(2.5rem, 9vw, 6rem);
             font-weight: 700;
-            background: linear-gradient(135deg, #ffffff 0%, #e0f2fe 40%, #38bdf8 100%);
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
+            color: #f8fafc;
             margin-bottom: 1rem;
-            opacity: 0;
-            animation: welcomeSubIn 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.55s forwards;
         }
 
         .welcome-subtitle {
             font-size: clamp(0.95rem, 2.5vw, 1.4rem);
             color: rgba(226, 232, 240, 0.75);
             margin-bottom: 2rem;
-            opacity: 0;
-            animation: welcomeSubIn 1s cubic-bezier(0.22, 1, 0.36, 1) 0.9s forwards;
-        }
-
-        @keyframes welcomeSubIn {
-            from {
-                opacity: 0;
-                transform: translateY(15px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
         }
 
         .welcome-loader {
@@ -3350,8 +3324,7 @@
             border-radius: 2px;
             overflow: hidden;
             position: relative;
-            opacity: 0;
-            animation: welcomeSubIn 0.6s ease 1.25s forwards;
+            opacity: 1;
         }
 
         .welcome-loader-fill {
@@ -3359,27 +3332,27 @@
             top: 0;
             left: 0;
             height: 100%;
-            width: 0%;
+            width: 100%;
             background: linear-gradient(90deg, #38bdf8, #22d3ee, #7dd3fc);
-            animation: welcomeLoaderFill 1.2s cubic-bezier(0.4, 0, 0.2, 1) 1.35s forwards;
+            opacity: 0.45;
+            animation: welcomeLoaderPulse 1.3s ease-in-out infinite alternate;
         }
 
-        @keyframes welcomeLoaderFill {
-            0% {
-                width: 0%;
+        @keyframes welcomeLoaderPulse {
+            to { opacity: 1; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .welcome-icon-wrap,
+            .welcome-title,
+            .welcome-subtitle,
+            .welcome-loader,
+            .welcome-loader-fill,
+            .welcome-content {
+                animation: none !important;
+                opacity: 1;
             }
 
-            40% {
-                width: 45%;
-            }
-
-            70% {
-                width: 75%;
-            }
-
-            100% {
-                width: 100%;
-            }
         }
 
         .cookie-banner {
@@ -3769,6 +3742,20 @@
 
 <body>
 
+    <div id="welcomeScreen" class="welcome-screen" role="status" aria-live="polite" aria-hidden="false">
+        <div class="welcome-content">
+            <div class="welcome-icon-wrap">
+                <div class="welcome-icon-glow"></div>
+                <div class="welcome-icon">🌤️</div>
+            </div>
+            <h1 class="welcome-title"><span data-i18n="welcome_title">Welcome</span></h1>
+            <p class="welcome-subtitle" data-i18n="welcome_subtitle">to Weather & Air Quality</p>
+            <div class="welcome-loader" aria-hidden="true">
+                <div class="welcome-loader-fill"></div>
+            </div>
+        </div>
+    </div>
+
     <div id="toastContainer" class="toast-container"></div>
 
     <div id="aqiModal" class="modal-overlay">
@@ -3791,27 +3778,13 @@
         </div>
     </div>
 
-    <div id="welcomeScreen" class="welcome-screen" aria-hidden="true">
-        <div class="welcome-content">
-            <div class="welcome-icon-wrap">
-                <div class="welcome-icon-glow"></div>
-                <div class="welcome-icon">🌤️</div>
-            </div>
-            <h1 class="welcome-title"><span data-i18n="welcome_title">Welcome</span></h1>
-            <p class="welcome-subtitle" data-i18n="welcome_subtitle">to Weather & Air Quality</p>
-            <div class="welcome-loader">
-                <div class="welcome-loader-fill"></div>
-            </div>
-        </div>
-    </div>
-
     <div class="ambient-bg" aria-hidden="true">
         <div class="ambient-orb orb-1"></div>
         <div class="ambient-orb orb-2"></div>
         <div class="ambient-orb orb-3"></div>
     </div>
 
-    <div class="app">
+    <div class="app" aria-hidden="true">
         <header class="header">
             <div class="title">
                 <h1><span class="title-icon" aria-hidden="true">🌤️</span> <span data-i18n="app_title">Weather & Air
@@ -3857,10 +3830,12 @@
             <section id="tab-weather" class="tab-panel active">
                 <div class="search-wrapper" id="searchWrapper">
                     <div class="search-box">
-                        <input type="text" id="citySearch" placeholder="Type a city and press Enter..."
-                            autocomplete="off" spellcheck="false" data-i18n-placeholder="search_placeholder">
+                        <input type="text" id="citySearch" placeholder="Enter your city..."
+                            autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list"
+                            aria-controls="suggestions" aria-expanded="false" data-i18n-placeholder="search_placeholder">
                     </div>
-                    <div id="suggestions" class="suggestions"></div>
+                    <div id="suggestions" class="suggestions" role="listbox" aria-label="City suggestions"
+                        data-i18n-aria-label="city_suggestions"></div>
                 </div>
 
                 <div id="errorBanner" class="banner error">
@@ -4534,31 +4509,45 @@
             return query;
         }
 
-        const WELCOME_KEY = 'welcome_shown_v1';
-        const WELCOME_TOTAL_DURATION = 3500;
         const WELCOME_FADE_DURATION = 500;
+        const WELCOME_MIN_DURATION = 800;
+        const WELCOME_MAX_WAIT = 2800;
         function initWelcomeScreen() {
             const welcomeEl = document.getElementById('welcomeScreen');
-            if (!welcomeEl) return;
-            let alreadyShown = false;
-            try { alreadyShown = localStorage.getItem(WELCOME_KEY) === '1' || sessionStorage.getItem(WELCOME_KEY) === '1'; } catch (e) { }
-            if (alreadyShown) { welcomeEl.classList.add('gone'); welcomeEl.setAttribute('aria-hidden', 'true'); return; }
+            if (!welcomeEl) return () => { };
+            const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const startedAt = performance.now();
             welcomeEl.setAttribute('aria-hidden', 'false');
-            try { localStorage.setItem(WELCOME_KEY, '1'); } catch (e) { }
-            try { sessionStorage.setItem(WELCOME_KEY, '1'); } catch (e) { }
             const originalOverflow = document.body.style.overflow;
             document.body.style.overflow = 'hidden';
-            let finished = false;
-            const finish = () => {
-                if (finished) return; finished = true;
-                welcomeEl.classList.add('hidden');
-                setTimeout(() => { welcomeEl.classList.add('gone'); welcomeEl.setAttribute('aria-hidden', 'true'); document.body.style.overflow = originalOverflow || ''; }, WELCOME_FADE_DURATION);
+            let finishRequested = false;
+            let fadeFallback = null;
+            const restoreApp = () => {
+                if (!welcomeEl.classList.contains('hidden')) return;
+                if (fadeFallback) clearTimeout(fadeFallback);
+                welcomeEl.classList.add('gone');
+                welcomeEl.setAttribute('aria-hidden', 'true');
+                document.querySelector('.app')?.setAttribute('aria-hidden', 'false');
+                document.body.style.overflow = originalOverflow;
             };
-            setTimeout(finish, WELCOME_TOTAL_DURATION);
-            welcomeEl.addEventListener('click', finish);
-            welcomeEl.addEventListener('touchstart', finish, { passive: true });
+            const finish = () => {
+                if (finishRequested) return;
+                finishRequested = true;
+                clearTimeout(maxWait);
+                const minDuration = reducedMotion ? 180 : WELCOME_MIN_DURATION;
+                const remaining = Math.max(0, minDuration - (performance.now() - startedAt));
+                setTimeout(() => {
+                    welcomeEl.classList.add('hidden');
+                    welcomeEl.addEventListener('transitionend', (event) => {
+                        if (event.target === welcomeEl) restoreApp();
+                    }, { once: true });
+                    fadeFallback = setTimeout(restoreApp, reducedMotion ? 20 : WELCOME_FADE_DURATION + 100);
+                }, remaining);
+            };
+            const maxWait = setTimeout(finish, WELCOME_MAX_WAIT);
+            return finish;
         }
-        initWelcomeScreen();
+        const finishWelcomeScreen = initWelcomeScreen();
 
         const I18N = {
             en: {
@@ -4568,7 +4557,7 @@
                 network_error: 'Network Error:', network_error_desc: 'Could not reach weather service.',
                 note: 'Note:', disclaimer_text: 'Weather data is sourced from Open-Meteo and may differ slightly from other providers.',
                 next: 'Next:', add: 'Add', retry: 'Retry', no_data: 'No data', fetch_failed: 'Fetch failed',
-                search_placeholder: 'Type a city and press Enter...', searching: 'Searching…',
+                search_placeholder: 'Enter your city...', city_suggestions: 'City suggestions', searching: 'Searching…',
                 no_cities_found: 'No cities found', search_failed: 'Search failed. Try again.',
                 no_cities_aqi: 'Add cities to see their air quality',
                 settings_appearance: 'Appearance', settings_language: 'Language', settings_units: 'Units',
@@ -4718,7 +4707,7 @@
                 network_error_desc: 'دسترسی به سرویس آب‌وهوا ممکن نشد.', note: 'توجه:',
                 disclaimer_text: 'داده‌های آب‌وهوا از Open-Meteo گرفته می‌شود و ممکن است با سایر سرویس‌ها تفاوت جزئی داشته باشد.',
                 next: 'بعدی:', add: 'افزودن', retry: 'تلاش مجدد', no_data: 'داده‌ای نیست', fetch_failed: 'دریافت ناموفق',
-                search_placeholder: 'نام شهر را بنویسید و Enter بزنید...', searching: 'در حال جستجو…',
+                search_placeholder: 'شهر خود را وارد کنید...', city_suggestions: 'پیشنهادهای شهر', searching: 'در حال جستجو…',
                 no_cities_found: 'شهری پیدا نشد', search_failed: 'جستجو ناموفق. دوباره تلاش کنید.',
                 no_cities_aqi: 'برای دیدن کیفیت هوا، شهر اضافه کنید',
                 settings_appearance: 'ظاهر', settings_language: 'زبان', settings_units: 'واحدها',
@@ -4927,6 +4916,11 @@
                 for (let i = 0; i < phEls.length; i++) {
                     const el = phEls[i]; const key = el.getAttribute('data-i18n-placeholder'); const txt = t(key);
                     if (txt && el.placeholder !== txt) el.placeholder = txt;
+                }
+                const ariaLabelEls = document.querySelectorAll('[data-i18n-aria-label]');
+                for (let i = 0; i < ariaLabelEls.length; i++) {
+                    const el = ariaLabelEls[i]; const key = el.getAttribute('data-i18n-aria-label'); const txt = t(key);
+                    if (txt && el.getAttribute('aria-label') !== txt) el.setAttribute('aria-label', txt);
                 }
                 updateIntervalLabel();
                 updateLastUpdateLabel();
@@ -5543,10 +5537,11 @@
 
         function renderSuggestions(results) {
             results = sortResultsIranFirst(results); currentSuggestions = results; activeSuggestionIndex = -1; suggestionsEl.innerHTML = '';
-            if (!results || results.length === 0) { suggestionsEl.innerHTML = `<div class="suggestions-empty">${t('no_cities_found')}</div>`; suggestionsEl.classList.add('visible'); return; }
+            if (!results || results.length === 0) { suggestionsEl.innerHTML = `<div class="suggestions-empty">${t('no_cities_found')}</div>`; suggestionsEl.classList.add('visible'); searchInput.setAttribute('aria-expanded', 'true'); searchInput.removeAttribute('aria-activedescendant'); return; }
             const frag = document.createDocumentFragment();
             results.forEach((r, index) => {
                 const item = document.createElement('div'); item.className = 'suggestion-item'; item.dataset.index = index;
+                item.id = `city-suggestion-${index}`; item.setAttribute('role', 'option'); item.setAttribute('aria-selected', 'false');
                 const admin = r.admin1 || r.admin2 || r.admin || ''; const country = r.country || '';
                 item.innerHTML = `
                     <div class="suggestion-left">
@@ -5563,14 +5558,30 @@
                 frag.appendChild(item);
             });
             suggestionsEl.appendChild(frag); suggestionsEl.classList.add('visible');
+            searchInput.setAttribute('aria-expanded', 'true');
+            searchInput.removeAttribute('aria-activedescendant');
             safeTwemoji(suggestionsEl);
         }
 
-        function hideSuggestions() { if (!suggestionsEl.classList.contains('visible')) return; suggestionsEl.classList.remove('visible'); suggestionsEl.innerHTML = ''; activeSuggestionIndex = -1; currentSuggestions = []; }
+        function hideSuggestions() {
+            if (!suggestionsEl.classList.contains('visible')) return;
+            suggestionsEl.classList.remove('visible'); suggestionsEl.innerHTML = '';
+            activeSuggestionIndex = -1; currentSuggestions = [];
+            searchInput.setAttribute('aria-expanded', 'false');
+            searchInput.removeAttribute('aria-activedescendant');
+        }
         function updateActiveSuggestion() {
             const items = suggestionsEl.querySelectorAll('.suggestion-item');
-            items.forEach((el, i) => el.classList.toggle('active', i === activeSuggestionIndex));
-            if (activeSuggestionIndex >= 0 && items[activeSuggestionIndex]) items[activeSuggestionIndex].scrollIntoView({ block: 'nearest' });
+            items.forEach((el, i) => {
+                const active = i === activeSuggestionIndex;
+                el.classList.toggle('active', active);
+                el.setAttribute('aria-selected', String(active));
+            });
+            const active = items[activeSuggestionIndex];
+            if (active) {
+                searchInput.setAttribute('aria-activedescendant', active.id);
+                active.scrollIntoView({ block: 'nearest' });
+            } else searchInput.removeAttribute('aria-activedescendant');
         }
 
         async function selectSuggestion(index) {
@@ -5707,10 +5718,18 @@
 
         searchInput.addEventListener('input', () => {
             const q = searchInput.value.trim(); clearTimeout(suggestDebounce);
+            if (suggestAbort) { suggestAbort.abort(); suggestAbort = null; }
             if (q.length < 2) { hideSuggestions(); return; }
             const localResults = searchLocalIran(q);
             if (localResults.length > 0) renderSuggestions(localResults);
-            else { suggestionsEl.innerHTML = `<div class="suggestions-loading">${t('searching')}</div>`; suggestionsEl.classList.add('visible'); }
+            else {
+                currentSuggestions = [];
+                activeSuggestionIndex = -1;
+                suggestionsEl.innerHTML = `<div class="suggestions-loading">${t('searching')}</div>`;
+                suggestionsEl.classList.add('visible');
+                searchInput.setAttribute('aria-expanded', 'true');
+                searchInput.removeAttribute('aria-activedescendant');
+            }
             const debounceMs = Core.device.isMobile ? 200 : 120;
             suggestDebounce = setTimeout(async () => {
                 try {
@@ -5740,7 +5759,11 @@
                         }
                         renderSuggestions(merged);
                     }
-                } catch (err) { if (err.name !== 'AbortError' && localResults.length === 0) suggestionsEl.innerHTML = `<div class="suggestions-empty">${t('search_failed')}</div>`; }
+                } catch (err) {
+                    if (searchInput.value.trim() === q && err.name !== 'AbortError' && localResults.length === 0) {
+                        suggestionsEl.innerHTML = `<div class="suggestions-empty">${t('search_failed')}</div>`;
+                    }
+                }
             }, debounceMs);
         });
 
@@ -7288,13 +7311,13 @@
                 });
             }
 
-            if (hasConsent()) {
+            const cacheHydration = hasConsent() ? (async () => {
                 const cacheResult = await cacheGet('weather-data');
-                if (cacheResult && cacheResult.data) {
+                if (!weatherCache && cacheResult && cacheResult.data) {
                     weatherCache = cacheResult.data;
                     renderCards(weatherCache);
                     lastFetchTimestamp = cacheResult.cachedAt || 0; Core.state.cacheHits++;
-                } else {
+                } else if (!weatherCache) {
                     const sc = loadWeatherCacheFromStorage();
                     if (sc && sc.data) {
                         weatherCache = sc.data;
@@ -7302,9 +7325,16 @@
                         lastFetchTimestamp = sc.timestamp || 0; Core.state.cacheHits++;
                     }
                 }
-            }
+            })() : Promise.resolve();
             if (!getConsent()) setTimeout(showCookieBanner, 800);
-            if (!document.hidden) updateAll(true);
+            const initialRefresh = !document.hidden ? updateAll(true) : Promise.resolve();
+            let startupTimeout;
+            await Promise.race([
+                Promise.allSettled([cacheHydration, initialRefresh]),
+                new Promise(resolve => { startupTimeout = setTimeout(resolve, WELCOME_MAX_WAIT); })
+            ]);
+            clearTimeout(startupTimeout);
+            finishWelcomeScreen();
             startRefreshInterval();
             refreshBtn.addEventListener('click', () => updateAll(true));
 
@@ -7324,7 +7354,12 @@
             if (DEBUG) _log('%c✅ Core initialised', 'color:#22c55e;font-weight:bold');
         }
 
-        init();
+        init().catch(err => {
+            console.error('Application startup failed:', err);
+            errorBanner.classList.add('visible');
+            setStatus('failed');
+            finishWelcomeScreen();
+        });
         /* ============================================================
            Swipe navigation between tabs (weather / air / today / settings)
            - Left swipe (LTR) → next tab  |  Right swipe → previous
