@@ -65,7 +65,6 @@
             --glass-blur: 12px;
             --nav-bg: rgba(30, 41, 59, 0.85);
             --nav-border: rgba(148, 163, 184, 0.15);
-            --cookie-bg: #1e293b;
             --anim-state: running;
         }
 
@@ -82,7 +81,6 @@
             --glass-border: rgba(0, 0, 0, 0.08);
             --nav-bg: rgba(255, 255, 255, 0.9);
             --nav-border: rgba(0, 0, 0, 0.08);
-            --cookie-bg: #ffffff;
         }
 
         html {
@@ -194,8 +192,7 @@
         [data-glass="true"] .modal-content,
         [data-glass="true"] .search-box,
         [data-glass="true"] .bottom-nav,
-        [data-glass="true"] .toast,
-        [data-glass="true"] .cookie-banner {
+        [data-glass="true"] .toast {
             background: var(--glass-bg);
             border-color: var(--glass-border);
             backdrop-filter: blur(var(--glass-blur));
@@ -206,7 +203,6 @@
         [data-glass="true"] .header,
         [data-glass="true"] .modal-content,
         [data-glass="true"] .bottom-nav,
-        [data-glass="true"] .cookie-banner,
         [data-glass="true"] .toast {
             background: var(--glass-bg) !important;
             border-color: var(--glass-border) !important;
@@ -289,7 +285,6 @@
         .setting-btn,
         .color-swatch,
         .nav-item,
-        .cookie-btn,
         .icon-btn,
         .favorite-city-btn,
         .remove-city-btn,
@@ -305,7 +300,6 @@
         .setting-btn:active,
         .color-swatch:active,
         .nav-item:active,
-        .cookie-btn:active,
         .icon-btn:active,
         .favorite-city-btn:active,
         .remove-city-btn:active,
@@ -3476,96 +3470,6 @@
 
         }
 
-        .cookie-banner {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            background: var(--cookie-bg);
-            border-top: 1px solid var(--border);
-            box-shadow: 0 -10px 30px -5px rgba(0, 0, 0, 0.5);
-            padding: 1.25rem;
-            padding-bottom: calc(1.25rem + env(safe-area-inset-bottom));
-            z-index: 9999;
-            transform: translateY(100%);
-            transition: transform 0.4s ease;
-            display: none;
-        }
-
-        .cookie-banner.visible {
-            display: block;
-            transform: translateY(0);
-        }
-
-        .cookie-content {
-            max-width: 1200px;
-            margin: 0 auto;
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 1rem;
-        }
-
-        .cookie-icon {
-            font-size: 1.8rem;
-            flex-shrink: 0;
-            display: flex;
-            align-items: center;
-        }
-
-        .cookie-icon img.emoji {
-            height: 1.8rem;
-            width: 1.8rem;
-            margin: 0;
-        }
-
-        .cookie-text {
-            flex: 1;
-            min-width: 200px;
-        }
-
-        .cookie-text strong {
-            display: block;
-            margin-bottom: 0.35rem;
-            font-size: 0.95rem;
-        }
-
-        .cookie-text p {
-            font-size: 0.82rem;
-            color: var(--text-muted);
-            line-height: 1.5;
-        }
-
-        .cookie-actions {
-            display: flex;
-            gap: 0.6rem;
-            flex-wrap: wrap;
-        }
-
-        .cookie-btn {
-            border: none;
-            padding: 0.7rem 1.25rem;
-            border-radius: 10px;
-            font-family: inherit;
-            font-size: 0.85rem;
-            font-weight: 700;
-            cursor: pointer;
-            min-height: 44px;
-            white-space: nowrap;
-            touch-action: manipulation;
-        }
-
-        .cookie-btn-accept {
-            background: var(--accent);
-            color: #0f172a;
-        }
-
-        .cookie-btn-reject {
-            background: transparent;
-            color: var(--text-muted);
-            border: 1px solid var(--border);
-        }
-
         @media (max-width: 768px) {
             .ambient-bg {
                 display: none !important;
@@ -3596,7 +3500,6 @@
             [data-glass="true"] .search-box,
             [data-glass="true"] .bottom-nav,
             [data-glass="true"] .toast,
-            [data-glass="true"] .cookie-banner,
             [data-glass="true"] .modal-content {
                 backdrop-filter: blur(var(--glass-blur)) !important;
                 -webkit-backdrop-filter: blur(var(--glass-blur)) !important;
@@ -3757,7 +3660,6 @@
             .setting-btn:active,
             .color-swatch:active,
             .nav-item:active,
-            .cookie-btn:active,
             .icon-btn:active,
             .favorite-city-btn:active,
             .remove-city-btn:active,
@@ -4287,10 +4189,9 @@
                             </div>
                         </div>
                         <div class="setting-row">
-                            <div class="setting-label">
-                                <div class="setting-label-main" data-i18n="cookie_settings">Cookie Settings</div>
-                            </div>
-                            <button class="setting-btn" id="cookieSettingsBtn" data-i18n="manage">Manage</button>
+                            <a class="setting-btn" href="https://weather-sudo.github.io/info/" target="_blank"
+                                rel="noopener noreferrer" data-i18n="about_me"
+                                style="text-decoration: none; display: inline-block;">About me</a>
                         </div>
                         <div class="setting-row">
                             <div class="setting-label">
@@ -4323,22 +4224,6 @@
             <span class="nav-label" data-i18n="nav_settings">Settings</span>
         </button>
     </nav>
-
-    <div id="cookieBanner" class="cookie-banner">
-        <div class="cookie-content">
-            <div class="cookie-icon">🍪</div>
-            <div class="cookie-text">
-                <strong data-i18n="cookie_title">We use cookies</strong>
-                <p data-i18n="cookie_desc">We use cookies to remember your preferences and cache weather data.</p>
-            </div>
-            <div class="cookie-actions">
-                <button id="cookieAccept" class="cookie-btn cookie-btn-accept" data-i18n="cookie_accept">Accept
-                    all</button>
-                <button id="cookieReject" class="cookie-btn cookie-btn-reject" data-i18n="cookie_reject">Reject
-                    non-essential</button>
-            </div>
-        </div>
-    </div>
 
     <script>
         (function () {
@@ -4469,7 +4354,7 @@
         document.addEventListener('pointerdown', (e) => {
             if (!e.isPrimary) return;
             const control = e.target.closest(
-                'button, a.setting-btn, .setting-btn, .color-swatch, .nav-item, .cookie-btn, .icon-btn, .favorite-city-btn, .remove-city-btn, .aqi-info-btn, .close-modal'
+                'button, a.setting-btn, .setting-btn, .color-swatch, .nav-item, .icon-btn, .favorite-city-btn, .remove-city-btn, .aqi-info-btn, .close-modal'
             );
             if (control && !control.disabled) haptic(8);
         }, { passive: true });
@@ -4478,8 +4363,7 @@
         function loadAQIHistory() { try { const raw = storeGet(AQI_HISTORY_KEY); return raw ? JSON.parse(raw) : {}; } catch (e) { return {}; } }
         function saveAQIHistory(history) {
             const value = JSON.stringify(history);
-            try { localStorage.setItem(AQI_HISTORY_KEY, value); } catch (e) { }
-            memoryStore[AQI_HISTORY_KEY] = value;
+            storeSet(AQI_HISTORY_KEY, value);
         }
         function updateAQIHistory(city, currentAQI) {
             if (currentAQI == null) return;
@@ -4692,7 +4576,7 @@
                 min30: '30 min', hour1: '1 hour', hours2: '2 hours', hours6: '6 hours',
                 background_refresh: 'Background Refresh', background_refresh_desc: 'Keep refreshing when tab is hidden',
                 ambient_animation: 'Ambient Background', ambient_animation_desc: 'Floating orbs in background',
-                telegram: 'App Telegram Channel', cookie_settings: 'Cookie Settings', manage: 'Manage', created_by: 'Created by',
+                telegram: 'App Telegram Channel', about_me: 'About me', created_by: 'Created by',
                 nav_weather: 'Weather', nav_air: 'Air Quality', nav_today: 'How’s today?', nav_settings: 'Settings',
                 today_empty_title: 'Choose a city for your daily plan',
                 today_empty_text: 'First, add your city in Weather if it is not already listed. Then, in Settings, open Location & Data and choose it as your Default City.',
@@ -4817,8 +4701,6 @@
                 today_updated_hours: 'Updated {count} hr ago',
                 today_cached: 'Showing saved forecast',
                 today_source: 'This local planner ranks hourly temperature, rain, and wind; outdoor activity also checks the latest AQI. Recommendations refresh with the forecast.',
-                cookie_title: 'We use cookies', cookie_desc: 'We use cookies to remember your preferences and cache weather data.',
-                cookie_accept: 'Accept all', cookie_reject: 'Reject non-essential',
                 good: 'Good', fair: 'Fair', moderate: 'Moderate', poor: 'Poor', very_poor: 'Very Poor', hazardous: 'Hazardous',
                 aqi: 'AQI', dew_point: 'Dew Point', fetching_city: 'Fetching…', city_not_found: 'City not found. Try another name.',
                 pin: 'Pin', unpin: 'Unpin', accent_color: 'Accent Color', accent_color_desc: 'Pick your theme color',
@@ -4879,7 +4761,7 @@
                 min30: '۳۰ دقیقه', hour1: '۱ ساعت', hours2: '۲ ساعت', hours6: '۶ ساعت',
                 background_refresh: 'رفرش در پس‌زمینه', background_refresh_desc: 'وقتی تب مخفی‌ه هم رفرش کنه',
                 ambient_animation: 'پس‌زمینه متحرک', ambient_animation_desc: 'گوی‌های شناور در پس‌زمینه',
-                telegram: 'کانال تلگرام برنامه', cookie_settings: 'تنظیمات کوکی', manage: 'مدیریت', created_by: 'ساخته‌شده توسط',
+                telegram: 'کانال تلگرام برنامه', about_me: 'درباره من', created_by: 'ساخته‌شده توسط',
                 nav_weather: 'آب‌وهوا', nav_air: 'کیفیت هوا', nav_today: 'امروز هوا چطوره؟', nav_settings: 'تنظیمات',
                 today_empty_title: 'برای برنامهٔ امروز، شهر پیش‌فرض را انتخاب کن',
                 today_empty_text: 'اول شهر موردنظرت را در بخش «آب‌وهوا» اضافه کن؛ اگر از قبل در فهرست است، لازم نیست دوباره اضافه‌اش کنی. بعد در «تنظیمات»، بخش «موقعیت و داده» را باز کن و همان شهر را در «شهر پیش‌فرض» انتخاب کن.',
@@ -5004,9 +4886,6 @@
                 today_updated_hours: '{count} ساعت پیش به‌روز شد',
                 today_cached: 'نمایش پیش‌بینی ذخیره‌شده',
                 today_source: 'این برنامه‌ریز محلی دمای ساعتی، بارش و باد را بررسی می‌کند؛ برای فعالیت بیرون، آخرین AQI را هم در نظر می‌گیرد. پیشنهادها با پیش‌بینی تازه می‌شوند.',
-                cookie_title: 'ما از کوکی استفاده می‌کنیم',
-                cookie_desc: 'ما از کوکی برای به‌خاطر سپردن تنظیمات و کش کردن داده استفاده می‌کنیم.',
-                cookie_accept: 'پذیرش همه', cookie_reject: 'رد غیرضروری',
                 good: 'خوب', fair: 'قابل قبول', moderate: 'متوسط', poor: 'ضعیف', very_poor: 'خیلی ضعیف', hazardous: 'خطرناک',
                 aqi: 'شاخص', dew_point: 'شبنم', fetching_city: 'در حال دریافت…', city_not_found: 'شهر پیدا نشد. نام دیگری امتحان کنید.',
                 pin: 'پین', unpin: 'برداشتن پین', accent_color: 'رنگ اصلی', accent_color_desc: 'رنگ تم خود را انتخاب کنید',
@@ -5142,21 +5021,20 @@
 
         function loadFavorites() {
             try {
-                const raw = localStorage.getItem(FAVORITES_KEY) || storeGet(FAVORITES_KEY);
+                const raw = storeGet(FAVORITES_KEY);
                 if (raw) { const parsed = JSON.parse(raw); favorites = Array.isArray(parsed) ? parsed.filter(v => typeof v === 'string') : []; }
             } catch (e) { favorites = []; }
             return favorites;
         }
         function saveFavorites() {
             const value = JSON.stringify(favorites);
-            try { localStorage.setItem(FAVORITES_KEY, value); } catch (e) { }
-            memoryStore[FAVORITES_KEY] = value;
+            storeSet(FAVORITES_KEY, value);
         }
         function isFavorite(cityName) { return favorites.includes(cityName); }
         function toggleFavorite(cityName) { if (isFavorite(cityName)) favorites = favorites.filter(n => n !== cityName); else favorites.push(cityName); saveFavorites(); }
 
-        function loadSettings() { try { const raw = localStorage.getItem(SETTINGS_KEY); if (raw) settings = { ...DEFAULT_SETTINGS, ...JSON.parse(raw) }; } catch (e) { } return settings; }
-        function saveSettings() { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) { } }
+        function loadSettings() { try { const raw = storeGet(SETTINGS_KEY); if (raw) settings = { ...DEFAULT_SETTINGS, ...JSON.parse(raw) }; } catch (e) { } return settings; }
+        function saveSettings() { storeSet(SETTINGS_KEY, JSON.stringify(settings)); }
         let saveSettingsTimer = null;
         function saveSettingsDebounced() { clearTimeout(saveSettingsTimer); saveSettingsTimer = setTimeout(saveSettings, 300); }
 
@@ -5465,11 +5343,10 @@
         const WTTR_API = 'https://wttr.in';
         const MAX_HIDDEN_BEFORE_REFRESH_MS = 30 * 60 * 1000;
 
-        const COOKIE_CONSENT_KEY = 'iran_weather_cookie_consent';
-        const COOKIE_CITIES_KEY = 'iran_weather_cities';
-        const COOKIE_CACHE_KEY = 'iran_weather_cache';
-        const COOKIE_SEARCH_CACHE_KEY = 'iran_weather_search_cache';
-        const COOKIE_DAYS = 365;
+        const CITIES_STORAGE_KEY = 'iran_weather_cities';
+        const WEATHER_STORAGE_KEY = 'iran_weather_cache';
+        const SEARCH_CACHE_STORAGE_KEY = 'iran_weather_search_cache';
+        const LEGACY_COOKIE_CONSENT_KEY = 'iran_weather_cookie_consent';
 
         const CACHE_NAME = 'iran-weather-cache-v7';
         const CACHE_API_PREFIX = 'api-cache:';
@@ -5503,32 +5380,60 @@
         }
 
         const memoryStore = Object.create(null);
-        function setCookie(name, value, days = COOKIE_DAYS) { try { const expires = new Date(Date.now() + days * 864e5).toUTCString(); document.cookie = `${name}=${encodeURIComponent(value)}; expires=${expires}; path=/; SameSite=Lax`; } catch (e) { } }
-        function getCookie(name) { try { const match = document.cookie.match(new RegExp('(?:^|; )' + name.replace(/([.$?*|{}()[\]\\/+^])/g, '\\$1') + '=([^;]*)')); return match ? decodeURIComponent(match[1]) : null; } catch (e) { return null; } }
-        function deleteCookie(name) { try { document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; SameSite=Lax`; } catch (e) { } }
+        const LEGACY_COOKIE_STORAGE_KEYS = new Set([
+            SETTINGS_KEY, FAVORITES_KEY, AQI_HISTORY_KEY, CITIES_STORAGE_KEY,
+            WEATHER_STORAGE_KEY, SEARCH_CACHE_STORAGE_KEY
+        ]);
+
+        function readLegacyCookie(name) {
+            try {
+                const entry = document.cookie.split(/;\s*/).find(cookie => cookie.startsWith(`${name}=`));
+                return entry ? decodeURIComponent(entry.slice(name.length + 1)) : null;
+            } catch (e) { return null; }
+        }
+
+        function deleteLegacyCookie(name) {
+            try { document.cookie = `${name}=; Max-Age=0; path=/; SameSite=Lax`; } catch (e) { }
+        }
 
         function storeGet(key) {
             try { const ls = localStorage.getItem(key); if (ls !== null && ls !== '') return ls; } catch (e) { }
-            const c = getCookie(key); if (c !== null && c !== '') return c;
             try { const ss = sessionStorage.getItem(key); if (ss !== null && ss !== '') return ss; } catch (e) { }
             if (key in memoryStore) return memoryStore[key];
+            if (LEGACY_COOKIE_STORAGE_KEYS.has(key)) return readLegacyCookie(key);
             return null;
         }
-        function storeSet(key, value, days = COOKIE_DAYS) {
+        function storeSet(key, value) {
             memoryStore[key] = value;
             try { localStorage.setItem(key, value); } catch (e) { }
-            if (String(value).length < 3000) setCookie(key, value, days);
             try { sessionStorage.setItem(key, value); } catch (e) { }
         }
-        function storeDelete(key) { delete memoryStore[key]; try { localStorage.removeItem(key); } catch (e) { } deleteCookie(key); try { sessionStorage.removeItem(key); } catch (e) { } }
+        function storeDelete(key) {
+            delete memoryStore[key];
+            try { localStorage.removeItem(key); } catch (e) { }
+            try { sessionStorage.removeItem(key); } catch (e) { }
+            if (LEGACY_COOKIE_STORAGE_KEYS.has(key) || key === LEGACY_COOKIE_CONSENT_KEY) deleteLegacyCookie(key);
+        }
 
-        function getConsent() { const raw = storeGet(COOKIE_CONSENT_KEY); if (raw === 'accepted' || raw === 'rejected') return raw; return null; }
-        function setConsent(v) { storeSet(COOKIE_CONSENT_KEY, v, COOKIE_DAYS); }
-        function hasConsent() { return getConsent() === 'accepted'; }
+        function migrateLegacyCookieStorage() {
+            for (const key of [...LEGACY_COOKIE_STORAGE_KEYS, LEGACY_COOKIE_CONSENT_KEY]) {
+                const value = readLegacyCookie(key);
+                if (value === null) continue;
+                if (key === LEGACY_COOKIE_CONSENT_KEY) {
+                    deleteLegacyCookie(key);
+                    continue;
+                }
+                try {
+                    if (localStorage.getItem(key) === null) localStorage.setItem(key, value);
+                    deleteLegacyCookie(key);
+                } catch (e) { }
+            }
+        }
+        migrateLegacyCookieStorage();
 
         const cacheSupported = (() => { try { return typeof caches !== 'undefined' && caches !== null; } catch (e) { return false; } })();
         async function cachePut(key, data) {
-            if (!cacheSupported || !hasConsent()) return;
+            if (!cacheSupported) return;
             try {
                 const cache = await caches.open(CACHE_NAME);
                 const response = new Response(JSON.stringify(data), { headers: { 'Content-Type': 'application/json', 'X-Cached-At': String(Date.now()) } });
@@ -5536,7 +5441,7 @@
             } catch (e) { }
         }
         async function cacheGet(key) {
-            if (!cacheSupported || !hasConsent()) return null;
+            if (!cacheSupported) return null;
             try {
                 const cache = await caches.open(CACHE_NAME);
                 const response = await cache.match(CACHE_API_PREFIX + key);
@@ -5546,18 +5451,6 @@
                 return { data, cachedAt };
             } catch (e) { return null; }
         }
-
-        function showCookieBanner() { const banner = document.getElementById('cookieBanner'); banner.style.display = 'block'; void banner.offsetHeight; requestAnimationFrame(() => banner.classList.add('visible')); }
-        function hideCookieBanner() { const banner = document.getElementById('cookieBanner'); banner.classList.remove('visible'); setTimeout(() => { banner.style.display = 'none'; }, 400); }
-        function acceptCookies() { setConsent('accepted'); hideCookieBanner(); }
-        function rejectCookies() {
-            setConsent('rejected');
-            storeDelete(COOKIE_CACHE_KEY);
-            storeDelete(COOKIE_SEARCH_CACHE_KEY);
-            try { if (cacheSupported) caches.delete(CACHE_NAME).catch(() => { }); } catch (e) { }
-            hideCookieBanner();
-        }
-        function resetCookieConsent() { storeDelete(COOKIE_CONSENT_KEY); setTimeout(showCookieBanner, 100); }
 
         let cities = [...DEFAULT_CITIES];
         let weatherCache = null;
@@ -5578,7 +5471,7 @@
 
         function loadCities() {
             try {
-                const raw = localStorage.getItem(COOKIE_CITIES_KEY) || storeGet(COOKIE_CITIES_KEY);
+                const raw = storeGet(CITIES_STORAGE_KEY);
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     if (Array.isArray(parsed)) {
@@ -5592,14 +5485,12 @@
         }
         function saveCities() {
             const value = JSON.stringify(cities);
-            try { localStorage.setItem(COOKIE_CITIES_KEY, value); } catch (e) { }
-            memoryStore[COOKIE_CITIES_KEY] = value;
+            storeSet(CITIES_STORAGE_KEY, value);
         }
 
         function loadWeatherCacheFromStorage() {
-            if (!hasConsent()) return null;
             try {
-                const raw = storeGet(COOKIE_CACHE_KEY);
+                const raw = storeGet(WEATHER_STORAGE_KEY);
                 if (!raw) return null;
                 const parsed = JSON.parse(raw);
                 if (!parsed || !Array.isArray(parsed.data)) return null;
@@ -5620,7 +5511,6 @@
         }
 
         function saveWeatherCacheToStorage(results) {
-            if (!hasConsent()) return;
             setTimeout(() => {
                 try {
                     const compact = results.map(r => ({
@@ -5632,7 +5522,7 @@
                             utc_offset_seconds: Number.isFinite(r.weather.utc_offset_seconds) ? r.weather.utc_offset_seconds : null
                         } : null
                     }));
-                    storeSet(COOKIE_CACHE_KEY, JSON.stringify({ timestamp: Date.now(), data: compact }), 7);
+                    storeSet(WEATHER_STORAGE_KEY, JSON.stringify({ timestamp: Date.now(), data: compact }));
                 } catch (e) { }
             }, 50);
         }
@@ -5707,18 +5597,17 @@
 
         function loadSearchCache() {
             try {
-                const raw = storeGet(COOKIE_SEARCH_CACHE_KEY); if (!raw) return {};
+                const raw = storeGet(SEARCH_CACHE_STORAGE_KEY); if (!raw) return {};
                 const parsed = JSON.parse(raw); const now = Date.now(); const clean = {};
                 for (const [k, v] of Object.entries(parsed)) { if (v && v.ts && (now - v.ts) < 24 * 3600 * 1000) clean[k] = v; }
                 return clean;
             } catch (e) { return {}; }
         }
         function saveSearchCache(cache) {
-            if (!hasConsent()) return;
             try {
                 const entries = Object.entries(cache);
                 if (entries.length > 50) { entries.sort((a, b) => (b[1].ts || 0) - (a[1].ts || 0)); cache = Object.fromEntries(entries.slice(0, 50)); }
-                storeSet(COOKIE_SEARCH_CACHE_KEY, JSON.stringify(cache), 1);
+                storeSet(SEARCH_CACHE_STORAGE_KEY, JSON.stringify(cache));
             } catch (e) { }
         }
         function getCachedSearch(q) { return loadSearchCache()[`${currentLang}:${q.toLowerCase()}`]?.results || null; }
@@ -7670,10 +7559,6 @@
             finally { addCity.isRunning = false; }
         }
 
-        document.getElementById('cookieAccept').addEventListener('click', acceptCookies);
-        document.getElementById('cookieReject').addEventListener('click', rejectCookies);
-        document.getElementById('cookieSettingsBtn').addEventListener('click', resetCookieConsent);
-
         let hiddenAt = 0;
         document.addEventListener('visibilitychange', () => {
             Core.state.hidden = document.hidden;
@@ -7717,12 +7602,12 @@
 
         setTimeout(() => {
             try {
-                const cacheRaw = storeGet(COOKIE_CACHE_KEY);
+                const cacheRaw = storeGet(WEATHER_STORAGE_KEY);
                 if (cacheRaw) {
                     try {
                         const parsed = JSON.parse(cacheRaw);
-                        if (!parsed || !Array.isArray(parsed.data)) { storeDelete(COOKIE_CACHE_KEY); Core.state.repairs.push({ type: 'cache-corrupt', time: Date.now() }); }
-                    } catch (e) { storeDelete(COOKIE_CACHE_KEY); Core.state.repairs.push({ type: 'cache-parse', time: Date.now() }); }
+                        if (!parsed || !Array.isArray(parsed.data)) { storeDelete(WEATHER_STORAGE_KEY); Core.state.repairs.push({ type: 'cache-corrupt', time: Date.now() }); }
+                    } catch (e) { storeDelete(WEATHER_STORAGE_KEY); Core.state.repairs.push({ type: 'cache-parse', time: Date.now() }); }
                 }
             } catch (e) { }
         }, 3000);
@@ -7748,7 +7633,7 @@
                 });
             }
 
-            const cacheHydration = hasConsent() ? (async () => {
+            const cacheHydration = (async () => {
                 const cacheResult = await cacheGet('weather-data');
                 if (!weatherCache && cacheResult && cacheResult.data) {
                     weatherCache = cacheResult.data;
@@ -7762,8 +7647,7 @@
                         lastFetchTimestamp = sc.timestamp || 0; Core.state.cacheHits++;
                     }
                 }
-            })() : Promise.resolve();
-            if (!getConsent()) setTimeout(showCookieBanner, 800);
+            })();
             const initialRefresh = !document.hidden ? updateAll(true) : Promise.resolve();
             let startupTimeout;
             await Promise.race([
@@ -7846,7 +7730,7 @@
                 if (!el || !el.closest) return true;
                 return !!el.closest(
                     'input, textarea, select, ' +
-                    '.suggestions, .modal-overlay, .bottom-nav, .cookie-banner, ' +
+                    '.suggestions, .modal-overlay, .bottom-nav, ' +
                     '.search-wrapper, .nav-pill, .theme-switch'
                 );
             }
