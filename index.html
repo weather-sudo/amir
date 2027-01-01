@@ -287,6 +287,7 @@
         .nav-item,
         .icon-btn,
         .favorite-city-btn,
+        .share-city-btn,
         .remove-city-btn,
         .aqi-info-btn,
         .close-modal,
@@ -302,6 +303,7 @@
         .nav-item:active,
         .icon-btn:active,
         .favorite-city-btn:active,
+        .share-city-btn:active,
         .remove-city-btn:active,
         .aqi-info-btn:active,
         .close-modal:active {
@@ -1547,13 +1549,13 @@
             justify-content: space-between;
             align-items: center;
             gap: 0.5rem;
-            padding-right: 4.5rem;
+            padding-right: 6.9rem;
             min-height: 32px;
         }
 
         [dir="rtl"] .card-header {
             padding-right: 0;
-            padding-left: 4.5rem;
+            padding-left: 6.9rem;
         }
 
         .city-name {
@@ -1758,6 +1760,64 @@
 
         @media (hover: none) {
             .favorite-city-btn {
+                opacity: 1;
+            }
+        }
+
+        .share-city-btn {
+            position: absolute;
+            top: 0.55rem;
+            right: 5.05rem;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: color-mix(in srgb, var(--accent) 16%, transparent);
+            border: 1px solid color-mix(in srgb, var(--accent) 34%, transparent);
+            color: var(--accent);
+            cursor: pointer;
+            display: grid;
+            place-items: center;
+            opacity: 0;
+            transition: opacity 0.2s, background 0.2s, color 0.2s, transform 0.15s;
+            padding: 0;
+            line-height: 1;
+            z-index: 3;
+            touch-action: manipulation;
+        }
+
+        [dir="rtl"] .share-city-btn {
+            right: auto;
+            left: 5.05rem;
+        }
+
+        .share-city-btn svg {
+            width: 15px;
+            height: 15px;
+            display: block;
+            pointer-events: none;
+        }
+
+        .share-city-btn:hover {
+            background: color-mix(in srgb, var(--accent) 28%, transparent);
+            transform: scale(1.12);
+        }
+
+        .card:hover .share-city-btn,
+        .share-city-btn:focus-visible,
+        .favorite-city-btn:focus-visible,
+        .remove-city-btn:focus-visible {
+            opacity: 1;
+        }
+
+        .share-city-btn:focus-visible,
+        .favorite-city-btn:focus-visible,
+        .remove-city-btn:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        @media (hover: none) {
+            .share-city-btn {
                 opacity: 1;
             }
         }
@@ -2080,7 +2140,7 @@
             backface-visibility: hidden;
             contain: layout style;
             content-visibility: auto;
-            contain-intrinsic-size: 120px;
+            contain-intrinsic-size: auto 360px;
         }
 
         body[data-aqi-tint="true"] .aqi-card {
@@ -2285,6 +2345,126 @@
             flex-shrink: 0;
             font-size: 0.85rem;
             line-height: 1.3;
+        }
+
+        .aqi-forecast {
+            margin: 0.85rem 0 0;
+            padding-top: 0.7rem;
+            border-top: 1px dashed var(--border);
+            min-width: 0;
+        }
+
+        .aqi-forecast-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.35rem 0.6rem;
+            flex-wrap: wrap;
+            margin-bottom: 0.35rem;
+        }
+
+        .aqi-forecast-title {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--text);
+            min-width: 0;
+        }
+
+        .aqi-forecast-title svg {
+            width: 15px;
+            height: 15px;
+            flex-shrink: 0;
+            color: var(--aqi-color, var(--accent));
+        }
+
+        .aqi-forecast-range {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.08rem 0.42rem;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: rgba(148, 163, 184, 0.12);
+            font-size: 0.62rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+
+        .aqi-forecast-meta {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-size: 0.66rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+
+        .aqi-forecast-meta b {
+            color: var(--text);
+            font-weight: 700;
+        }
+
+        .aqi-forecast-plot {
+            width: 100%;
+            min-width: 0;
+        }
+
+        .aqi-forecast-plot svg {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+
+        .aqi-forecast-grid {
+            stroke: var(--border);
+            stroke-width: 0.8;
+            stroke-dasharray: 2 3;
+        }
+
+        .aqi-forecast-axis {
+            fill: var(--text-muted);
+            font-size: 8.5px;
+            font-weight: 500;
+        }
+
+        .aqi-forecast-peak {
+            fill: var(--text);
+            font-size: 9.5px;
+            font-weight: 700;
+        }
+
+        .aqi-forecast-line {
+            fill: none;
+            stroke-width: 2.4;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .aqi-forecast-start {
+            stroke: var(--card-bg);
+            stroke-width: 1.8;
+        }
+
+        .aqi-forecast-empty {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            margin-top: 0.75rem;
+            padding-top: 0.65rem;
+            border-top: 1px dashed var(--border);
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .aqi-forecast-empty svg {
+            width: 15px;
+            height: 15px;
+            flex-shrink: 0;
+            opacity: 0.75;
         }
 
         .aqi-ring {
@@ -2498,6 +2678,257 @@
             display: flex;
             flex-direction: column;
             gap: 1rem;
+        }
+
+        .share-modal-content {
+            max-width: 440px;
+            width: 94%;
+            max-height: 92vh;
+        }
+
+        .share-modal-content .modal-close {
+            display: grid;
+            place-items: center;
+            width: 44px;
+            height: 44px;
+            margin: -10px;
+            border-radius: 50%;
+        }
+
+        .share-modal-body {
+            gap: 0.75rem;
+            padding: 1rem 1.15rem 1.15rem;
+        }
+
+        .share-modal-sub {
+            font-size: 0.8rem;
+            line-height: 1.6;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        .share-format-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+        }
+
+        .share-format-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            min-height: 52px;
+            padding: 0.55rem 0.7rem;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: rgba(148, 163, 184, 0.08);
+            color: var(--text);
+            cursor: pointer;
+            text-align: start;
+            font-family: inherit;
+            transition: border-color 0.2s, background 0.2s, transform 0.15s;
+        }
+
+        .share-format-btn:hover {
+            border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+        }
+
+        .share-format-btn:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        .share-format-btn.active {
+            background: color-mix(in srgb, var(--accent) 14%, transparent);
+            border-color: color-mix(in srgb, var(--accent) 58%, transparent);
+            box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 28%, transparent);
+        }
+
+        .share-format-icon {
+            flex-shrink: 0;
+            display: block;
+            border: 2px solid currentColor;
+            border-radius: 4px;
+            opacity: 0.8;
+        }
+
+        .share-format-icon.portrait {
+            width: 20px;
+            height: 32px;
+        }
+
+        .share-format-icon.square {
+            width: 26px;
+            height: 26px;
+        }
+
+        .share-format-copy {
+            display: flex;
+            flex-direction: column;
+            gap: 0.08rem;
+            min-width: 0;
+        }
+
+        .share-format-copy b {
+            font-size: 0.78rem;
+            font-weight: 700;
+            line-height: 1.35;
+        }
+
+        .share-format-copy small {
+            font-size: 0.62rem;
+            color: var(--text-muted);
+            letter-spacing: 0.02em;
+            white-space: nowrap;
+        }
+
+        .share-preview-wrap {
+            position: relative;
+            margin: 0 auto;
+            height: clamp(240px, 44vh, 430px);
+            aspect-ratio: 9 / 16;
+            max-width: 100%;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            background: #0b1220;
+            box-shadow: 0 14px 32px rgba(2, 6, 23, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: height 0.25s ease;
+        }
+
+        .share-modal-content[data-format="square"] .share-preview-wrap {
+            height: clamp(220px, 38vh, 340px);
+            aspect-ratio: 1 / 1;
+        }
+
+        .share-preview-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .share-preview-img[hidden] {
+            display: none;
+        }
+
+        .share-preview-loading {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.65rem;
+            padding: 1rem;
+            text-align: center;
+            font-size: 0.8rem;
+            line-height: 1.6;
+            color: #cbd5e1;
+            background: radial-gradient(circle at 50% 35%, #1e3a5f, #0b1220 75%);
+        }
+
+        .share-preview-loading[hidden] {
+            display: none;
+        }
+
+        .share-preview-loading.error {
+            color: #fca5a5;
+        }
+
+        .share-spinner {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 3px solid rgba(148, 163, 184, 0.25);
+            border-top-color: var(--accent);
+            animation: shareSpin 0.8s linear infinite;
+        }
+
+        @keyframes shareSpin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .share-actions {
+            display: flex;
+            gap: 0.55rem;
+            flex-wrap: wrap;
+        }
+
+        .share-action-btn {
+            flex: 1 1 130px;
+            min-height: 46px;
+            padding: 0.65rem 0.9rem;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 0.86rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            transition: transform 0.15s, background 0.2s, border-color 0.2s, opacity 0.2s;
+            touch-action: manipulation;
+        }
+
+        .share-action-btn.primary {
+            background: var(--accent);
+            color: #06111f;
+            border: 1px solid transparent;
+        }
+
+        .share-action-btn.primary:hover {
+            filter: brightness(1.08);
+        }
+
+        .share-action-btn.secondary {
+            background: rgba(148, 163, 184, 0.1);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .share-action-btn.secondary:hover {
+            border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+        }
+
+        .share-action-btn:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        .share-action-btn:active {
+            transform: scale(0.98);
+        }
+
+        .share-action-btn[disabled] {
+            opacity: 0.55;
+            cursor: not-allowed;
+            transform: none;
+            filter: none;
+        }
+
+        .share-action-btn[hidden] {
+            display: none;
+        }
+
+        @media (max-height: 640px) {
+            .share-modal-sub {
+                display: none;
+            }
+
+            .share-preview-wrap {
+                height: clamp(200px, 40vh, 360px);
+            }
+
+            .share-modal-content[data-format="square"] .share-preview-wrap {
+                height: clamp(190px, 36vh, 300px);
+            }
         }
 
         .city-modal-hero {
@@ -3668,6 +4099,7 @@
             .nav-item:active,
             .icon-btn:active,
             .favorite-city-btn:active,
+            .share-city-btn:active,
             .remove-city-btn:active,
             .aqi-info-btn:active,
             .close-modal:active {
@@ -3804,6 +4236,40 @@
                 <button id="closeCityModal" class="modal-close" aria-label="Close">×</button>
             </div>
             <div class="modal-body" id="cityModalBody"></div>
+        </div>
+    </div>
+
+    <div id="shareModal" class="modal-overlay" role="presentation" aria-hidden="true">
+        <div class="modal-content share-modal-content" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle" data-format="story">
+            <div class="modal-header">
+                <h3 id="shareModalTitle" data-i18n="share_title">Share weather card</h3>
+                <button id="closeShareModal" class="modal-close" type="button" aria-label="Close" data-i18n-aria-label="close">×</button>
+            </div>
+            <div class="modal-body share-modal-body">
+                <p class="share-modal-sub" data-i18n="share_subtitle">Choose a format for Instagram Stories or Telegram.</p>
+                <div class="share-format-tabs" role="group" aria-label="Image format" data-i18n-aria-label="share_format_group">
+                    <button id="shareFormatStory" class="share-format-btn active" type="button" data-share-format="story" aria-pressed="true">
+                        <span class="share-format-icon portrait" aria-hidden="true"></span>
+                        <span class="share-format-copy"><b data-i18n="share_format_story">Instagram Story</b><small>9:16 · 1080×1920</small></span>
+                    </button>
+                    <button id="shareFormatSquare" class="share-format-btn" type="button" data-share-format="square" aria-pressed="false">
+                        <span class="share-format-icon square" aria-hidden="true"></span>
+                        <span class="share-format-copy"><b data-i18n="share_format_square">Telegram / Post</b><small>1:1 · 1080×1080</small></span>
+                    </button>
+                </div>
+                <div class="share-preview-wrap" id="sharePreviewWrap" aria-busy="true">
+                    <img id="sharePreviewImg" class="share-preview-img" alt="" hidden>
+                    <div id="sharePreviewLoading" class="share-preview-loading" role="status" aria-live="polite">
+                        <span class="share-spinner" aria-hidden="true"></span>
+                        <span id="sharePreviewStatus" data-i18n="share_preparing">Preparing image…</span>
+                    </div>
+                </div>
+                <div class="share-actions">
+                    <button id="shareNativeBtn" class="share-action-btn primary" type="button" disabled data-i18n="share_share_btn">Share</button>
+                    <button id="shareDownloadBtn" class="share-action-btn secondary" type="button" disabled data-i18n="share_download_btn">Download image</button>
+                    <button id="shareRetryBtn" class="share-action-btn secondary" type="button" hidden data-i18n="retry">Retry</button>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -4754,6 +5220,21 @@
                 extended_pollutants: 'Extended Pollutants', extended_pollutants_desc: 'Show O₃, NO₂, SO₂, CO, PM1',
                 aqi_trend_setting: 'AQI Trend', aqi_trend_setting_desc: 'Show if AQI is improving or worsening',
                 trend_rising: 'Rising', trend_falling: 'Falling', trend_stable: 'Stable',
+                share_weather: 'Share weather image',
+                share_title: 'Share weather card',
+                share_subtitle: 'Pick a format and share it on Instagram Stories or Telegram.',
+                share_format_group: 'Image format',
+                share_format_story: 'Instagram Story', share_format_square: 'Telegram / Post',
+                share_preparing: 'Preparing image…',
+                share_share_btn: 'Share', share_download_btn: 'Download image',
+                share_failed: 'Could not create the image. Please try again.',
+                share_downloaded: 'Image saved', share_created_by: 'Created by Amir Mohamad',
+                share_image_alt: 'Weather status image for {city}',
+                share_live: 'Live report', share_high: 'High', share_low: 'Low',
+                aqi_forecast_title: 'Air quality trend', aqi_forecast_range: '{hours} hours ahead',
+                aqi_forecast_min: 'Min', aqi_forecast_max: 'Max', aqi_forecast_now: 'Now',
+                aqi_forecast_empty: 'The 48-hour air quality trend is not available for this city yet.',
+                aqi_forecast_aria: 'Air quality trend for the next {hours} hours. Minimum {min}, maximum {max}.',
                 unhealthy_sensitive: 'Unhealthy (Sensitive)', unhealthy: 'Unhealthy', very_unhealthy: 'Very Unhealthy',
                 aqi_legend_title: 'Air Quality Index Guide',
                 legend_desc_us: 'US AQI Scale (0-500)',
@@ -4940,6 +5421,21 @@
                 extended_pollutants: 'آلاینده‌های گسترده', extended_pollutants_desc: 'نمایش O₃، NO₂، SO₂، CO، PM1',
                 aqi_trend_setting: 'روند AQI', aqi_trend_setting_desc: 'نمایش بهبود یا بدتر شدن کیفیت هوا',
                 trend_rising: 'صعودی', trend_falling: 'نزولی', trend_stable: 'ثابت',
+                share_weather: 'اشتراک‌گذاری تصویر هوا',
+                share_title: 'اشتراک‌گذاری تصویر وضعیت هوا',
+                share_subtitle: 'فرمت را انتخاب کن و تصویر را در استوری اینستاگرام یا تلگرام بفرست.',
+                share_format_group: 'فرمت تصویر',
+                share_format_story: 'استوری اینستاگرام', share_format_square: 'تلگرام / پست',
+                share_preparing: 'در حال آماده‌سازی تصویر…',
+                share_share_btn: 'اشتراک‌گذاری', share_download_btn: 'دانلود تصویر',
+                share_failed: 'ساخت تصویر ممکن نشد. دوباره تلاش کن.',
+                share_downloaded: 'تصویر ذخیره شد', share_created_by: 'ساخته‌شده توسط امیر محمد',
+                share_image_alt: 'تصویر وضعیت هوای {city}',
+                share_live: 'گزارش زنده', share_high: 'بیشترین', share_low: 'کمینه',
+                aqi_forecast_title: 'روند کیفیت هوا', aqi_forecast_range: '{hours} ساعت آینده',
+                aqi_forecast_min: 'کمینه', aqi_forecast_max: 'بیشترین', aqi_forecast_now: 'اکنون',
+                aqi_forecast_empty: 'روند ۴۸ ساعتهٔ کیفیت هوا هنوز برای این شهر در دسترس نیست.',
+                aqi_forecast_aria: 'نمودار روند کیفیت هوا برای {hours} ساعت آینده. کمینه {min} و بیشترین {max}.',
                 unhealthy_sensitive: 'ناسالم (گروه‌های حساس)', unhealthy: 'ناسالم', very_unhealthy: 'خیلی ناسالم',
                 aqi_legend_title: 'راهنمای شاخص کیفیت هوا',
                 legend_desc_us: 'مقیاس آمریکایی AQI (0 تا 500)',
@@ -6160,9 +6656,30 @@
             return citiesList.map((city, i) => ({ city, weather: arr[i] || null }));
         }
 
+        function buildAqiForecast(hourly) {
+            const times = Array.isArray(hourly?.time) ? hourly.time : [];
+            const euSeries = Array.isArray(hourly?.european_aqi) ? hourly.european_aqi : [];
+            const usSeries = Array.isArray(hourly?.us_aqi) ? hourly.us_aqi : [];
+            const limit = Math.min(times.length, 48);
+            if (!limit) return null;
+            const normalizeValue = value => value != null && Number.isFinite(Number(value)) ? Math.round(Number(value)) : null;
+            const eu = [];
+            const us = [];
+            let validCount = 0;
+            for (let index = 0; index < limit; index++) {
+                const euValue = normalizeValue(euSeries[index]);
+                const usValue = normalizeValue(usSeries[index]);
+                eu.push(euValue);
+                us.push(usValue);
+                if (euValue != null || usValue != null) validCount++;
+            }
+            if (validCount < 2) return null;
+            return { start: String(times[0]), eu, us };
+        }
+
         async function fetchAQIBatch(citiesList, timeoutMs = Math.min(Core.getFetchTimeout(), FETCH_BUDGET_MS)) {
             const latParam = citiesList.map(c => c.lat).join(','); const lonParam = citiesList.map(c => c.lon).join(',');
-            const params = ['current=european_aqi,us_aqi,pm10,pm2_5,carbon_monoxide,nitrogen_dioxide,sulphur_dioxide,ozone,dust', 'timezone=auto'].join('&');
+            const params = ['current=european_aqi,us_aqi,pm10,pm2_5,carbon_monoxide,nitrogen_dioxide,sulphur_dioxide,ozone,dust', 'hourly=european_aqi,us_aqi', 'forecast_hours=48', 'timezone=auto'].join('&');
             const aqiUrl = `${AQI_API}?latitude=${latParam}&longitude=${lonParam}&${params}`;
             const res = await fetchWithTimeout(aqiUrl, { cache: 'no-store' }, timeoutMs);
             if (res.status === 429) throw new Error('Rate limit'); if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -6180,7 +6697,8 @@
                     no2: cur.nitrogen_dioxide != null ? Math.round(cur.nitrogen_dioxide) : null,
                     so2: cur.sulphur_dioxide != null ? Math.round(cur.sulphur_dioxide) : null,
                     co: cur.carbon_monoxide != null ? Math.round(cur.carbon_monoxide) : null,
-                    dust: cur.dust != null ? Math.round(cur.dust * 10) / 10 : null
+                    dust: cur.dust != null ? Math.round(cur.dust * 10) / 10 : null,
+                    aqiForecast: buildAqiForecast(arr[i]?.hourly)
                 };
             });
         }
@@ -7349,6 +7867,15 @@
                 card.appendChild(inner); return card;
             }
 
+            const shareBtn = document.createElement('button');
+            shareBtn.type = 'button';
+            shareBtn.className = 'share-city-btn';
+            shareBtn.title = t('share_weather');
+            shareBtn.setAttribute('aria-label', t('share_weather'));
+            shareBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 15V3m0 0L8 7m4-4 4 4M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+            shareBtn.addEventListener('click', (e) => { e.stopPropagation(); openShareModal(item); });
+            card.insertBefore(shareBtn, favBtn);
+
             const c = weather.current; const d = weather.daily;
             const icon = WMO_ICONS[c.weather_code] || '❓';
             const animClass = getIconAnimClass(c.weather_code);
@@ -7390,6 +7917,1246 @@
                     <span class="detail-item">🌇 ${t('sunset')} ${numericMarkup(sunset)}</span>
                 </div>${forecastHTML}`;
             card.appendChild(inner); return card;
+        }
+
+        const SHARE_IMAGE_SIZES = {
+            story: { width: 1080, height: 1920 },
+            square: { width: 1080, height: 1080 }
+        };
+        const SHARE_FONT_STACK = "'Vazirmatn', system-ui, -apple-system, 'Segoe UI', sans-serif";
+        const SHARE_APP_NAMES = { en: 'Weather & Air Quality', fa: 'آب‌وهوا و کیفیت هوا' };
+        const SHARE_ACCOUNT = { handle: '@Weather1020', site: 'weather-sudo.github.io/amir' };
+        const SHARE_PALETTES = {
+            clearDay: { top: '#0a3a8a', mid: '#1769c4', bottom: '#64b6f0', glowStrong: 'rgba(255,214,102,0.50)', glowSoft: 'rgba(255,214,102,0.16)', bottomGlow: 'rgba(125,211,252,0.22)' },
+            partlyDay: { top: '#0f356d', mid: '#2a6cb3', bottom: '#86bfe8', glowStrong: 'rgba(255,224,138,0.42)', glowSoft: 'rgba(255,224,138,0.12)', bottomGlow: 'rgba(255,255,255,0.14)' },
+            night: { top: '#050816', mid: '#101936', bottom: '#24346a', glowStrong: 'rgba(165,180,252,0.34)', glowSoft: 'rgba(165,180,252,0.10)', bottomGlow: 'rgba(56,189,248,0.16)' },
+            cloudDay: { top: '#22344b', mid: '#44607f', bottom: '#7f97b1', glowStrong: 'rgba(226,232,240,0.26)', glowSoft: 'rgba(226,232,240,0.08)', bottomGlow: 'rgba(255,255,255,0.12)' },
+            cloudNight: { top: '#0c1424', mid: '#23324a', bottom: '#4b5f79', glowStrong: 'rgba(203,213,225,0.22)', glowSoft: 'rgba(203,213,225,0.07)', bottomGlow: 'rgba(148,163,184,0.16)' },
+            rainDay: { top: '#0c2a46', mid: '#1d4d78', bottom: '#4f86b0', glowStrong: 'rgba(125,211,252,0.34)', glowSoft: 'rgba(125,211,252,0.10)', bottomGlow: 'rgba(56,189,248,0.20)' },
+            rainNight: { top: '#071426', mid: '#12314f', bottom: '#28557d', glowStrong: 'rgba(125,211,252,0.28)', glowSoft: 'rgba(125,211,252,0.08)', bottomGlow: 'rgba(56,189,248,0.15)' },
+            snowDay: { top: '#1e4266', mid: '#4d7ca8', bottom: '#a9cfe9', glowStrong: 'rgba(240,249,255,0.38)', glowSoft: 'rgba(240,249,255,0.12)', bottomGlow: 'rgba(255,255,255,0.18)' },
+            snowNight: { top: '#0d2138', mid: '#264b6e', bottom: '#5f8eb5', glowStrong: 'rgba(224,242,254,0.30)', glowSoft: 'rgba(224,242,254,0.10)', bottomGlow: 'rgba(191,219,254,0.16)' },
+            stormDay: { top: '#121535', mid: '#2c2a63', bottom: '#55498f', glowStrong: 'rgba(196,181,253,0.32)', glowSoft: 'rgba(196,181,253,0.10)', bottomGlow: 'rgba(167,139,250,0.18)' },
+            stormNight: { top: '#080a1d', mid: '#1c1d45', bottom: '#38316f', glowStrong: 'rgba(196,181,253,0.28)', glowSoft: 'rgba(196,181,253,0.08)', bottomGlow: 'rgba(167,139,250,0.16)' },
+            fogDay: { top: '#33485c', mid: '#60758a', bottom: '#9fb0c1', glowStrong: 'rgba(241,245,249,0.28)', glowSoft: 'rgba(241,245,249,0.09)', bottomGlow: 'rgba(255,255,255,0.12)' },
+            fogNight: { top: '#16202e', mid: '#37485c', bottom: '#6c7f94', glowStrong: 'rgba(226,232,240,0.20)', glowSoft: 'rgba(226,232,240,0.07)', bottomGlow: 'rgba(148,163,184,0.15)' }
+        };
+        const shareCardCache = new Map();
+        const shareState = {
+            item: null, format: 'story', entry: null, token: 0, opener: null,
+            prevBodyOverflow: '', lastError: false, loading: false, openedAt: 0
+        };
+        let shareIconPromise = null;
+        let shareFontsPromise = null;
+
+        function getShareKind(code) {
+            const c = Number(code);
+            if (c === 0 || c === 1) return 'clear';
+            if (c === 2) return 'partly';
+            if (c === 3) return 'cloudy';
+            if (c === 45 || c === 48) return 'fog';
+            if ([51, 53, 55, 56, 57].includes(c)) return 'drizzle';
+            if ([61, 63, 65, 66, 67, 80, 81].includes(c)) return 'rain';
+            if (c === 82) return 'storm';
+            if ([71, 73, 75, 77, 85, 86].includes(c)) return 'snow';
+            if ([95, 96, 99].includes(c)) return 'storm';
+            return 'partly';
+        }
+
+        function getSharePalette(kind, isDay) {
+            if (kind === 'clear') return isDay ? SHARE_PALETTES.clearDay : SHARE_PALETTES.night;
+            if (kind === 'partly') return isDay ? SHARE_PALETTES.partlyDay : SHARE_PALETTES.night;
+            if (kind === 'cloudy') return isDay ? SHARE_PALETTES.cloudDay : SHARE_PALETTES.cloudNight;
+            if (kind === 'drizzle' || kind === 'rain') return isDay ? SHARE_PALETTES.rainDay : SHARE_PALETTES.rainNight;
+            if (kind === 'snow') return isDay ? SHARE_PALETTES.snowDay : SHARE_PALETTES.snowNight;
+            if (kind === 'storm') return isDay ? SHARE_PALETTES.stormDay : SHARE_PALETTES.stormNight;
+            if (kind === 'fog') return isDay ? SHARE_PALETTES.fogDay : SHARE_PALETTES.fogNight;
+            return isDay ? SHARE_PALETTES.partlyDay : SHARE_PALETTES.night;
+        }
+
+        function isShareDaytime(weather) {
+            const cur = weather?.current;
+            if (!cur) return true;
+            if (cur.is_day === 0 || cur.is_day === 1) return cur.is_day === 1;
+            const daily = weather?.daily;
+            const sunrise = Array.isArray(daily?.sunrise) ? daily.sunrise[0] : null;
+            const sunset = Array.isArray(daily?.sunset) ? daily.sunset[0] : null;
+            const now = cur.time ? String(cur.time) : '';
+            if (sunrise && sunset && now) return now >= sunrise && now < sunset;
+            const hour = Number(now.slice(11, 13));
+            return Number.isFinite(hour) && now.length >= 13 ? (hour >= 6 && hour < 18) : true;
+        }
+
+        function formatShareDateTime(weather, isFa) {
+            const raw = String(weather?.current?.time || '');
+            const match = raw.match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/);
+            if (!match) return '';
+            const year = Number(match[1]); const month = Number(match[2]); const day = Number(match[3]);
+            let datePart = '';
+            try {
+                const date = new Date(year, month - 1, day);
+                if (!Number.isNaN(date.getTime())) {
+                    datePart = date.toLocaleDateString(isFa ? 'fa-IR' : 'en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+                }
+            } catch (e) { datePart = ''; }
+            const timePart = `${match[4]}:${match[5]}`;
+            return toLatinDigits(datePart ? `${datePart} · ${timePart}` : timePart);
+        }
+
+        function buildShareCardModel(item, format) {
+            const { city, weather } = item;
+            const c = weather?.current;
+            if (!c) throw new Error('Weather data unavailable');
+            const d = weather.daily;
+            const isFa = currentLang === 'fa';
+            const code = Number(c.weather_code);
+            const kind = getShareKind(code);
+            const isDay = isShareDaytime(weather);
+            const temp = convertTemp(c.temperature_2m);
+            const tempText = temp != null ? String(temp) : '—';
+            const unitText = settings.tempUnit === 'F' ? 'F' : 'C';
+            const feels = convertTemp(c.apparent_temperature);
+            const feelsText = feels != null ? `${feels}°${unitText}` : '—';
+            const high = convertTemp(d?.temperature_2m_max?.[0]);
+            const low = convertTemp(d?.temperature_2m_min?.[0]);
+            const highText = high != null ? `${high}°` : '—';
+            const lowText = low != null ? `${low}°` : '—';
+            const humidity = c.relative_humidity_2m != null && Number.isFinite(Number(c.relative_humidity_2m)) ? Math.round(Number(c.relative_humidity_2m)) : null;
+            const wind = convertWind(c.wind_speed_10m);
+            const windText = wind != null ? `${wind} ${windSymbol()}` : '—';
+            const precip = d?.precipitation_probability_max?.[0];
+            const precipText = precip != null && Number.isFinite(Number(precip)) ? `${Math.round(Number(precip))}%` : '—';
+            const uvValue = c.uv_index != null && Number.isFinite(Number(c.uv_index)) ? Number(c.uv_index) : null;
+            const uvText = uvValue != null ? uvValue.toFixed(1) : '—';
+            const pressure = c.pressure_msl != null && Number.isFinite(Number(c.pressure_msl)) ? Math.round(Number(c.pressure_msl)) : null;
+            const pressureText = pressure != null ? `${pressure} hPa` : '—';
+            const visibility = c.visibility != null && Number.isFinite(Number(c.visibility)) ? (Number(c.visibility) / 1000).toFixed(1) : null;
+            const visibilityText = visibility != null ? `${visibility} km` : '—';
+            const sunrise = d?.sunrise?.[0] ? fmtTime(d.sunrise[0]) : '—';
+            const forecast = [];
+            if (d && Array.isArray(d.time) && d.time.length > 1) {
+                for (let i = 1; i < Math.min(d.time.length, 6); i++) {
+                    const dayCode = Number(d.weather_code?.[i] ?? 2);
+                    const dayHigh = convertTemp(d.temperature_2m_max?.[i]);
+                    const dayLow = convertTemp(d.temperature_2m_min?.[i]);
+                    forecast.push({
+                        day: fmtDay(d.time[i]),
+                        kind: getShareKind(dayCode),
+                        highText: dayHigh != null ? `${dayHigh}°` : '—',
+                        lowText: dayLow != null ? `${dayLow}°` : '—'
+                    });
+                }
+            }
+            return {
+                format: format === 'square' ? 'square' : 'story',
+                lang: isFa ? 'fa' : 'en',
+                rtl: isFa,
+                cityName: getCityDisplayName(city),
+                dateLine: formatShareDateTime(weather, isFa),
+                tempText, unitText, feelsText, highText, lowText,
+                condition: getWmoDesc(code),
+                humidityText: humidity != null ? `${humidity}%` : '—',
+                windText, precipText, uvText, pressureText, visibilityText,
+                sunriseText: sunrise,
+                kind, isDay, code,
+                palette: getSharePalette(kind, isDay),
+                forecast,
+                appName: SHARE_APP_NAMES[isFa ? 'fa' : 'en'],
+                owner: t('share_created_by'),
+                labels: {
+                    feels: t('feels_like'), humidity: t('humidity'), wind: t('wind'),
+                    precip: t('precip_prob'), uv: t('uv_index'), pressure: t('pressure'),
+                    visibility: t('visibility'), sunrise: t('sunrise'),
+                    high: t('share_high'), low: t('share_low'),
+                    live: t('share_live'), forecast: t('daily_forecast')
+                }
+            };
+        }
+
+        function loadShareIcon() {
+            if (!shareIconPromise) {
+                shareIconPromise = new Promise(resolve => {
+                    let settled = false;
+                    const finish = img => { if (settled) return; settled = true; resolve(img || null); };
+                    try {
+                        const img = new Image();
+                        img.decoding = 'async';
+                        img.onload = () => finish(img);
+                        img.onerror = () => finish(null);
+                        img.src = './icon-192.png';
+                        setTimeout(() => finish(null), 1500);
+                    } catch (e) { finish(null); }
+                });
+            }
+            return shareIconPromise;
+        }
+
+        function ensureShareFonts() {
+            if (!document.fonts || typeof document.fonts.load !== 'function') return Promise.resolve();
+            const samples = 'آب‌وهوا Weather 0123456789°';
+            const probes = ['700 48px Vazirmatn', '500 28px Vazirmatn', '400 24px Vazirmatn'];
+            let ready = true;
+            try { ready = probes.every(font => document.fonts.check(font, samples)); } catch (e) { ready = false; }
+            if (ready) return Promise.resolve();
+            if (!shareFontsPromise) {
+                let timeoutId = null;
+                const loads = Promise.all(probes.map(font => document.fonts.load(font, samples).catch(() => null)));
+                const timeout = new Promise(resolve => { timeoutId = setTimeout(resolve, 1400); });
+                shareFontsPromise = Promise.race([loads, timeout]).then(() => {
+                    clearTimeout(timeoutId);
+                    setTimeout(() => { shareFontsPromise = null; }, 4000);
+                });
+            }
+            return shareFontsPromise;
+        }
+
+        function shareFont(weight, size) { return `${weight} ${Math.round(size)}px ${SHARE_FONT_STACK}`; }
+
+        function shareRoundRectPath(ctx, x, y, w, h, r) {
+            const radius = Math.max(0, Math.min(r, w / 2, h / 2));
+            ctx.beginPath();
+            ctx.moveTo(x + radius, y);
+            ctx.arcTo(x + w, y, x + w, y + h, radius);
+            ctx.arcTo(x + w, y + h, x, y + h, radius);
+            ctx.arcTo(x, y + h, x, y, radius);
+            ctx.arcTo(x, y, x + w, y, radius);
+            ctx.closePath();
+        }
+
+        function shareDrawText(ctx, text, x, y, opts = {}) {
+            const size = opts.size || 32;
+            const weight = opts.weight || 500;
+            const color = opts.color || '#ffffff';
+            const alpha = opts.alpha == null ? 1 : opts.alpha;
+            const align = opts.align || 'left';
+            const baseline = opts.baseline || 'alphabetic';
+            const rtl = opts.rtl === true;
+            const latin = opts.latin === true;
+            const maxWidth = opts.maxWidth || 0;
+            const minSize = opts.minSize || Math.max(11, Math.round(size * 0.62));
+            let value = String(text == null ? '' : text);
+            let fontSize = size;
+            ctx.save();
+            ctx.globalAlpha *= alpha;
+            ctx.fillStyle = color;
+            ctx.textBaseline = baseline;
+            ctx.textAlign = align;
+            ctx.direction = latin ? 'ltr' : (rtl ? 'rtl' : 'ltr');
+            ctx.font = shareFont(weight, fontSize);
+            if (maxWidth > 0 && ctx.measureText(value).width > maxWidth) {
+                while (fontSize > minSize) {
+                    fontSize -= 1;
+                    ctx.font = shareFont(weight, fontSize);
+                    if (ctx.measureText(value).width <= maxWidth) break;
+                }
+                if (ctx.measureText(value).width > maxWidth) {
+                    let cut = value;
+                    while (cut.length > 1 && ctx.measureText(cut + '…').width > maxWidth) cut = cut.slice(0, -1);
+                    value = cut.trimEnd() + '…';
+                }
+            }
+            ctx.fillText(value, x, y);
+            const width = ctx.measureText(value).width;
+            ctx.restore();
+            return width;
+        }
+
+        function shareHashString(str) {
+            let hash = 2166136261;
+            const text = String(str || '');
+            for (let i = 0; i < text.length; i++) {
+                hash ^= text.charCodeAt(i);
+                hash = Math.imul(hash, 16777619);
+            }
+            return hash >>> 0;
+        }
+
+        function shareSeededRandom(seed) {
+            let state = (seed >>> 0) || 1;
+            return () => {
+                state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+                return state / 4294967296;
+            };
+        }
+
+        function shareDrawStars(ctx, W, H, seed, format) {
+            const rand = shareSeededRandom(seed);
+            const count = format === 'square' ? 44 : 78;
+            const maxY = format === 'square' ? H * 0.82 : H * 0.8;
+            ctx.save();
+            for (let i = 0; i < count; i++) {
+                const x = 36 + rand() * (W - 72);
+                const y = 36 + rand() * (maxY - 72);
+                const radius = 1 + rand() * 2.4;
+                const alpha = 0.2 + rand() * 0.55;
+                ctx.fillStyle = `rgba(255,255,255,${alpha.toFixed(2)})`;
+                ctx.beginPath();
+                ctx.arc(x, y, radius, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            for (let i = 0; i < 7; i++) {
+                const x = 60 + rand() * (W - 120);
+                const y = 60 + rand() * (maxY * 0.6);
+                const length = 7 + rand() * 8;
+                const alpha = 0.35 + rand() * 0.35;
+                ctx.strokeStyle = `rgba(255,255,255,${alpha.toFixed(2)})`;
+                ctx.lineWidth = 1.6;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(x - length, y); ctx.lineTo(x + length, y);
+                ctx.moveTo(x, y - length); ctx.lineTo(x, y + length);
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        function drawShareBackground(ctx, W, H, m, format) {
+            const pal = m.palette;
+            const bg = ctx.createLinearGradient(0, 0, 0, H);
+            bg.addColorStop(0, pal.top); bg.addColorStop(0.5, pal.mid); bg.addColorStop(1, pal.bottom);
+            ctx.fillStyle = bg;
+            ctx.fillRect(0, 0, W, H);
+            const glowX = m.rtl ? W * 0.22 : W * 0.78;
+            const glowY = format === 'square' ? H * 0.27 : H * 0.25;
+            const glowR = format === 'square' ? 460 : 620;
+            let rg = ctx.createRadialGradient(glowX, glowY, 0, glowX, glowY, glowR);
+            rg.addColorStop(0, pal.glowStrong); rg.addColorStop(0.5, pal.glowSoft); rg.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+            const bottomX = W - glowX;
+            rg = ctx.createRadialGradient(bottomX, H * 0.82, 0, bottomX, H * 0.82, glowR * 0.9);
+            rg.addColorStop(0, pal.bottomGlow); rg.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+            if (!m.isDay) shareDrawStars(ctx, W, H, shareHashString(m.cityName), format);
+        }
+
+        function shareDrawGlassCircle(ctx, cx, cy, r) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, 0, Math.PI * 2);
+            const g = ctx.createLinearGradient(cx, cy - r, cx, cy + r);
+            g.addColorStop(0, 'rgba(255,255,255,0.22)');
+            g.addColorStop(1, 'rgba(255,255,255,0.06)');
+            ctx.fillStyle = g;
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(255,255,255,0.26)';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(cx, cy, r - 12, Math.PI * 1.08, Math.PI * 1.52);
+            ctx.strokeStyle = 'rgba(255,255,255,0.3)';
+            ctx.lineWidth = 3.5;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function shareDrawGlassRect(ctx, x, y, w, h, r) {
+            ctx.save();
+            shareRoundRectPath(ctx, x, y, w, h, r);
+            const g = ctx.createLinearGradient(x, y, x, y + h);
+            g.addColorStop(0, 'rgba(255,255,255,0.15)');
+            g.addColorStop(1, 'rgba(255,255,255,0.06)');
+            ctx.fillStyle = g;
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(255,255,255,0.17)';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function shareDrawHeroIcon(ctx, cx, cy, r, m) {
+            ctx.save();
+            ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(cx, cy, r + 26, 0, Math.PI * 2); ctx.stroke();
+            ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+            ctx.beginPath(); ctx.arc(cx, cy, r + 52, 0, Math.PI * 2); ctx.stroke();
+            ctx.restore();
+            shareDrawGlassCircle(ctx, cx, cy, r);
+            shareDrawWeatherIcon(ctx, m.kind, cx, cy, Math.round(r * 1.42), m.isDay);
+        }
+
+        function shareDrawSunShape(ctx, x, y, scale) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(scale, scale);
+            const glow = ctx.createRadialGradient(0, 0, 8, 0, 0, 58);
+            glow.addColorStop(0, 'rgba(253,224,71,0.55)');
+            glow.addColorStop(1, 'rgba(253,224,71,0)');
+            ctx.fillStyle = glow;
+            ctx.beginPath(); ctx.arc(0, 0, 58, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#fde68a';
+            ctx.lineWidth = 6.5;
+            ctx.lineCap = 'round';
+            for (let i = 0; i < 8; i++) {
+                const angle = i * Math.PI / 4;
+                ctx.beginPath();
+                ctx.moveTo(Math.cos(angle) * 31, Math.sin(angle) * 31);
+                ctx.lineTo(Math.cos(angle) * 41, Math.sin(angle) * 41);
+                ctx.stroke();
+            }
+            const core = ctx.createRadialGradient(-7, -8, 2, 0, 0, 27);
+            core.addColorStop(0, '#fff7cc');
+            core.addColorStop(0.55, '#fbbf24');
+            core.addColorStop(1, '#f59e0b');
+            ctx.fillStyle = core;
+            ctx.beginPath(); ctx.arc(0, 0, 25, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+        }
+
+        function shareDrawMoonShape(ctx, x, y, scale) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(scale, scale);
+            const glow = ctx.createRadialGradient(0, 0, 6, 0, 0, 56);
+            glow.addColorStop(0, 'rgba(199,210,254,0.45)');
+            glow.addColorStop(1, 'rgba(199,210,254,0)');
+            ctx.fillStyle = glow;
+            ctx.beginPath(); ctx.arc(0, 0, 56, 0, Math.PI * 2); ctx.fill();
+            const g = ctx.createRadialGradient(-8, -9, 3, 0, 0, 27);
+            g.addColorStop(0, '#ffffff');
+            g.addColorStop(0.6, '#e0e7ff');
+            g.addColorStop(1, '#a5b4fc');
+            ctx.fillStyle = g;
+            ctx.beginPath(); ctx.arc(0, 0, 25, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = 'rgba(99,102,241,0.22)';
+            ctx.beginPath(); ctx.arc(-8, 3, 5, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(8, 9, 3.6, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(9, -8, 2.8, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+        }
+
+        function shareDrawCloudShape(ctx, x, y, scale, tone = 'light', alpha = 1) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(scale, scale);
+            ctx.globalAlpha *= alpha;
+            const colors = tone === 'storm' ? ['#f1f5f9', '#94a3b8', '#475569'] : ['#ffffff', '#e2e8f0', '#b8c4d4'];
+            const g = ctx.createLinearGradient(0, -36, 0, 32);
+            g.addColorStop(0, colors[0]);
+            g.addColorStop(0.55, colors[1]);
+            g.addColorStop(1, colors[2]);
+            ctx.fillStyle = g;
+            shareRoundRectPath(ctx, -36, 2, 72, 26, 13);
+            ctx.fill();
+            ctx.beginPath(); ctx.arc(-22, 3, 17, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(2, -7, 24, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(25, 3, 16, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+            ctx.lineWidth = 3.2;
+            ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.arc(2, -7, 17, Math.PI * 1.12, Math.PI * 1.54); ctx.stroke();
+            ctx.restore();
+        }
+
+        function shareDrawRainDrops(ctx, mode) {
+            ctx.save();
+            ctx.strokeStyle = '#7dd3fc';
+            ctx.lineCap = 'round';
+            const drops = mode === 'light'
+                ? [[-14, 28, 8], [12, 29, 9]]
+                : [[-24, 26, 13], [-7, 28, 17], [10, 27, 15], [26, 26, 12]];
+            ctx.lineWidth = mode === 'light' ? 5 : 5.5;
+            drops.forEach(([x, y, length]) => {
+                ctx.beginPath();
+                ctx.moveTo(x + 4, y);
+                ctx.lineTo(x - 4, y + length);
+                ctx.stroke();
+            });
+            ctx.restore();
+        }
+
+        function shareDrawSnowFlakes(ctx) {
+            ctx.save();
+            ctx.strokeStyle = '#e0f2fe';
+            ctx.lineWidth = 3.2;
+            ctx.lineCap = 'round';
+            [[-20, 36, 6], [1, 41, 7], [21, 36, 6]].forEach(([x, y, radius]) => {
+                for (let i = 0; i < 3; i++) {
+                    const angle = (i * Math.PI) / 3 + Math.PI / 2;
+                    ctx.beginPath();
+                    ctx.moveTo(x - Math.cos(angle) * radius, y - Math.sin(angle) * radius);
+                    ctx.lineTo(x + Math.cos(angle) * radius, y + Math.sin(angle) * radius);
+                    ctx.stroke();
+                }
+            });
+            ctx.restore();
+        }
+
+        function shareDrawLightning(ctx) {
+            ctx.save();
+            ctx.fillStyle = '#fde047';
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = 2;
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+            ctx.moveTo(6, 12); ctx.lineTo(-11, 35); ctx.lineTo(-1, 35); ctx.lineTo(-7, 48);
+            ctx.lineTo(10, 27); ctx.lineTo(1, 27); ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function shareDrawWeatherIcon(ctx, kind, cx, cy, size, isDay) {
+            const scale = size / 100;
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.scale(scale, scale);
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            if (kind === 'clear') {
+                if (isDay) shareDrawSunShape(ctx, 0, 0, 1);
+                else shareDrawMoonShape(ctx, 0, 0, 1);
+            } else if (kind === 'partly') {
+                if (isDay) shareDrawSunShape(ctx, -20, -20, 0.62);
+                else shareDrawMoonShape(ctx, -20, -20, 0.62);
+                shareDrawCloudShape(ctx, 8, 9, 0.86, 'light');
+            } else if (kind === 'cloudy') {
+                shareDrawCloudShape(ctx, -16, -13, 0.62, 'light', 0.6);
+                shareDrawCloudShape(ctx, 10, 8, 0.82, 'light');
+            } else if (kind === 'fog') {
+                shareDrawCloudShape(ctx, 0, -13, 0.95, 'light');
+                ctx.save();
+                ctx.strokeStyle = 'rgba(241,245,249,0.88)';
+                ctx.lineWidth = 5;
+                [[-30, 26, 30], [-22, 37, 22], [-28, 47, 22]].forEach(([x1, y, x2]) => {
+                    ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x2, y); ctx.stroke();
+                });
+                ctx.restore();
+            } else if (kind === 'drizzle') {
+                shareDrawCloudShape(ctx, 0, -12, 0.95, 'light');
+                shareDrawRainDrops(ctx, 'light');
+            } else if (kind === 'rain') {
+                shareDrawCloudShape(ctx, 0, -14, 0.95, 'light');
+                shareDrawRainDrops(ctx, 'heavy');
+            } else if (kind === 'snow') {
+                shareDrawCloudShape(ctx, 0, -14, 0.95, 'light');
+                shareDrawSnowFlakes(ctx);
+            } else if (kind === 'storm') {
+                shareDrawCloudShape(ctx, 0, -14, 0.95, 'storm');
+                shareDrawLightning(ctx);
+            }
+            ctx.restore();
+        }
+
+        function shareDrawMiniIcon(ctx, name, cx, cy, size, color) {
+            const scale = size / 24;
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.scale(scale, scale);
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = 2.1;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            if (name === 'feels') {
+                ctx.beginPath(); ctx.arc(0, 5.5, 4, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath();
+                ctx.moveTo(-2.2, 4); ctx.lineTo(-2.2, -8.5);
+                ctx.arc(0, -8.5, 2.2, Math.PI, 0);
+                ctx.lineTo(2.2, 4);
+                ctx.closePath();
+                ctx.fill();
+            } else if (name === 'humidity') {
+                ctx.beginPath(); ctx.arc(0, 4, 5.4, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath();
+                ctx.moveTo(0, -10);
+                ctx.quadraticCurveTo(6, -1.5, 5.2, 4);
+                ctx.lineTo(-5.2, 4);
+                ctx.quadraticCurveTo(-6, -1.5, 0, -10);
+                ctx.fill();
+            } else if (name === 'wind') {
+                ctx.beginPath();
+                ctx.moveTo(-10, -4.5); ctx.lineTo(5, -4.5);
+                ctx.quadraticCurveTo(9.5, -4.5, 9.5, -7.6);
+                ctx.quadraticCurveTo(9.5, -10.4, 6.4, -10.4);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(-10, 0.2); ctx.lineTo(8, 0.2);
+                ctx.quadraticCurveTo(11.6, 0.2, 11.6, 3.2);
+                ctx.quadraticCurveTo(11.6, 6.2, 8, 6.2);
+                ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(-10, 4.8); ctx.lineTo(1, 4.8); ctx.stroke();
+            } else if (name === 'precip') {
+                ctx.beginPath(); ctx.arc(-4, -4, 3.8, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.arc(1, -6.5, 4.6, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.arc(6, -3.5, 3.2, 0, Math.PI * 2); ctx.fill();
+                shareRoundRectPath(ctx, -8.5, -4.2, 18, 5, 2.5);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.moveTo(0, 5);
+                ctx.quadraticCurveTo(3.6, 9, 0.8, 11.2);
+                ctx.stroke();
+            } else if (name === 'uv') {
+                ctx.beginPath(); ctx.arc(0, 0, 4.2, 0, Math.PI * 2); ctx.fill();
+                for (let i = 0; i < 8; i++) {
+                    const angle = i * Math.PI / 4;
+                    ctx.beginPath();
+                    ctx.moveTo(Math.cos(angle) * 6.8, Math.sin(angle) * 6.8);
+                    ctx.lineTo(Math.cos(angle) * 10.2, Math.sin(angle) * 10.2);
+                    ctx.stroke();
+                }
+            } else if (name === 'pressure') {
+                ctx.beginPath();
+                ctx.arc(0, 2.5, 8.2, Math.PI, Math.PI * 2);
+                ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(0, 2.5); ctx.lineTo(4.9, -4); ctx.stroke();
+                ctx.beginPath(); ctx.arc(0, 2.5, 1.9, 0, Math.PI * 2); ctx.fill();
+            } else if (name === 'visibility') {
+                ctx.beginPath();
+                ctx.moveTo(-10.5, 0);
+                ctx.quadraticCurveTo(0, -9, 10.5, 0);
+                ctx.quadraticCurveTo(0, 9, -10.5, 0);
+                ctx.closePath();
+                ctx.stroke();
+                ctx.beginPath(); ctx.arc(0, 0, 3.1, 0, Math.PI * 2); ctx.fill();
+            } else if (name === 'sunrise') {
+                ctx.beginPath(); ctx.moveTo(-10.5, 6.5); ctx.lineTo(10.5, 6.5); ctx.stroke();
+                ctx.beginPath(); ctx.arc(0, 6.5, 5.2, Math.PI, Math.PI * 2); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(0, -9.5); ctx.lineTo(0, -4.2); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(-8.2, -3); ctx.lineTo(-10.3, -5.1); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(8.2, -3); ctx.lineTo(10.3, -5.1); ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        function shareDrawInfoTile(ctx, opts) {
+            const { x, y, w, h, radius, rtl, icon, label, value, iconSize, labelSize, valueSize, pad, gap } = opts;
+            shareDrawGlassRect(ctx, x, y, w, h, radius);
+            const iconCx = rtl ? x + w - pad - iconSize / 2 : x + pad + iconSize / 2;
+            shareDrawMiniIcon(ctx, icon, iconCx, y + h / 2, iconSize, 'rgba(255,255,255,0.92)');
+            const textX = rtl ? x + w - pad - iconSize - gap : x + pad + iconSize + gap;
+            const align = rtl ? 'right' : 'left';
+            const maxW = w - pad * 2 - iconSize - gap;
+            shareDrawText(ctx, label, textX, y + h * 0.39, { size: labelSize, weight: 500, color: '#ffffff', alpha: 0.72, align, rtl, maxWidth: maxW, minSize: Math.max(13, labelSize - 5) });
+            shareDrawText(ctx, value, textX, y + h * 0.76, { size: valueSize, weight: 700, color: '#ffffff', alpha: 0.98, align, latin: true, maxWidth: maxW, minSize: Math.max(15, valueSize - 7) });
+        }
+
+        function shareDrawLivePill(ctx, text, endX, top, rtl, sizes = {}) {
+            const fontSize = sizes.fontSize || 23;
+            const padX = sizes.padX || 20;
+            const dotSize = sizes.dotSize || 9;
+            const gap = sizes.gap || 10;
+            const h = sizes.height || 44;
+            ctx.save();
+            ctx.font = shareFont(700, fontSize);
+            ctx.direction = rtl ? 'rtl' : 'ltr';
+            const textW = ctx.measureText(text).width;
+            ctx.restore();
+            const w = padX * 2 + dotSize + gap + textW;
+            const x = rtl ? endX : endX - w;
+            ctx.save();
+            shareRoundRectPath(ctx, x, top, w, h, h / 2);
+            ctx.fillStyle = 'rgba(255,255,255,0.13)';
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(255,255,255,0.24)';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+            const dotX = rtl ? x + w - padX - dotSize / 2 : x + padX + dotSize / 2;
+            const dotY = top + h / 2;
+            const glow = ctx.createRadialGradient(dotX, dotY, 0, dotX, dotY, dotSize * 2.6);
+            glow.addColorStop(0, 'rgba(74,222,128,0.6)');
+            glow.addColorStop(1, 'rgba(74,222,128,0)');
+            ctx.fillStyle = glow;
+            ctx.beginPath(); ctx.arc(dotX, dotY, dotSize * 2.6, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#4ade80';
+            ctx.beginPath(); ctx.arc(dotX, dotY, dotSize / 2, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+            const textX = rtl ? x + w - padX - dotSize - gap : x + padX + dotSize + gap;
+            shareDrawText(ctx, text, textX, top + h / 2 + fontSize * 0.35, { size: fontSize, weight: 700, color: '#ffffff', alpha: 0.95, align: rtl ? 'right' : 'left', rtl });
+        }
+
+        function shareDrawTempGroup(ctx, m, startX, rtl, baselineY, bigSize, smallSize, maxWidth) {
+            const hasTemp = m.tempText !== '—';
+            const bigText = hasTemp ? `${m.tempText}°` : '—';
+            const unitText = hasTemp ? m.unitText : '';
+            ctx.save();
+            ctx.font = shareFont(700, bigSize);
+            let bigW = ctx.measureText(bigText).width;
+            ctx.font = shareFont(700, smallSize);
+            let unitW = unitText ? ctx.measureText(unitText).width : 0;
+            let gap = unitText ? Math.max(4, bigSize * 0.035) : 0;
+            let total = bigW + gap + unitW;
+            if (total > maxWidth) {
+                const factor = maxWidth / total;
+                bigSize *= factor; smallSize *= factor; gap *= factor;
+                ctx.font = shareFont(700, bigSize);
+                bigW = ctx.measureText(bigText).width;
+                ctx.font = shareFont(700, smallSize);
+                unitW = unitText ? ctx.measureText(unitText).width : 0;
+                total = bigW + gap + unitW;
+            }
+            const x = rtl ? startX - total : startX;
+            ctx.direction = 'ltr';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'alphabetic';
+            ctx.fillStyle = '#ffffff';
+            ctx.shadowColor = 'rgba(2,8,24,0.35)';
+            ctx.shadowBlur = Math.max(10, bigSize * 0.08);
+            ctx.shadowOffsetY = Math.max(4, bigSize * 0.035);
+            ctx.font = shareFont(700, bigSize);
+            ctx.fillText(bigText, x, baselineY);
+            ctx.shadowColor = 'transparent';
+            ctx.shadowBlur = 0;
+            ctx.shadowOffsetY = 0;
+            if (unitText) {
+                ctx.globalAlpha = 0.86;
+                ctx.font = shareFont(700, smallSize);
+                ctx.fillText(unitText, x + bigW + gap, baselineY);
+            }
+            ctx.restore();
+        }
+
+        function shareDrawTempRange(ctx, highText, lowText, cx, baselineY, size) {
+            const sep = ' / ';
+            ctx.save();
+            ctx.direction = 'ltr';
+            ctx.textBaseline = 'alphabetic';
+            ctx.textAlign = 'left';
+            ctx.font = shareFont(700, size);
+            const highW = ctx.measureText(highText).width;
+            ctx.font = shareFont(500, size);
+            const sepW = ctx.measureText(sep).width;
+            const lowW = ctx.measureText(lowText).width;
+            let x = cx - (highW + sepW + lowW) / 2;
+            ctx.fillStyle = '#ffffff';
+            ctx.font = shareFont(700, size);
+            ctx.fillText(highText, x, baselineY);
+            x += highW;
+            ctx.globalAlpha = 0.42;
+            ctx.font = shareFont(500, size);
+            ctx.fillText(sep, x, baselineY);
+            x += sepW;
+            ctx.globalAlpha = 0.7;
+            ctx.fillText(lowText, x, baselineY);
+            ctx.restore();
+        }
+
+        function shareDrawMetaLine(ctx, segments, startX, baselineY, opts = {}) {
+            const size = opts.size || 29;
+            const maxWidth = opts.maxWidth || 0;
+            const rtl = opts.rtl === true;
+            const minSize = opts.minSize || Math.max(16, Math.round(size * 0.68));
+            const color = opts.color || '#ffffff';
+            const sep = '·';
+            const labelWeight = 500;
+            const valueWeight = 700;
+            let fontSize = size;
+            let gap = Math.max(4, fontSize * 0.2);
+            let sepPad = Math.max(9, fontSize * 0.42);
+            let sepW = 0;
+            let widths = [];
+            let total = 0;
+            const measure = (txt, weight, fSize) => {
+                ctx.save();
+                ctx.font = shareFont(weight, fSize);
+                ctx.direction = 'ltr';
+                const width = ctx.measureText(txt).width;
+                ctx.restore();
+                return width;
+            };
+            const compute = () => {
+                gap = Math.max(4, fontSize * 0.2);
+                sepPad = Math.max(9, fontSize * 0.42);
+                sepW = measure(sep, 500, fontSize);
+                widths = segments.map(seg => ({ labelW: measure(seg.label, labelWeight, fontSize), valueW: measure(seg.value, valueWeight, fontSize) }));
+                total = widths.reduce((sum, w, i) => {
+                    const sepSpace = i < widths.length - 1 ? sepW + sepPad * 2 : 0;
+                    return sum + w.labelW + gap + w.valueW + sepSpace;
+                }, 0);
+                return total;
+            };
+            compute();
+            while (maxWidth > 0 && total > maxWidth && fontSize > minSize) {
+                fontSize -= 1;
+                compute();
+            }
+            const drawPiece = (text, weight, alpha, x, align, direction) => {
+                ctx.save();
+                ctx.globalAlpha *= alpha;
+                ctx.fillStyle = color;
+                ctx.font = shareFont(weight, fontSize);
+                ctx.textBaseline = 'alphabetic';
+                ctx.textAlign = align;
+                ctx.direction = direction;
+                ctx.fillText(text, x, baselineY);
+                ctx.restore();
+            };
+            let cursor = startX;
+            segments.forEach((seg, i) => {
+                const { labelW, valueW } = widths[i];
+                if (rtl) {
+                    drawPiece(seg.label, labelWeight, 0.82, cursor, 'right', 'rtl');
+                    drawPiece(seg.value, valueWeight, 0.97, cursor - labelW - gap - valueW, 'left', 'ltr');
+                    cursor -= labelW + gap + valueW;
+                    if (i < segments.length - 1) {
+                        drawPiece(sep, 500, 0.42, cursor - sepPad - sepW / 2, 'center', 'ltr');
+                        cursor -= sepPad * 2 + sepW;
+                    }
+                } else {
+                    drawPiece(seg.label, labelWeight, 0.82, cursor, 'left', 'ltr');
+                    cursor += labelW + gap;
+                    drawPiece(seg.value, valueWeight, 0.97, cursor, 'left', 'ltr');
+                    cursor += valueW;
+                    if (i < segments.length - 1) {
+                        drawPiece(sep, 500, 0.42, cursor + sepPad + sepW / 2, 'center', 'ltr');
+                        cursor += sepPad * 2 + sepW;
+                    }
+                }
+            });
+        }
+
+        function shareDrawAppIcon(ctx, iconImg, x, y, size, m) {
+            const radius = size * 0.24;
+            ctx.save();
+            shareRoundRectPath(ctx, x, y, size, size, radius);
+            ctx.clip();
+            if (iconImg && iconImg.complete && iconImg.naturalWidth > 0) {
+                ctx.drawImage(iconImg, x, y, size, size);
+            } else {
+                const g = ctx.createLinearGradient(x, y, x + size, y + size);
+                g.addColorStop(0, '#1d4ed8');
+                g.addColorStop(1, '#38bdf8');
+                ctx.fillStyle = g;
+                ctx.fillRect(x, y, size, size);
+                shareDrawSunShape(ctx, x + size * 0.68, y + size * 0.32, size / 190);
+                shareDrawCloudShape(ctx, x + size * 0.46, y + size * 0.58, size / 130, 'light');
+            }
+            ctx.restore();
+            ctx.save();
+            shareRoundRectPath(ctx, x + 0.75, y + 0.75, size - 1.5, size - 1.5, radius);
+            ctx.strokeStyle = 'rgba(255,255,255,0.3)';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function shareDrawFooter(ctx, W, H, m, iconImg, cfg) {
+            const { margin, bandStart, centerY, iconSize, appNameSize, ownerSize, metaSize, metaSubSize } = cfg;
+            const rtl = m.rtl;
+            const band = ctx.createLinearGradient(0, bandStart, 0, H);
+            band.addColorStop(0, 'rgba(3,8,20,0)');
+            band.addColorStop(0.42, 'rgba(3,8,20,0.58)');
+            band.addColorStop(1, 'rgba(3,8,20,0.88)');
+            ctx.fillStyle = band;
+            ctx.fillRect(0, bandStart, W, H - bandStart);
+            ctx.save();
+            ctx.font = shareFont(700, metaSize);
+            const handleW = ctx.measureText(SHARE_ACCOUNT.handle).width;
+            ctx.font = shareFont(500, metaSubSize);
+            const siteW = ctx.measureText(SHARE_ACCOUNT.site).width;
+            ctx.restore();
+            const metaWidth = Math.max(handleW, siteW);
+            const maxAppW = Math.max(150, W - margin * 2 - iconSize - 18 - metaWidth - 36);
+            const iconX = rtl ? W - margin - iconSize : margin;
+            const iconY = centerY - iconSize / 2;
+            shareDrawAppIcon(ctx, iconImg, iconX, iconY, iconSize, m);
+            const textEdge = rtl ? iconX - 18 : iconX + iconSize + 18;
+            const align = rtl ? 'right' : 'left';
+            const endEdge = rtl ? margin : W - margin;
+            const metaAlign = rtl ? 'left' : 'right';
+            shareDrawText(ctx, m.appName, textEdge, centerY - 2, { size: appNameSize, weight: 700, color: '#ffffff', align, rtl, maxWidth: maxAppW, minSize: Math.round(appNameSize * 0.68) });
+            shareDrawText(ctx, m.owner, textEdge, centerY + Math.round(ownerSize * 1.35), { size: ownerSize, weight: 500, color: '#ffffff', alpha: 0.84, align, rtl, maxWidth: maxAppW, minSize: Math.round(ownerSize * 0.8) });
+            shareDrawText(ctx, SHARE_ACCOUNT.handle, endEdge, centerY - 4, { size: metaSize, weight: 700, color: '#ffffff', alpha: 0.88, align: metaAlign, latin: true });
+            shareDrawText(ctx, SHARE_ACCOUNT.site, endEdge, centerY + Math.round(metaSubSize * 1.35), { size: metaSubSize, weight: 500, color: '#ffffff', alpha: 0.64, align: metaAlign, latin: true });
+        }
+
+        function drawShareStory(ctx, W, H, m, iconImg) {
+            const M = 72;
+            const rtl = m.rtl;
+            const startX = rtl ? W - M : M;
+            const endX = rtl ? M : W - M;
+            const startAlign = rtl ? 'right' : 'left';
+            drawShareBackground(ctx, W, H, m, 'story');
+            shareDrawText(ctx, m.dateLine, startX, 146, { size: 29, weight: 500, color: '#ffffff', alpha: 0.82, align: startAlign, rtl, maxWidth: 620, minSize: 20 });
+            shareDrawLivePill(ctx, m.labels.live, endX, 114, rtl);
+            shareDrawText(ctx, m.cityName, startX, 254, { size: 74, weight: 700, color: '#ffffff', align: startAlign, rtl, maxWidth: W - M * 2, minSize: 44 });
+
+            const iconR = 166;
+            shareDrawHeroIcon(ctx, rtl ? M + iconR : W - M - iconR, 512, iconR, m);
+            const heroTextMaxW = W - M * 2 - iconR * 2 - 46;
+            shareDrawTempGroup(ctx, m, startX, rtl, 574, 244, 74, heroTextMaxW);
+            shareDrawText(ctx, m.condition, startX, 666, { size: 46, weight: 700, color: '#ffffff', alpha: 0.97, align: startAlign, rtl, maxWidth: heroTextMaxW, minSize: 30 });
+            const metaSegments = [
+                { label: m.labels.feels, value: m.feelsText },
+                { label: m.labels.high, value: m.highText },
+                { label: m.labels.low, value: m.lowText }
+            ];
+            shareDrawMetaLine(ctx, metaSegments, startX, 722, { size: 29, rtl, maxWidth: heroTextMaxW, minSize: 20 });
+
+            const tileTop = 806;
+            const tileH = 128;
+            const tileGap = 16;
+            const tileCols = 4;
+            const tileW = (W - M * 2 - tileGap * (tileCols - 1)) / tileCols;
+            const tiles = [
+                { icon: 'feels', label: m.labels.feels, value: m.feelsText },
+                { icon: 'humidity', label: m.labels.humidity, value: m.humidityText },
+                { icon: 'wind', label: m.labels.wind, value: m.windText },
+                { icon: 'precip', label: m.labels.precip, value: m.precipText },
+                { icon: 'uv', label: m.labels.uv, value: m.uvText },
+                { icon: 'pressure', label: m.labels.pressure, value: m.pressureText },
+                { icon: 'visibility', label: m.labels.visibility, value: m.visibilityText },
+                { icon: 'sunrise', label: m.labels.sunrise, value: m.sunriseText }
+            ];
+            tiles.forEach((tile, index) => {
+                const col = index % tileCols;
+                const row = Math.floor(index / tileCols);
+                const x = rtl ? W - M - tileW - col * (tileW + tileGap) : M + col * (tileW + tileGap);
+                const y = tileTop + row * (tileH + tileGap);
+                shareDrawInfoTile(ctx, { x, y, w: tileW, h: tileH, radius: 24, rtl, ...tile, iconSize: 28, labelSize: 21, valueSize: 29, pad: 20, gap: 12 });
+            });
+
+            if (m.forecast.length) {
+                const panelTop = 1104;
+                const panelH = 326;
+                const panelX = M;
+                const panelW = W - M * 2;
+                shareDrawGlassRect(ctx, panelX, panelTop, panelW, panelH, 30);
+                shareDrawText(ctx, m.labels.forecast, rtl ? W - M - 30 : M + 30, panelTop + 52, { size: 27, weight: 700, color: '#ffffff', alpha: 0.92, align: startAlign, rtl });
+                const count = Math.min(m.forecast.length, 5);
+                const colW = panelW / count;
+                for (let i = 0; i < count; i++) {
+                    const day = m.forecast[i];
+                    const colStart = rtl ? panelX + panelW - i * colW : panelX + i * colW;
+                    const cx = rtl ? colStart - colW / 2 : colStart + colW / 2;
+                    shareDrawText(ctx, day.day, cx, panelTop + 106, { size: 27, weight: 500, color: '#ffffff', alpha: 0.88, align: 'center', rtl, maxWidth: colW - 14, minSize: 18 });
+                    shareDrawWeatherIcon(ctx, day.kind, cx, panelTop + 170, 70, true);
+                    shareDrawText(ctx, day.highText, cx, panelTop + 254, { size: 31, weight: 700, color: '#ffffff', align: 'center', latin: true });
+                    shareDrawText(ctx, day.lowText, cx, panelTop + 292, { size: 24, weight: 500, color: '#ffffff', alpha: 0.62, align: 'center', latin: true });
+                }
+            }
+
+            shareDrawFooter(ctx, W, H, m, iconImg, {
+                margin: M, bandStart: 1588, centerY: 1762, iconSize: 96,
+                appNameSize: 40, ownerSize: 26, metaSize: 26, metaSubSize: 23
+            });
+        }
+
+        function drawShareSquare(ctx, W, H, m, iconImg) {
+            const M = 54;
+            const rtl = m.rtl;
+            const startX = rtl ? W - M : M;
+            const endX = rtl ? M : W - M;
+            const startAlign = rtl ? 'right' : 'left';
+            drawShareBackground(ctx, W, H, m, 'square');
+            shareDrawText(ctx, m.dateLine, startX, 82, { size: 25, weight: 500, color: '#ffffff', alpha: 0.82, align: startAlign, rtl, maxWidth: 690, minSize: 18 });
+            shareDrawLivePill(ctx, m.labels.live, endX, 54, rtl, { fontSize: 20, padX: 16, dotSize: 8, gap: 8, height: 38 });
+            shareDrawText(ctx, m.cityName, startX, 148, { size: 58, weight: 700, color: '#ffffff', align: startAlign, rtl, maxWidth: W - M * 2, minSize: 36 });
+
+            const iconR = 106;
+            shareDrawHeroIcon(ctx, rtl ? M + iconR : W - M - iconR, 302, iconR, m);
+            const heroTextMaxW = W - M * 2 - iconR * 2 - 40;
+            shareDrawTempGroup(ctx, m, startX, rtl, 352, 176, 54, heroTextMaxW);
+            shareDrawText(ctx, m.condition, startX, 400, { size: 35, weight: 700, color: '#ffffff', alpha: 0.97, align: startAlign, rtl, maxWidth: heroTextMaxW, minSize: 24 });
+            const metaSegments = [
+                { label: m.labels.feels, value: m.feelsText },
+                { label: m.labels.high, value: m.highText },
+                { label: m.labels.low, value: m.lowText }
+            ];
+            shareDrawMetaLine(ctx, metaSegments, startX, 440, { size: 25, rtl, maxWidth: heroTextMaxW, minSize: 18 });
+
+            const tileTop = 478;
+            const tileH = 86;
+            const tileGap = 12;
+            const tileCols = 3;
+            const tileW = (W - M * 2 - tileGap * (tileCols - 1)) / tileCols;
+            const tiles = [
+                { icon: 'feels', label: m.labels.feels, value: m.feelsText },
+                { icon: 'humidity', label: m.labels.humidity, value: m.humidityText },
+                { icon: 'wind', label: m.labels.wind, value: m.windText },
+                { icon: 'precip', label: m.labels.precip, value: m.precipText },
+                { icon: 'uv', label: m.labels.uv, value: m.uvText },
+                { icon: 'pressure', label: m.labels.pressure, value: m.pressureText }
+            ];
+            tiles.forEach((tile, index) => {
+                const col = index % tileCols;
+                const row = Math.floor(index / tileCols);
+                const x = rtl ? W - M - tileW - col * (tileW + tileGap) : M + col * (tileW + tileGap);
+                const y = tileTop + row * (tileH + tileGap);
+                shareDrawInfoTile(ctx, { x, y, w: tileW, h: tileH, radius: 22, rtl, ...tile, iconSize: 26, labelSize: 19, valueSize: 27, pad: 18, gap: 10 });
+            });
+
+            shareDrawFooter(ctx, W, H, m, iconImg, {
+                margin: M, bandStart: 852, centerY: 972, iconSize: 78,
+                appNameSize: 31, ownerSize: 20, metaSize: 21, metaSubSize: 19
+            });
+
+            if (m.forecast.length) {
+                const panelTop = 680;
+                const panelH = 190;
+                const panelX = M;
+                const panelW = W - M * 2;
+                shareDrawGlassRect(ctx, panelX, panelTop, panelW, panelH, 26);
+                shareDrawText(ctx, m.labels.forecast, rtl ? W - M - 26 : M + 26, panelTop + 33, { size: 21, weight: 700, color: '#ffffff', alpha: 0.9, align: startAlign, rtl });
+                const count = Math.min(m.forecast.length, 5);
+                const colW = panelW / count;
+                for (let i = 0; i < count; i++) {
+                    const day = m.forecast[i];
+                    const colStart = rtl ? panelX + panelW - i * colW : panelX + i * colW;
+                    const cx = rtl ? colStart - colW / 2 : colStart + colW / 2;
+                    shareDrawText(ctx, day.day, cx, panelTop + 70, { size: 21, weight: 500, color: '#ffffff', alpha: 0.88, align: 'center', rtl, maxWidth: colW - 12, minSize: 15 });
+                    shareDrawWeatherIcon(ctx, day.kind, cx, panelTop + 108, 46, true);
+                    shareDrawTempRange(ctx, day.highText, day.lowText, cx, panelTop + 160, 23);
+                }
+            }
+        }
+
+        function renderShareCanvas(format, model, iconImg) {
+            const dims = SHARE_IMAGE_SIZES[format] || SHARE_IMAGE_SIZES.story;
+            const canvas = document.createElement('canvas');
+            canvas.width = dims.width;
+            canvas.height = dims.height;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) throw new Error('Canvas 2D unavailable');
+            if (format === 'square') drawShareSquare(ctx, dims.width, dims.height, model, iconImg);
+            else drawShareStory(ctx, dims.width, dims.height, model, iconImg);
+            return canvas;
+        }
+
+        async function generateShareImage(item, format) {
+            const model = buildShareCardModel(item, format);
+            const key = `${format}|${JSON.stringify(model)}`;
+            const cached = shareCardCache.get(key);
+            if (cached) return cached;
+            const [iconImg] = await Promise.all([loadShareIcon(), ensureShareFonts()]);
+            const canvas = renderShareCanvas(format, model, iconImg);
+            const blob = await new Promise((resolve, reject) => {
+                try {
+                    canvas.toBlob(result => {
+                        if (result) resolve(result);
+                        else reject(new Error('Image encoding failed'));
+                    }, 'image/jpeg', 0.92);
+                } catch (err) { reject(err); }
+            });
+            const url = URL.createObjectURL(blob);
+            const entry = { blob, url, key };
+            shareCardCache.set(key, entry);
+            while (shareCardCache.size > 12) {
+                const oldestKey = shareCardCache.keys().next().value;
+                const old = shareCardCache.get(oldestKey);
+                if (!old || (shareState.entry && shareState.entry.key === old.key)) break;
+                shareCardCache.delete(oldestKey);
+                try { URL.revokeObjectURL(old.url); } catch (e) { }
+            }
+            return entry;
+        }
+
+        function buildShareFilename(item, format) {
+            const raw = String(item?.city?.name || 'weather').trim().toLowerCase();
+            const slug = raw.replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'weather';
+            return `weather-${slug}-${format === 'square' ? 'post' : 'story'}.jpg`;
+        }
+
+        const shareModal = document.getElementById('shareModal');
+        const shareModalContent = shareModal ? shareModal.querySelector('.share-modal-content') : null;
+        const closeShareModalBtn = document.getElementById('closeShareModal');
+        const shareFormatBtns = Array.from(document.querySelectorAll('.share-format-btn'));
+        const sharePreviewWrap = document.getElementById('sharePreviewWrap');
+        const sharePreviewImg = document.getElementById('sharePreviewImg');
+        const sharePreviewLoading = document.getElementById('sharePreviewLoading');
+        const sharePreviewStatus = document.getElementById('sharePreviewStatus');
+        const shareNativeBtn = document.getElementById('shareNativeBtn');
+        const shareDownloadBtn = document.getElementById('shareDownloadBtn');
+        const shareRetryBtn = document.getElementById('shareRetryBtn');
+
+        function getShareLoadingElements() {
+            if (!sharePreviewLoading) return { spinner: null };
+            return { spinner: sharePreviewLoading.querySelector('.share-spinner') };
+        }
+
+        function setSharePreviewLoading(message) {
+            shareState.lastError = false;
+            shareState.loading = true;
+            if (sharePreviewImg) { sharePreviewImg.hidden = true; sharePreviewImg.removeAttribute('src'); }
+            if (sharePreviewLoading) {
+                sharePreviewLoading.hidden = false;
+                sharePreviewLoading.classList.remove('error');
+            }
+            const { spinner } = getShareLoadingElements();
+            if (spinner) spinner.hidden = false;
+            if (sharePreviewStatus) sharePreviewStatus.textContent = message || t('share_preparing');
+            if (sharePreviewWrap) sharePreviewWrap.setAttribute('aria-busy', 'true');
+            if (shareNativeBtn) shareNativeBtn.disabled = true;
+            if (shareDownloadBtn) shareDownloadBtn.disabled = true;
+            if (shareRetryBtn) shareRetryBtn.hidden = true;
+        }
+
+        function setSharePreviewError() {
+            shareState.lastError = true;
+            shareState.loading = false;
+            shareState.entry = null;
+            if (sharePreviewImg) { sharePreviewImg.hidden = true; sharePreviewImg.removeAttribute('src'); }
+            if (sharePreviewLoading) {
+                sharePreviewLoading.hidden = false;
+                sharePreviewLoading.classList.add('error');
+            }
+            const { spinner } = getShareLoadingElements();
+            if (spinner) spinner.hidden = true;
+            if (sharePreviewStatus) sharePreviewStatus.textContent = t('share_failed');
+            if (sharePreviewWrap) sharePreviewWrap.setAttribute('aria-busy', 'false');
+            if (shareNativeBtn) shareNativeBtn.disabled = true;
+            if (shareDownloadBtn) shareDownloadBtn.disabled = true;
+            if (shareRetryBtn) shareRetryBtn.hidden = false;
+        }
+
+        function updateShareActionButtons(entry) {
+            let nativeAvailable = false;
+            try {
+                if (typeof navigator.share === 'function' && typeof File === 'function') {
+                    const file = new File([entry.blob], buildShareFilename(shareState.item, shareState.format), { type: 'image/jpeg' });
+                    nativeAvailable = typeof navigator.canShare !== 'function' || navigator.canShare({ files: [file] });
+                }
+            } catch (e) { nativeAvailable = false; }
+            if (shareNativeBtn) {
+                shareNativeBtn.hidden = !nativeAvailable;
+                shareNativeBtn.disabled = !nativeAvailable;
+            }
+            if (shareDownloadBtn) {
+                shareDownloadBtn.disabled = false;
+                shareDownloadBtn.classList.toggle('primary', !nativeAvailable);
+                shareDownloadBtn.classList.toggle('secondary', nativeAvailable);
+            }
+        }
+
+        async function prepareSharePreview() {
+            if (!shareState.item || !shareModal) return;
+            const token = ++shareState.token;
+            shareState.entry = null;
+            setSharePreviewLoading(t('share_preparing'));
+            try {
+                const entry = await generateShareImage(shareState.item, shareState.format);
+                if (token !== shareState.token || !shareModal.classList.contains('visible')) return;
+                shareState.entry = entry;
+                shareState.loading = false;
+                if (sharePreviewImg) {
+                    sharePreviewImg.src = entry.url;
+                    const cityLabel = getCityDisplayName(shareState.item.city);
+                    sharePreviewImg.alt = t('share_image_alt').replace('{city}', cityLabel);
+                    sharePreviewImg.hidden = false;
+                }
+                if (sharePreviewLoading) sharePreviewLoading.hidden = true;
+                if (sharePreviewWrap) sharePreviewWrap.setAttribute('aria-busy', 'false');
+                if (shareRetryBtn) shareRetryBtn.hidden = true;
+                updateShareActionButtons(entry);
+            } catch (err) {
+                if (token !== shareState.token) return;
+                console.error('Share image generation failed:', err);
+                setSharePreviewError();
+            }
+        }
+
+        function applyShareFormatUI(format) {
+            const next = SHARE_IMAGE_SIZES[format] ? format : 'story';
+            shareState.format = next;
+            if (shareModalContent) shareModalContent.dataset.format = next;
+            shareFormatBtns.forEach(btn => {
+                const active = btn.dataset.shareFormat === next;
+                btn.classList.toggle('active', active);
+                btn.setAttribute('aria-pressed', String(active));
+            });
+        }
+
+        function setShareFormat(format) {
+            const next = SHARE_IMAGE_SIZES[format] ? format : 'story';
+            if (shareState.format === next && (shareState.entry || shareState.loading)) return;
+            applyShareFormatUI(next);
+            if (shareState.item && shareModal && shareModal.classList.contains('visible')) prepareSharePreview();
+        }
+
+        function openShareModal(item) {
+            if (!shareModal || !item || !item.weather || !item.weather.current) return;
+            shareState.item = item;
+            shareState.openedAt = Date.now();
+            shareState.opener = document.activeElement && typeof document.activeElement.focus === 'function' ? document.activeElement : null;
+            shareState.prevBodyOverflow = document.body.style.overflow;
+            document.body.style.overflow = 'hidden';
+            shareModal.classList.add('visible');
+            shareModal.setAttribute('aria-hidden', 'false');
+            applyShareFormatUI(shareState.format || 'story');
+            prepareSharePreview();
+            requestAnimationFrame(() => {
+                if (closeShareModalBtn) closeShareModalBtn.focus({ preventScroll: true });
+            });
+            haptic(10);
+        }
+
+        function closeShareModal() {
+            if (!shareModal || !shareModal.classList.contains('visible')) return;
+            shareState.token++;
+            shareState.loading = false;
+            shareState.entry = null;
+            const opener = shareState.opener;
+            shareState.opener = null;
+            if (opener && opener.isConnected) {
+                try { opener.focus({ preventScroll: true }); } catch (e) { }
+            } else if (shareModal.contains(document.activeElement)) {
+                try { document.activeElement.blur(); } catch (e) { }
+            }
+            shareModal.classList.remove('visible');
+            shareModal.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = shareState.prevBodyOverflow || '';
+        }
+
+        async function handleShareNative() {
+            const entry = shareState.entry;
+            if (!entry || !shareState.item) return;
+            try {
+                const file = new File([entry.blob], buildShareFilename(shareState.item, shareState.format), { type: 'image/jpeg' });
+                if (typeof navigator.canShare === 'function' && !navigator.canShare({ files: [file] })) {
+                    handleShareDownload();
+                    return;
+                }
+                const cityLabel = getCityDisplayName(shareState.item.city);
+                await navigator.share({
+                    files: [file],
+                    title: t('share_title'),
+                    text: `${t('share_weather')} · ${cityLabel}`
+                });
+                haptic(15);
+            } catch (err) {
+                if (err && err.name === 'AbortError') return;
+                console.warn('Native share unavailable, falling back to download:', err);
+                handleShareDownload();
+            }
+        }
+
+        function handleShareDownload() {
+            const entry = shareState.entry;
+            if (!entry || !shareState.item) return;
+            try {
+                const link = document.createElement('a');
+                link.href = entry.url;
+                link.download = buildShareFilename(shareState.item, shareState.format);
+                link.rel = 'noopener';
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                showToast(t('share_downloaded'), 'success');
+                haptic(12);
+            } catch (err) {
+                console.error('Share download failed:', err);
+                showToast(t('share_failed'), 'error');
+            }
+        }
+
+        if (shareModal) {
+            if (closeShareModalBtn) closeShareModalBtn.addEventListener('click', closeShareModal);
+            shareModal.addEventListener('click', (e) => {
+                if (e.target === shareModal && Date.now() - shareState.openedAt > 350) closeShareModal();
+            });
+            shareFormatBtns.forEach(btn => {
+                btn.addEventListener('click', () => { setShareFormat(btn.dataset.shareFormat); haptic(10); });
+            });
+            if (shareNativeBtn) shareNativeBtn.addEventListener('click', handleShareNative);
+            if (shareDownloadBtn) shareDownloadBtn.addEventListener('click', handleShareDownload);
+            if (shareRetryBtn) shareRetryBtn.addEventListener('click', () => { prepareSharePreview(); haptic(10); });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && shareModal.classList.contains('visible')) {
+                    e.preventDefault();
+                    closeShareModal();
+                }
+            });
         }
 
         const cardPositionAnimations = new WeakMap();
@@ -7533,6 +9300,198 @@
             renderAQIList(); scrollToDefaultCity();
         }
 
+        const AQI_FORECAST_MAX_HOURS = 48;
+        const AQI_SCALE_PALETTE = {
+            eu: [[20, '#22c55e'], [40, '#a3e635'], [60, '#eab308'], [80, '#f97316'], [100, '#ef4444'], [Infinity, '#8b5cf6']],
+            us: [[50, '#22c55e'], [100, '#eab308'], [150, '#f97316'], [200, '#ef4444'], [300, '#8b5cf6'], [Infinity, '#7f1d1d']]
+        };
+        let aqiForecastChartUid = 0;
+
+        function getAqiScaleColor(value, scale) {
+            const palette = AQI_SCALE_PALETTE[scale === 'us' ? 'us' : 'eu'];
+            const numeric = Number(value);
+            if (!Number.isFinite(numeric)) return '#94a3b8';
+            for (const [max, color] of palette) if (numeric <= max) return color;
+            return palette[palette.length - 1][1];
+        }
+
+        function getAqiForecastSeries(aqiData) {
+            const forecast = aqiData?.aqiForecast;
+            if (!forecast) return null;
+            const scale = settings.aqiScale === 'us' ? 'us' : 'eu';
+            const raw = Array.isArray(forecast[scale]) ? forecast[scale] : null;
+            if (!raw || raw.length < 2) return null;
+            const limit = Math.min(raw.length, AQI_FORECAST_MAX_HOURS);
+            const cleaned = [];
+            for (let index = 0; index < limit; index++) {
+                const value = raw[index];
+                cleaned.push(value != null && Number.isFinite(Number(value)) ? Math.max(0, Number(value)) : null);
+            }
+            const firstValid = cleaned.findIndex(value => value != null);
+            if (firstValid < 0) return null;
+            let lastValid = cleaned.length - 1;
+            while (lastValid > firstValid && cleaned[lastValid] == null) lastValid--;
+            const values = cleaned.slice(firstValid, lastValid + 1);
+            if (values.filter(value => value != null).length < 2) return null;
+            return { values, start: forecast.start || '', scale };
+        }
+
+        function getAqiForecastSignature(series) {
+            if (!series) return 'none';
+            const { values, scale } = series;
+            const samples = values.map(value => value == null ? 'n' : Math.round(value));
+            return `${scale}:${samples.join('.')}`;
+        }
+
+        function getAqiForecastHoursLabel(series) {
+            const hours = series.values.length >= 44 ? 48 : Math.max(1, series.values.length - 1);
+            return { hours, label: t('aqi_forecast_range').replace('{hours}', String(hours)) };
+        }
+
+        function buildAqiForecastSvg(series, uid, ariaLabel) {
+            const values = series.values;
+            const count = values.length;
+            const valid = values.filter(value => value != null);
+            const dataMin = Math.min(...valid);
+            const dataMax = Math.max(...valid);
+            const spread = dataMax - dataMin;
+            const padding = Math.max(5, spread * 0.18);
+            let lo = Math.max(0, Math.floor((dataMin - padding) / 5) * 5);
+            let hi = Math.ceil((dataMax + padding) / 5) * 5;
+            if (hi - lo < 10) hi = lo + 10;
+            let midTick = Math.round((((lo + hi) / 2) / 5)) * 5;
+            if (midTick <= lo || midTick >= hi) midTick = (lo + hi) / 2;
+
+            const W = 320; const H = 132;
+            const plotLeft = 32; const plotRight = 310; const plotTop = 24; const plotBottom = 104;
+            const xAt = index => plotLeft + (count <= 1 ? 0 : (index / (count - 1)) * (plotRight - plotLeft));
+            const yAt = value => plotBottom - ((value - lo) / (hi - lo)) * (plotBottom - plotTop);
+            const fmt = value => String(Math.round(value * 10) / 10);
+
+            const segments = [];
+            let currentSegment = [];
+            values.forEach((value, index) => {
+                if (value == null) {
+                    if (currentSegment.length) { segments.push(currentSegment); currentSegment = []; }
+                    return;
+                }
+                currentSegment.push({ index, value, x: xAt(index), y: yAt(value) });
+            });
+            if (currentSegment.length) segments.push(currentSegment);
+
+            const linePath = points => {
+                if (!points.length) return '';
+                let d = `M${fmt(points[0].x)} ${fmt(points[0].y)}`;
+                if (points.length === 2) return `${d}L${fmt(points[1].x)} ${fmt(points[1].y)}`;
+                const clampY = y => Math.min(plotBottom + 2, Math.max(plotTop - 2, y));
+                for (let index = 0; index < points.length - 1; index++) {
+                    const p0 = points[index - 1] || points[index];
+                    const p1 = points[index];
+                    const p2 = points[index + 1];
+                    const p3 = points[index + 2] || p2;
+                    const tension = 0.16;
+                    const cp1x = p1.x + (p2.x - p0.x) * tension;
+                    const cp1y = clampY(p1.y + (p2.y - p0.y) * tension);
+                    const cp2x = p2.x - (p3.x - p1.x) * tension;
+                    const cp2y = clampY(p2.y - (p3.y - p1.y) * tension);
+                    d += `C${fmt(cp1x)} ${fmt(cp1y)} ${fmt(cp2x)} ${fmt(cp2y)} ${fmt(p2.x)} ${fmt(p2.y)}`;
+                }
+                return d;
+            };
+
+            const lineColor = getAqiScaleColor(valid[0], series.scale);
+            let paths = '';
+            let markers = '';
+            let peakPoint = null;
+            segments.forEach(points => {
+                if (points.length === 1) {
+                    markers += `<circle cx="${fmt(points[0].x)}" cy="${fmt(points[0].y)}" r="2.4" fill="${lineColor}"/>`;
+                    return;
+                }
+                const d = linePath(points);
+                paths += `<path d="${d}L${fmt(points[points.length - 1].x)} ${fmt(plotBottom)}L${fmt(points[0].x)} ${fmt(plotBottom)}Z" fill="url(#${uid})"/>`;
+                paths += `<path class="aqi-forecast-line" d="${d}" stroke="${lineColor}"/>`;
+                points.forEach(point => {
+                    if (peakPoint == null || point.value > peakPoint.value) peakPoint = point;
+                });
+            });
+            const startPoint = segments[0]?.[0];
+            if (startPoint) markers += `<circle class="aqi-forecast-start" cx="${fmt(startPoint.x)}" cy="${fmt(startPoint.y)}" r="3.4" fill="${lineColor}"/>`;
+            if (peakPoint && peakPoint !== startPoint) {
+                markers += `<circle cx="${fmt(peakPoint.x)}" cy="${fmt(peakPoint.y)}" r="2.7" fill="${lineColor}"/>`;
+                const labelX = Math.min(plotRight - 9, Math.max(plotLeft + 9, peakPoint.x));
+                const labelY = Math.max(plotTop + 4, peakPoint.y - 7);
+                markers += `<text class="aqi-forecast-peak" x="${fmt(labelX)}" y="${fmt(labelY)}" text-anchor="middle" paint-order="stroke" stroke="var(--card-bg)" stroke-width="3" stroke-linejoin="round">${escapeHtml(String(Math.round(peakPoint.value)))}</text>`;
+            }
+
+            const gridTicks = [hi, midTick, lo];
+            let grid = '';
+            gridTicks.forEach(tick => {
+                const y = yAt(tick);
+                grid += `<line class="aqi-forecast-grid" x1="${plotLeft}" y1="${fmt(y)}" x2="${plotRight}" y2="${fmt(y)}"/>`;
+                grid += `<text class="aqi-forecast-axis" x="${plotLeft - 6}" y="${fmt(y + 3)}" text-anchor="end" direction="ltr">${escapeHtml(String(Math.round(tick)))}</text>`;
+            });
+
+            const { hours } = getAqiForecastHoursLabel(series);
+            const ticks = [{ index: 0, label: t('aqi_forecast_now'), anchor: 'start' }];
+            if (count >= 24) {
+                const midIndex = Math.round((count - 1) / 2);
+                ticks.push({ index: midIndex, label: `+${midIndex}h`, anchor: 'middle' });
+            }
+            ticks.push({ index: count - 1, label: `+${hours}h`, anchor: 'end' });
+            let axisLabels = '';
+            ticks.forEach(tick => {
+                const rawX = xAt(tick.index);
+                const x = tick.anchor === 'start' ? Math.max(plotLeft - 4, rawX - 6) : tick.anchor === 'end' ? Math.min(plotRight, rawX + 4) : rawX;
+                axisLabels += `<text class="aqi-forecast-axis" x="${fmt(x)}" y="122" text-anchor="${tick.anchor}" direction="ltr">${escapeHtml(tick.label)}</text>`;
+            });
+
+            return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${escapeHtml(ariaLabel || '')}" focusable="false">
+                <defs>
+                    <linearGradient id="${uid}" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="${lineColor}" stop-opacity="0.42"/>
+                        <stop offset="100%" stop-color="${lineColor}" stop-opacity="0"/>
+                    </linearGradient>
+                </defs>
+                ${grid}
+                ${paths}
+                ${markers}
+                ${axisLabels}
+            </svg>`;
+        }
+
+        function buildAqiForecastSection(aqiData) {
+            const series = getAqiForecastSeries(aqiData);
+            if (!series) {
+                return `<div class="aqi-forecast-empty" role="note">
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 19V11M12 19V5M19 19v-8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                    <span>${escapeHtml(t('aqi_forecast_empty'))}</span>
+                </div>`;
+            }
+            const valid = series.values.filter(value => value != null);
+            const minValue = Math.min(...valid);
+            const maxValue = Math.max(...valid);
+            const { hours, label: rangeLabel } = getAqiForecastHoursLabel(series);
+            const ariaLabel = t('aqi_forecast_aria')
+                .replace('{hours}', String(hours))
+                .replace('{min}', String(Math.round(minValue)))
+                .replace('{max}', String(Math.round(maxValue)));
+            const uid = `aqiForecastGradient${++aqiForecastChartUid}`;
+            const svgMarkup = buildAqiForecastSvg(series, uid, ariaLabel);
+            const trendIcon = `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 19V11M12 19V5M19 19v-8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>`;
+            return `<figure class="aqi-forecast">
+                <figcaption class="aqi-forecast-head">
+                    <span class="aqi-forecast-title">
+                        ${trendIcon}
+                        <span>${escapeHtml(t('aqi_forecast_title'))}</span>
+                        <span class="aqi-forecast-range">${escapeHtml(rangeLabel)}</span>
+                    </span>
+                    <span class="aqi-forecast-meta">${escapeHtml(t('aqi_forecast_min'))} ${numericMarkup(Math.round(minValue))} · ${escapeHtml(t('aqi_forecast_max'))} ${numericMarkup(Math.round(maxValue))}</span>
+                </figcaption>
+                <div class="aqi-forecast-plot">${svgMarkup}</div>
+            </figure>`;
+        }
+
         function renderAQIList() {
             if (!aqiListEl) return; const aqiEmpty = document.getElementById('aqiEmpty');
             let data = weatherCache;
@@ -7559,7 +9518,10 @@
                     else if (trend === 'down') trendHTML = `<span class="aqi-trend down">▼ ${t('trend_falling')}</span>`;
                     else trendHTML = `<span class="aqi-trend stable">● ${t('trend_stable')}</span>`;
                 }
-                const sig = `${aqiValue ?? 'n'}|${pm25 ?? 'n'}|${pm10 ?? 'n'}|${o3 ?? 'n'}|${no2 ?? 'n'}|${so2 ?? 'n'}|${co ?? 'n'}|${dust ?? 'n'}|${cat.label}|${city.name}|${settings.aqiScale}|${settings.extendedPollutants}|${settings.showAqiTrend}|${currentLang}`;
+                const forecastSeries = getAqiForecastSeries(aqiData);
+                const forecastHTML = buildAqiForecastSection(aqiData);
+                const forecastSig = getAqiForecastSignature(forecastSeries);
+                const sig = `${aqiValue ?? 'n'}|${pm25 ?? 'n'}|${pm10 ?? 'n'}|${o3 ?? 'n'}|${no2 ?? 'n'}|${so2 ?? 'n'}|${co ?? 'n'}|${dust ?? 'n'}|${cat.label}|${city.name}|${settings.aqiScale}|${settings.extendedPollutants}|${settings.showAqiTrend}|${currentLang}|${forecastSig}`;
                 if (oldCard && oldCard.dataset.sig === sig) { fragment.appendChild(oldCard); usedNames.add(city.name); return; }
                 const card = document.createElement('div'); card.className = 'aqi-card'; card.dataset.sig = sig; card.dataset.city = city.name;
                 if (!oldCard) card.style.animationDelay = (index * 0.05) + 's'; else card.style.animation = 'none';
@@ -7607,7 +9569,7 @@
                             </svg>
                             <div class="aqi-ring-value"><span class="num numeric-ltr" dir="ltr">${numericMarkup(aqiValue ?? '—')}</span><span class="lbl">${settings.aqiScale === 'us' ? 'US AQI' : 'AQI'}</span></div>
                         </div>
-                    </div>`;
+                    </div>${forecastHTML}`;
                 fragment.appendChild(card); usedNames.add(city.name);
             });
             existingMap.forEach((oldCard, name) => { if (!usedNames.has(name)) oldCard.remove(); });
