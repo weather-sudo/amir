@@ -26,6 +26,7 @@
     <link rel="preconnect" href="https://air-quality-api.open-meteo.com" crossorigin>
     <link rel="preconnect" href="https://geocoding-api.open-meteo.com" crossorigin>
     <link rel="dns-prefetch" href="https://wttr.in">
+    <link rel="dns-prefetch" href="https://api.met.no">
     <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700&display=swap" rel="stylesheet"
         media="print" onload="this.media='all'">
 
@@ -4933,6 +4934,7 @@
                 sourceHealth: {
                     'weather:openmeteo': { ok: 0, fail: 0, skippedUntil: 0 },
                     'weather:wttr': { ok: 0, fail: 0, skippedUntil: 0 },
+                    'weather:metno': { ok: 0, fail: 0, skippedUntil: 0 },
                     'aqi:openmeteo': { ok: 0, fail: 0, skippedUntil: 0 }
                 },
                 lastFetch: 0, fetchCount: 0, cacheHits: 0
@@ -5876,6 +5878,7 @@
         const WEATHER_API = 'https://api.open-meteo.com/v1/forecast';
         const AQI_API = 'https://air-quality-api.open-meteo.com/v1/air-quality';
         const WTTR_API = 'https://wttr.in';
+        const MET_API = 'https://api.met.no/weatherapi/locationforecast/2.0/compact';
         const MAX_HIDDEN_BEFORE_REFRESH_MS = 30 * 60 * 1000;
         const FETCH_BUDGET_MS = 10000;
         const SINGLE_CITY_TIMEOUT_MS = 4500;
@@ -6174,9 +6177,17 @@
         function searchLocalIran(query) {
             const q = query.toLowerCase().trim(); const qFa = normalizePersian(query);
             if (q.length < 2 && qFa.length < 2) return [];
-            return IRAN_CITIES_PREP.filter(c =>
-                c._nameEn.includes(q) || c._admin.includes(q) || c._nameFa.includes(qFa)
-            ).slice(0, 8);
+            const ranked = [];
+            for (const c of IRAN_CITIES_PREP) {
+                let score = -1;
+                if (c._nameFa === qFa || c._nameEn === q) score = 0;
+                else if (c._nameFa.startsWith(qFa) || c._nameEn.startsWith(q)) score = 1;
+                else if (c._nameFa.includes(qFa) || c._nameEn.includes(q)) score = 2;
+                else if (c._admin.includes(q)) score = 3;
+                if (score >= 0) ranked.push({ c, score, i: ranked.length });
+            }
+            ranked.sort((a, b) => a.score - b.score || a.i - b.i);
+            return ranked.slice(0, 8).map(x => x.c);
         }
 
         async function fetchSuggestions(query) {
@@ -6572,8 +6583,10 @@
             const pref = settings.dataSource || 'auto';
             const tryOM = pref === 'auto' || pref === 'openmeteo';
             const tryWttr = pref === 'wttr' || pref === 'auto';
+            const tryMet = pref === 'auto';
             const canOM = tryOM && (forceProbe || !Core.isSourceSkipped('weather:openmeteo'));
             const canWttr = tryWttr && (forceProbe || !Core.isSourceSkipped('weather:wttr'));
+            const canMet = tryMet && (forceProbe || !Core.isSourceSkipped('weather:metno'));
             const requestTimeout = timeoutMs || Math.min(Core.getFetchTimeout(), FETCH_BUDGET_MS);
             const attemptOpenMeteo = async () => {
                 try {
@@ -6619,20 +6632,42 @@
                 if (delayMs <= 0) startFallback();
                 else timer = setTimeout(startFallback, delayMs);
             });
+            const fillMissingWithMet = async (baseResults) => {
+                const results = Array.isArray(baseResults) && baseResults.length === citiesList.length
+                    ? baseResults
+                    : citiesList.map(city => ({ city, weather: null }));
+                if (!canMet) return results;
+                const missing = [];
+                results.forEach((entry, index) => {
+                    if (!entry?.weather?.current) missing.push({ city: citiesList[index], index });
+                });
+                if (missing.length === 0) return results;
+                try {
+                    const metTimeout = Math.min(requestTimeout, 5000);
+                    const metResults = await fetchMetForCities(missing.map(item => item.city), metTimeout);
+                    let recovered = 0;
+                    metResults.forEach((entry, offset) => {
+                        if (entry?.weather?.current) {
+                            results[missing[offset].index] = entry;
+                            recovered++;
+                        }
+                    });
+                    if (recovered > 0) Core.markHealthy('weather:metno');
+                    else Core.markUnhealthy('weather:metno');
+                } catch (err) {
+                    Core.markUnhealthy('weather:metno');
+                }
+                return results;
+            };
+
+            let results = null;
             if (citiesList.length <= 3 && canOM && canWttr) {
-                const winner = await attemptHedged(attemptOpenMeteo, attemptWttr, hedgeDelayMs);
-                if (winner) return winner;
+                results = await attemptHedged(attemptOpenMeteo, attemptWttr, hedgeDelayMs);
             } else {
-                if (canOM) {
-                    const results = await attemptOpenMeteo();
-                    if (results) return results;
-                }
-                if (canWttr) {
-                    const results = await attemptWttr();
-                    if (results) return results;
-                }
+                if (canOM) results = await attemptOpenMeteo();
+                if (!results && canWttr) results = await attemptWttr();
             }
-            return citiesList.map(city => ({ city, weather: null }));
+            return fillMissingWithMet(results);
         }
 
         async function fetchAQIFromBestSource(citiesList, { forceProbe = false, timeoutMs = Math.min(Core.getFetchTimeout(), FETCH_BUDGET_MS) } = {}) {
@@ -6793,6 +6828,234 @@
                 const res = await fetchWithTimeout(url, { cache: 'no-store' }, timeoutMs); if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const data = await res.json(); return parseWttrInResponse(city, data);
             } catch (err) { return { city, weather: null }; }
+        }
+
+        // MET Norway Locationforecast (free, keyless, CORS-enabled) — resilient fallback when Open-Meteo/wttr are unreachable.
+        function metSymbolToWmo(symbol) {
+            const s = String(symbol || '').toLowerCase();
+            if (s.includes('fog')) return 45;
+            if (s.includes('thunder')) {
+                if (s.includes('snow') || s.includes('sleet')) return 96;
+                return 95;
+            }
+            if (s.includes('snow')) {
+                if (s.includes('heavy')) return 75;
+                if (s.includes('light')) return s.includes('showers') ? 85 : 71;
+                if (s.includes('showers')) return 86;
+                return 73;
+            }
+            if (s.includes('sleet')) return s.includes('heavy') ? 67 : 66;
+            if (s.includes('rain')) {
+                if (s.includes('heavy') && s.includes('showers')) return 82;
+                if (s.includes('showers')) return s.includes('light') ? 80 : 81;
+                if (s.includes('heavy')) return 65;
+                if (s.includes('light')) return 61;
+                return 63;
+            }
+            if (s.includes('partlycloudy')) return 2;
+            if (s.includes('fair')) return 1;
+            if (s.includes('clearsky')) return 0;
+            return 3;
+        }
+
+        function estimateDewPointC(tempC, humidity) {
+            if (!Number.isFinite(tempC) || !Number.isFinite(humidity) || humidity <= 0) return null;
+            const a = 17.27, b = 237.7;
+            const alpha = Math.log(humidity / 100) + (a * tempC) / (b + tempC);
+            const dew = (b * alpha) / (a - alpha);
+            return Number.isFinite(dew) ? Math.round(dew * 10) / 10 : null;
+        }
+
+        function estimateApparentTempC(tempC, humidity, windKmh) {
+            if (!Number.isFinite(tempC)) return null;
+            const rh = Number.isFinite(humidity) ? Math.max(1, Math.min(100, humidity)) : 50;
+            const windMs = Math.max(0, Number(windKmh) || 0) / 3.6;
+            const vapourPressure = (rh / 100) * 6.105 * Math.exp((17.27 * tempC) / (237.7 + tempC));
+            const apparent = tempC + (0.33 * vapourPressure) - (0.70 * windMs) - 4.0;
+            return Number.isFinite(apparent) ? Math.round(apparent * 10) / 10 : null;
+        }
+
+        function getCityUtcOffsetSeconds(lat, lon) {
+            if (Number.isFinite(lat) && Number.isFinite(lon) &&
+                lat >= 24 && lat <= 40.5 && lon >= 43.5 && lon <= 63.5) {
+                return 12600; // Iran Standard Time, UTC+3:30 (no DST since 1401)
+            }
+            return Math.round((Number(lon) || 0) / 15) * 3600;
+        }
+
+        function metLocalIso(utcIso, offsetSeconds) {
+            const ms = Date.parse(utcIso);
+            if (!Number.isFinite(ms)) return null;
+            return new Date(ms + offsetSeconds * 1000).toISOString().slice(0, 16);
+        }
+
+        function metSunTimes(dateStr, lat, lon, offsetSeconds) {
+            try {
+                const noon = Date.UTC(Number(dateStr.slice(0, 4)), Number(dateStr.slice(5, 7)) - 1, Number(dateStr.slice(8, 10)), 12);
+                const yearStart = Date.UTC(Number(dateStr.slice(0, 4)), 0, 0);
+                const dayOfYear = Math.floor((noon - yearStart) / 86400000);
+                const gamma = (2 * Math.PI / 365) * (dayOfYear - 1);
+                const eqTime = 229.18 * (0.000075 + 0.001868 * Math.cos(gamma) - 0.032077 * Math.sin(gamma)
+                    - 0.014615 * Math.cos(2 * gamma) - 0.040849 * Math.sin(2 * gamma));
+                const decl = 0.006918 - 0.399912 * Math.cos(gamma) + 0.070257 * Math.sin(gamma)
+                    - 0.006758 * Math.cos(2 * gamma) + 0.000907 * Math.sin(2 * gamma)
+                    - 0.002697 * Math.cos(3 * gamma) + 0.00148 * Math.sin(3 * gamma);
+                const latRad = lat * Math.PI / 180;
+                const zenithRad = 90.833 * Math.PI / 180;
+                const cosHourAngle = Math.cos(zenithRad) / (Math.cos(latRad) * Math.cos(decl))
+                    - Math.tan(latRad) * Math.tan(decl);
+                if (!Number.isFinite(cosHourAngle) || cosHourAngle < -1 || cosHourAngle > 1) return { sunrise: null, sunset: null, daylight: null };
+                const hourAngleDeg = Math.acos(cosHourAngle) * 180 / Math.PI;
+                const sunriseUtcMin = 720 - (4 * lon) - (4 * hourAngleDeg) - eqTime;
+                const sunsetUtcMin = 720 - (4 * lon) + (4 * hourAngleDeg) - eqTime;
+                const toLocalIso = minutes => {
+                    const localMinutes = ((minutes + offsetSeconds / 60) % 1440 + 1440) % 1440;
+                    const hh = String(Math.floor(localMinutes / 60)).padStart(2, '0');
+                    const mm = String(Math.round(localMinutes % 60)).padStart(2, '0');
+                    return `${dateStr}T${hh}:${mm}`;
+                };
+                const sunrise = toLocalIso(sunriseUtcMin);
+                const sunset = toLocalIso(sunsetUtcMin);
+                const daylight = Math.max(0, Math.round((sunsetUtcMin - sunriseUtcMin) * 60));
+                return { sunrise, sunset, daylight };
+            } catch (e) {
+                return { sunrise: null, sunset: null, daylight: null };
+            }
+        }
+
+        function parseMetResponse(city, data) {
+            try {
+                const series = data?.properties?.timeseries;
+                if (!Array.isArray(series) || series.length === 0) return { city, weather: null };
+                const offset = getCityUtcOffsetSeconds(city.lat, city.lon);
+                const rows = series.map(entry => {
+                    const time = metLocalIso(entry.time, offset);
+                    if (!time) return null;
+                    const details = entry.data?.instant?.details || {};
+                    const next1 = entry.data?.next_1_hours || null;
+                    const next6 = entry.data?.next_6_hours || null;
+                    const next12 = entry.data?.next_12_hours || null;
+                    const symbol = next1?.summary?.symbol_code || next6?.summary?.symbol_code || next12?.summary?.symbol_code || 'cloudy';
+                    const temp = Number.isFinite(details.air_temperature) ? details.air_temperature : null;
+                    const humidity = Number.isFinite(details.relative_humidity) ? details.relative_humidity : null;
+                    const windKmh = Number.isFinite(details.wind_speed) ? details.wind_speed * 3.6 : null;
+                    const hour = Number(time.slice(11, 13));
+                    const isDay = /_day$/.test(symbol) ? 1 : /_night$/.test(symbol) ? 0 : (hour >= 6 && hour < 18 ? 1 : 0);
+                    return {
+                        time, date: time.slice(0, 10), hour, temp, humidity, windKmh,
+                        direction: Number.isFinite(details.wind_from_direction) ? details.wind_from_direction : null,
+                        pressure: Number.isFinite(details.air_pressure_at_sea_level) ? details.air_pressure_at_sea_level : null,
+                        cloud: Number.isFinite(details.cloud_area_fraction) ? details.cloud_area_fraction : null,
+                        code: metSymbolToWmo(symbol), isDay,
+                        precip1: Number.isFinite(next1?.details?.precipitation_amount) ? next1.details.precipitation_amount : null,
+                        precip6: Number.isFinite(next6?.details?.precipitation_amount) ? next6.details.precipitation_amount : null
+                    };
+                }).filter(Boolean);
+                if (!rows.length || rows[0].temp == null) return { city, weather: null };
+
+                const first = rows[0];
+                const current = {
+                    time: first.time,
+                    temperature_2m: first.temp,
+                    relative_humidity_2m: first.humidity != null ? Math.round(first.humidity) : null,
+                    apparent_temperature: estimateApparentTempC(first.temp, first.humidity, first.windKmh),
+                    is_day: first.isDay,
+                    precipitation: first.precip1 ?? 0,
+                    weather_code: first.code,
+                    cloud_cover: first.cloud != null ? Math.round(first.cloud) : null,
+                    pressure_msl: first.pressure,
+                    wind_speed_10m: first.windKmh != null ? Math.round(first.windKmh * 10) / 10 : null,
+                    wind_direction_10m: first.direction != null ? Math.round(first.direction) : null,
+                    wind_gusts_10m: null,
+                    visibility: null,
+                    uv_index: null,
+                    dew_point_2m: estimateDewPointC(first.temp, first.humidity)
+                };
+
+                const hourly = { time: [], temperature_2m: [], precipitation_probability: [], weather_code: [], wind_speed_10m: [] };
+                for (const row of rows) {
+                    hourly.time.push(row.time);
+                    hourly.temperature_2m.push(row.temp);
+                    hourly.precipitation_probability.push(null);
+                    hourly.weather_code.push(row.code);
+                    hourly.wind_speed_10m.push(row.windKmh != null ? Math.round(row.windKmh * 10) / 10 : null);
+                }
+
+                const groups = new Map();
+                for (const row of rows) {
+                    if (!groups.has(row.date)) groups.set(row.date, []);
+                    groups.get(row.date).push(row);
+                }
+                const dates = [...groups.keys()].sort().slice(0, 7);
+                const daily = {
+                    time: dates,
+                    weather_code: [], temperature_2m_max: [], temperature_2m_min: [],
+                    apparent_temperature_max: [], apparent_temperature_min: [],
+                    sunrise: [], sunset: [], daylight_duration: [], sunshine_duration: [],
+                    uv_index_max: [], precipitation_sum: [], precipitation_probability_max: [],
+                    wind_speed_10m_max: [], wind_gusts_10m_max: [], wind_direction_10m_dominant: []
+                };
+                for (const date of dates) {
+                    const group = groups.get(date);
+                    const temps = group.map(r => r.temp).filter(Number.isFinite);
+                    const apparent = group.map(r => estimateApparentTempC(r.temp, r.humidity, r.windKmh)).filter(Number.isFinite);
+                    const maxTemp = temps.length ? Math.max(...temps) : null;
+                    const minTemp = temps.length ? Math.min(...temps) : null;
+                    const noonRow = group.reduce((best, row) => Math.abs(row.hour - 12) < Math.abs(best.hour - 12) ? row : best, group[0]);
+                    const windRow = group.reduce((best, row) => (row.windKmh || 0) > (best.windKmh || 0) ? row : best, group[0]);
+                    let precipSum = 0;
+                    for (const row of group) {
+                        if (row.precip1 != null) precipSum += row.precip1;
+                        else if (row.precip6 != null && row.hour % 6 === 0) precipSum += row.precip6;
+                    }
+                    const sun = metSunTimes(date, city.lat, city.lon, offset);
+                    daily.weather_code.push(noonRow.code);
+                    daily.temperature_2m_max.push(maxTemp != null ? Math.round(maxTemp * 10) / 10 : null);
+                    daily.temperature_2m_min.push(minTemp != null ? Math.round(minTemp * 10) / 10 : null);
+                    daily.apparent_temperature_max.push(apparent.length ? Math.round(Math.max(...apparent) * 10) / 10 : null);
+                    daily.apparent_temperature_min.push(apparent.length ? Math.round(Math.min(...apparent) * 10) / 10 : null);
+                    daily.sunrise.push(sun.sunrise);
+                    daily.sunset.push(sun.sunset);
+                    daily.daylight_duration.push(sun.daylight);
+                    daily.sunshine_duration.push(null);
+                    daily.uv_index_max.push(null);
+                    daily.precipitation_sum.push(Math.round(precipSum * 10) / 10);
+                    daily.precipitation_probability_max.push(null);
+                    daily.wind_speed_10m_max.push(windRow.windKmh != null ? Math.round(windRow.windKmh * 10) / 10 : null);
+                    daily.wind_gusts_10m_max.push(null);
+                    daily.wind_direction_10m_dominant.push(windRow.direction != null ? Math.round(windRow.direction) : null);
+                }
+
+                return { city, weather: { current, hourly, daily, utc_offset_seconds: offset } };
+            } catch (err) {
+                return { city, weather: null };
+            }
+        }
+
+        async function fetchFromMetNo(city, timeoutMs = Math.min(Core.getFetchTimeout(), FETCH_BUDGET_MS)) {
+            try {
+                const url = `${MET_API}?lat=${encodeURIComponent(city.lat)}&lon=${encodeURIComponent(city.lon)}`;
+                const res = await fetchWithTimeout(url, { cache: 'no-store' }, timeoutMs);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                return parseMetResponse(city, data);
+            } catch (err) {
+                return { city, weather: null };
+            }
+        }
+
+        async function fetchMetForCities(citiesList, timeoutMs) {
+            const results = new Array(citiesList.length);
+            let nextIndex = 0;
+            const worker = async () => {
+                while (nextIndex < citiesList.length) {
+                    const index = nextIndex++;
+                    results[index] = await fetchFromMetNo(citiesList[index], timeoutMs);
+                }
+            };
+            const workers = Array.from({ length: Math.min(4, Math.max(1, citiesList.length)) }, worker);
+            await Promise.all(workers);
+            return results;
         }
 
         function convertTemp(celsius) {
@@ -9263,7 +9526,11 @@
                 const tempEl = newCard.querySelector('.temp-main');
                 if (tempEl && tempEl.dataset.target !== undefined) {
                     const end = parseInt(tempEl.dataset.target, 10);
-                    const start = oldTemps[item.city.name] !== undefined ? oldTemps[item.city.name] : 0;
+                    // First paint (especially cached hydration) must not count up from 0:
+                    // the card already contains the correct cached temperature.
+                    const start = !isFirstLoad && oldTemps[item.city.name] !== undefined
+                        ? oldTemps[item.city.name]
+                        : end;
                     tempEl.dataset.start = start;
                 }
 
@@ -9290,6 +9557,8 @@
                     const start = parseInt(el.dataset.start, 10);
                     const end = parseInt(el.dataset.target, 10);
                     if (!isNaN(start) && !isNaN(end) && start !== end) {
+                        // Paint the starting value in the same frame to avoid a flash of the final value.
+                        el.textContent = `${start}${tempSymbol()}`;
                         animateNumber(el, start, end, 800, tempSymbol());
                     }
                 }
